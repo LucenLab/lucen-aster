@@ -1,0 +1,18 @@
+# E3 -- How does peel depth scale with SNR?  THE CENTRE OF GRAVITY (spec 5).
+# Measured quantity: ell_realised = consecutive correct peels (within w/10 of an
+# unclaimed truth) before the first miss. The fitted dB-per-level is compared
+# against 12.04 (appendix) AND 6.02 (the SRF-independent branch the appendix's
+# own C.3.2 justification implies; spec 4.3's "ideal of 10 at 72 dB" matches
+# the latter). This experiment decides which.
+extends: ../patch_2mhz_na030.yaml
+name: E3_depth_vs_snr
+experiment: E3
+question: How does peel depth scale with aggregate SNR?
+sweep:
+  noise.rho_agg_db: { start: 24, stop: 84, step: 6 }
+  scene.gamma: [0.35, 0.5, 0.7]
+  calibration.epsilon_cal: [0.0, 1.9e-3, 1.0e-2]
+run: { seeds: 24 }
+outputs: [ell_realised_mean, ell_realised_sd, db_per_octave_fit, db_per_octave_ci95, transition_50pct]
+pass_condition: "dB-per-level fitted with CI; reported against 12.04 and 6.02; no tuning"
+supports: [C3-octave-rate, C3-parity-zero-cost, C4-boundary-precision, C4-centroid-precision, C4-discovery-floor]

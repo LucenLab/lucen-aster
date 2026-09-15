@@ -1,0 +1,5 @@
+# Appendix D deep operating point: thalamus / basal ganglia / STN at 1 MHz, NA 0.90.
+extends: helmet_2mhz_na085.yaml
+name: helmet_1mhz_na090_deep
+acoustics: { frequency_mhz: 1.0, na: 0.90, focal_depth_mm: 80.0, w_paraxial_um: 436 }
+appendix: { discovery_floor_um: 11.7, centroid_nm: 189, boundary_nm: 27.9 }

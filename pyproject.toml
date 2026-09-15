@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asterism"
+version = "0.0.1"
+description = "Falsification harness for the Asterism recursive p=1 estimator (Aster, Appendix C)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Daniel Umemezie" }]
+# Compatible-release pins. Generate an exact lockfile (pip freeze / uv lock) before
+# the first results/ directory is committed; env.txt records what actually ran.
+dependencies = [
+  "numpy~=2.0",
+  "scipy~=1.14",
+  "pint~=0.24",
+  "pyyaml~=6.0",
+  "matplotlib~=3.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest~=8.0", "hypothesis~=6.100", "ruff~=0.6"]
+notebooks = ["jupyter", "ipykernel"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+xfail_strict = true
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,32 @@
+{
+  "gamma": null,
+  "status": "derived_from_volume_scaling",
+  "measured_from_spectrum": null,
+  "assumed_in_appendix": 0.5,
+  "range": {
+    "coherent": 0.125,
+    "incoherent": 0.354
+  },
+  "derivation": {
+    "single_neuron_displacement_nm": [
+      0.2,
+      0.4
+    ],
+    "single_neuron_source": "PMC6141446: cultured rat hippocampal/DRG neurons, ~4 pm/mV, per action potential",
+    "in_vivo_evoked_median_nm": 6.7,
+    "in_vivo_source": "Sci Rep 2024 s41598-024-70876-8: rat S1 whisker stim, DHI, ~30 um lateral, ~1 mm sensing depth",
+    "neuron_density_per_mm3": 35000,
+    "argument": "voxel displacement scales with N_active: coherent N ~ L^3 gives gamma = 2^-3 = 0.125; incoherent sqrt(N) ~ L^1.5 gives gamma = 2^-1.5 = 0.354",
+    "caveat": "Volume scaling is not the same thing as contrast decay per level of a dyadic hierarchy, and a scale-free power-law field is exactly the non-sparse case the peel cannot exploit. This entry sets a RANGE, not a value; claims.py treats measured_from_spectrum=null as unfilled."
+  },
+  "spectrum_sources_to_fill": [
+    "Lefebvre 2024 (rat, Sprague-Dawley) spatial power spectrum",
+    "Blodgett maps"
+  ],
+  "implied_db_per_octave": {
+    "0.125": 24.1,
+    "0.354": 15.0,
+    "0.5": 12.04
+  },
+  "updated": "2026-09-15"
+}

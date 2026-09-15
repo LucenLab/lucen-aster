@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: "asterism-sim: a falsification harness for the Asterism recursive p=1 estimator"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: Umemezie
+    given-names: Daniel
+version: 0.0.1
+date-released: 2026-09-15
+repository-code: "https://github.com/lucen/lucen-aster"
+abstract: >-
+  Synthetic-data harness that measures peel depth versus aggregate SNR for the
+  Asterism recursion and maintains a claim ledger for Appendix C of the Aster
+  specification.

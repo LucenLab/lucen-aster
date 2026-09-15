@@ -1,0 +1,14 @@
+# E5 -- Is the ceiling algorithmic or physical?  Greedy vs re-fit vs oracle-position.
+extends: ../patch_2mhz_na030.yaml
+name: E5_algorithm_variants
+experiment: E5
+question: Is the depth ceiling a bias ceiling (algorithm) or a noise ceiling (physics)?
+sweep:
+  estimator.variant: [greedy, refit, oracle_position]
+  estimator.split_guard: [true, false]
+  noise.rho_agg_db: [48, 60, 72, 84]
+scene: { gamma: 0.5 }
+run: { seeds: 24 }
+outputs: [ell_realised_by_variant, gap_to_oracle, residue_redetection_rate, named_cause]
+pass_condition: "gap to oracle attributed to a named cause"
+supports: [S4-refit-gain]

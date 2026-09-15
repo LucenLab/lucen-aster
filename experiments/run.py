@@ -1,0 +1,89 @@
+"""Single entry point.
+
+    python experiments/run.py configs/experiments/E1_psf_metrology.yaml
+    python experiments/run.py configs/experiments/E3_depth_vs_snr.yaml --sweep
+
+Resolves the config, checks the hash is unclaimed, runs the experiment into
+a staging directory, then moves it to results/<hash>/ -- so a run that dies
+or is not built yet leaves no half-written hash behind. Exit codes: 0 ran
+(pass or fail -- a failed pass condition is a result), 2 not built yet,
+3 hash already exists.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from asterism import NotBuiltYet                                   # noqa: E402
+from experiments.library import EXPERIMENTS                        # noqa: E402
+from experiments.registry import (ResultExists, allocate, config_hash,  # noqa: E402
+                                  resolve_config, result_dir, seeds)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("config")
+    ap.add_argument("--root", default=str(ROOT / "results"))
+    ap.add_argument("--sweep", action="store_true", help="expand sweep: into cells (E2-E6)")
+    ap.add_argument("--dry-run", action="store_true", help="print the resolved config and hash only")
+    a = ap.parse_args(argv)
+
+    cfg = resolve_config(a.config)
+    h = config_hash(cfg)
+    if a.dry_run:
+        print(json.dumps({k: v for k, v in cfg.items() if not k.startswith("_")}, indent=2, default=str))
+        print(f"hash {h}")
+        return 0
+
+    final = result_dir(cfg, a.root)
+    if final.exists():
+        print(f"refusing: {final} exists (invariant 10)", file=sys.stderr)
+        return 3
+
+    staging = Path(a.root) / f".staging-{h}"
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+
+    exp = cfg.get("experiment")
+    if exp not in EXPERIMENTS:
+        print(f"unknown experiment {exp!r}; known: {sorted(EXPERIMENTS)}", file=sys.stderr)
+        shutil.rmtree(staging)
+        return 1
+
+    rng = np.random.default_rng(seeds(cfg))
+    try:
+        if a.sweep:
+            from experiments.sweep import run_sweep
+            metrics = run_sweep(cfg, staging)
+        else:
+            metrics = EXPERIMENTS[exp](cfg, staging, rng)
+    except NotBuiltYet as e:
+        print(f"{exp}: {e}", file=sys.stderr)
+        shutil.rmtree(staging)
+        return 2
+
+    metrics.setdefault("experiment", exp)
+    metrics.setdefault("name", cfg.get("name"))
+    metrics.setdefault("hash", h)
+    (staging / "metrics.json").write_text(json.dumps(metrics, indent=2, default=float), encoding="utf-8")
+
+    d = allocate(cfg, root=a.root)              # writes config.yaml, seeds.json, env.txt
+    for p in staging.iterdir():
+        shutil.move(str(p), str(d / p.name))
+    staging.rmdir()
+    print(f"{exp} {cfg.get('name')} -> {d}  passed={metrics.get('passed')}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

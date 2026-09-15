@@ -1,0 +1,12 @@
+# Appendix D operating point, temporal window region of a whole-head array.
+# 1-D harness note: a 16,384-element shell has ~128-256 elements along any one
+# lateral line, so n_elements here is the line count, not the shell count. The
+# helmet's mode-count arguments (D.1) are 2-D and are NOT reproduced by this
+# config; see spec 9.
+extends: base.yaml
+name: helmet_2mhz_na085
+acoustics: { frequency_mhz: 2.0, na: 0.85, focal_depth_mm: 40.0, w_paraxial_um: 231 }
+array: { n_elements: 256 }
+isoplanatic: { n_patches: 4775 }
+noise: { rho_agg_db: 62.8 }
+appendix: { discovery_floor_um: 6.2, centroid_nm: 100, boundary_nm: 10.8 }

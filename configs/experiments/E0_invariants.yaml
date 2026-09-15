@@ -1,0 +1,7 @@
+# E0 -- Do the invariants hold?  Pass: all of spec section 6 pass.
+extends: ../patch_2mhz_na030.yaml
+name: E0_invariants
+experiment: E0
+question: Do the invariants hold?
+pytest_args: ["-q", "tests", "-p", "no:cacheprovider"]
+pass_condition: "every non-xfail test passes; every xfail fails with NotBuiltYet (nothing passes silently)"

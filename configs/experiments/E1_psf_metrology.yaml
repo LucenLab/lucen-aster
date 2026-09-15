@@ -1,0 +1,14 @@
+# E1 -- What is the actual PSF?  Nothing downstream is trustworthy until w is measured.
+extends: ../base.yaml
+name: E1_psf_metrology
+experiment: E1
+question: What is the actual PSF at each operating point?
+operating_points:
+  - ../patch_2mhz_na030.yaml
+  - ../helmet_2mhz_na085.yaml
+  - ../helmet_3mhz_na085.yaml
+  - ../helmet_1mhz_na090_deep.yaml
+grid: { half_width_w_paraxial: 12, n_points: 12001 }
+outputs: [w_2way_um, w_paraxial_um, paraxial_discrepancy, sidelobe_floor_db, k_max_cpmm]
+pass_condition: "measured w reported for all four operating points; paraxial discrepancy quantified"
+supports: [C1-w-patch, D2-helmet-2mhz-w]

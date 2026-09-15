@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.venv/
+.ipynb_checkpoints/
+
+# Results are write-once and provenance-bearing. Raw arrays are too large to
+# commit; config.yaml, seeds.json, metrics.json and env.txt are committed so
+# that report/claims.py can resolve a claim to a run hash from git alone.
+results/*/raw.npz
+results/*/figures/*.png
+
+# External maps are fetched, not committed.
+data/external/*
+!data/external/README.md
+!data/external/.gitkeep

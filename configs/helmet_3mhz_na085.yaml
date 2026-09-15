@@ -1,0 +1,5 @@
+# Appendix D operating point, 3 MHz through the 2.5 mm temporal window (37.5 dB two-way).
+extends: helmet_2mhz_na085.yaml
+name: helmet_3mhz_na085
+acoustics: { frequency_mhz: 3.0, na: 0.85, focal_depth_mm: 40.0, w_paraxial_um: 154 }
+appendix: { discovery_floor_um: 4.1, centroid_nm: 66.8, boundary_nm: 5.9 }

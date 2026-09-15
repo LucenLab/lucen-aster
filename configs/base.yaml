@@ -1,0 +1,82 @@
+# asterism-sim base configuration. Every other config is a diff against this
+# (via `extends:`); experiments/registry.py deep-merges and hashes the result.
+#
+# ---------------------------------------------------------------------------
+# SNR DEFINITION -- DO NOT DELETE THIS COMMENT (spec 2.5, invariant 6)
+#
+# noise.rho_agg_db is the post-integration matched-filter OUTPUT SNR of the
+# level-0 primitive:
+#
+#     |<u0, Y_signal>| / sigma = rho_agg,   u0 = unit-norm NULLED model, level 0
+#
+# It is NOT a Frobenius-norm ratio of the raw Tx-Rx matrix (the two differ by
+# ~sqrt(M*Q) = 42 dB at 128x128). It is an AMPLITUDE ratio quoted as 20*log10
+# dB, the appendix convention (12 nm / 8 nm = +3.5 dB; 30,000 blocks =
+# +44.8 dB). Under it the octave law at gamma 0.5 costs 12.04 dB per octave.
+# Using 10*log10 anywhere halves every octave count silently.
+# src/asterism/units.py owns the conversion; nothing else calls log10 on an SNR.
+# ---------------------------------------------------------------------------
+
+name: base
+db_convention: amplitude          # checked against asterism.units.DB_CONVENTION at load
+
+acoustics:
+  frequency_mhz: 2.0
+  sound_speed_m_s: 1540.0
+  na: 0.30                        # sine of the half-angle at the focus (non-paraxial)
+  focal_depth_mm: 40.0
+  w_paraxial_um: 654              # CROSS-CHECK ONLY. Reports use measured w_2way (forward/psf).
+
+array:
+  kind: random_sparse             # filled | random_sparse | optimised_sparse | helmet_shell
+  n_elements: 128                 # 1-D harness: elements along one lateral line
+  layout_seed: 0                  # part of the hash: the sidelobe floor depends on it
+
+isoplanatic:
+  n_patches: 100                  # C.2: the measured limiter in transcranial matrix imaging
+
+scene:
+  kinds: [centroid, boundary, blob]
+  n_levels: 8
+  amplitude_model: ladder         # ladder: gamma**ell | physical: neuron density x active fraction
+  gamma: 0.5                      # ASSUMED (appendix). Provenance: data/derived/gamma_estimate.json
+  physical: { active_fraction: 0.05, coherent: false }
+  min_separation_w: 6             # invariant 2 -- asserted, not tunable
+  boundary_sigma_um: 50.0
+  blob_width_um: 300.0
+
+clutter:
+  k_c_cycles_per_mm: 0.18
+  amplitude_nm: 8.0               # C.1 physiological floor
+  coherence_time_s: null          # null = stationary (spec). Finite enables drift (amendment)
+  above_band_floor_db: -40        # invariant 7
+
+skull:
+  phase: uniform
+  gain_lognormal_sigma: 0.3
+
+motion:
+  drift_um_per_s: 0.0             # E.8 floor 2 -- claimed irrelevant to p=1; checked, not assumed
+  nonrigid_um: [0.7, 7.0]         # E.8 floor 3
+
+noise:
+  rho_agg_db: 48.3                # patch, 600 s: 3.5 dB + 20*log10(sqrt(30000))
+  integration_s: 600
+  block_ms: 20
+
+calibration:
+  arfi: { push_us: 10, rate_per_s: 72, displacement_nm: 330 }
+  epsilon_cal: 0.0
+
+estimator:
+  gate_z_db: 14.0                 # 5 sigma, amplitude dB. Placeholder until E6 measures the rate.
+  ell_max: 12
+  refit: false                    # spec 4.3 amendment; E5 reports both branches
+  split_guard: true
+
+metrics:
+  correct_peel_tolerance_w: 0.1   # ell_realised: within w/10 of an unclaimed truth
+
+run:
+  seeds: 24
+  seed_base: 1000

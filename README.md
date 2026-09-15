@@ -1,0 +1,62 @@
+# asterism-sim
+
+A falsification harness for the **Asterism** recursive p=1 estimator and the
+**Aster** claim structure in `ASTER_Appendix_C.pdf`. Design document:
+[`asterism_sim_spec.md`](asterism_sim_spec.md).
+
+The repository exists to test one equation, on which every quoted discovery
+floor rests:
+
+    ell_max = ln(rho) / [ (2p-1) ln 2 + ln(1/gamma) ]        (p = 1)
+    R_p     = max( w / 2**ell_max , L_indep )
+
+At gamma = 0.5 that is 12.04 dB of aggregate (amplitude) SNR per octave of
+peeling depth. The harness measures whether that rate is real. It does not
+tune toward a target, never tests two-source separation below the PSF, and
+never emits a number called "resolution" (spec §0).
+
+## Layout
+
+    src/asterism/   package: geometry -> forward -> calibration -> estimator -> validate -> metrics -> report
+    configs/        base.yaml + operating points + experiments/E0..E7
+    experiments/    run.py (single entry point), sweep.py, registry.py (write-once results)
+    tests/          the §6 invariants; xfail(strict) until the module they test exists
+    notebooks/      01 geometry, 02 one-peel anatomy (the explanatory artefact), 03 depth law
+    data/           external maps (fetch), derived/gamma_estimate.json (the key external input)
+    results/        <config-hash>/ config.yaml seeds.json raw.npz metrics.json figures/ env.txt
+
+## Build order (spec §8) and status
+
+1. `units`, `constants`, `geometry`, `forward/steering`, `forward/psf`, E0, E1 -- **mostly done**: units, constants, na, array, steering, psf are real; isoplanatic tiling and the two optimised/helmet aperture layouts are stubs.
+2. `forward/{clutter,skull,noise}`, `estimator/{whiten,detect,fit}` -- one correct peel -- stubs.
+3. `estimator/peel`, `metrics/depth`, E3 -- driver and ell_realised are real; depends on step 2.
+4. `calibration/*`, E2; `estimator/{refit,split_guard}`, E5 -- stubs.
+5. `validate/*`, `estimator/decode`, E6, E7 -- decode is real; rest stubs.
+6. `report/*` and the claim ledger -- ledger structure is real, regeneration is a stub.
+
+## Reproduce
+
+    python -m venv .venv && .venv/Scripts/activate      # or source .venv/bin/activate
+    pip install -e ".[dev]"
+    pytest                                               # real tests pass, stubs xfail
+    python experiments/run.py configs/experiments/E1_psf_metrology.yaml
+    python experiments/run.py configs/experiments/E3_depth_vs_snr.yaml --sweep
+
+Every run writes to `results/<config-hash>/` and refuses to overwrite an existing
+hash (invariant 10). `python -m asterism.report.tables` regenerates every appendix
+table from those directories; a table with no run behind it prints `unsupported`.
+
+## Conventions that bite
+
+- **dB is amplitude (20 log10).** 12 nm / 8 nm = +3.5 dB. Pinned in `units.py` and
+  `configs/base.yaml`. Using 10 log10 halves every octave count silently.
+- **w is measured, never computed.** `w_paraxial` exists only as a cross-check.
+- **gamma is an input with provenance.** `data/derived/gamma_estimate.json` carries the
+  assumed value (0.5), the volume-scaling range (0.125-0.354), and the spectrum-measured
+  value (empty). `report/claims.py` will not emit a scalar floor while the last is empty.
+
+## Known limitations (spec §9)
+
+Lateral-1D in this form. Clutter nulling assumes a known band limit. The step
+`R_p = w / 2**ell` -- dynamic range into spatial scale -- is **not tested by this
+harness**; E3 measures only the dynamic-range half of the octave law.

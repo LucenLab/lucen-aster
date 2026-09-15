@@ -1,0 +1,15 @@
+# E4 -- How sensitive is everything to gamma?  The one that should change the appendix.
+# Range widened from the spec's [0.2, 0.8] to [0.10, 0.80]: volume scaling of the
+# source term gives gamma = 0.125 (coherent) to 0.354 (incoherent), and the
+# original range did not contain the coherent case.
+extends: ../patch_2mhz_na030.yaml
+name: E4_gamma_sensitivity
+experiment: E4
+question: How do ell_max and the implied instrument floor vary with gamma?
+sweep:
+  scene.gamma: { start: 0.10, stop: 0.80, step: 0.05 }
+  noise.rho_agg_db: [48.3, 62.8]
+run: { seeds: 24 }
+outputs: [ell_realised_vs_gamma, db_per_octave_vs_gamma, instrument_floor_um_vs_gamma, margin_to_l_indep_db]
+pass_condition: "sensitivity curve published alongside every discovery-floor claim"
+supports: []

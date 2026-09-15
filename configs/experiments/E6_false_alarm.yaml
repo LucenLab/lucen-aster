@@ -1,0 +1,12 @@
+# E6 -- What is the false-feature rate?  K = 0 scenes vs gate.
+extends: ../patch_2mhz_na030.yaml
+name: E6_false_alarm
+experiment: E6
+question: How many features does the peel find when there is nothing to find?
+scene: { n_levels: 0 }
+sweep:
+  estimator.gate_z_db: [8, 10, 12, 14, 16, 18, 20]
+run: { seeds: 200 }
+outputs: [false_features_per_scene, ci95, gate_for_1pct]
+pass_condition: "measured rate at the operating gate, with CI"
+supports: [S5-false-feature-rate]

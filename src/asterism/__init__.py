@@ -1,0 +1,29 @@
+"""asterism -- falsification harness for the Asterism recursive p=1 estimator.
+
+Design document: asterism_sim_spec.md (repository root).
+Claims under test: ASTER_Appendix_C.pdf, sections C.3-C.4, D.2, E.3-E.8.
+
+Public APIs take and return pint quantities (invariant 8). Import ``ureg`` and
+``Q_`` from :mod:`asterism.units`; never build a second registry.
+"""
+
+__version__ = "0.0.1"
+
+# Build-order step at which each subpackage becomes real (spec section 8).
+BUILD_ORDER = {
+    "units": 1, "constants": 1, "geometry": 1, "forward.steering": 1, "forward.psf": 1,
+    "forward.clutter": 2, "forward.skull": 2, "forward.noise": 2,
+    "estimator.whiten": 2, "estimator.detect": 2, "estimator.fit": 2,
+    "estimator.peel": 3, "metrics.depth": 3,
+    "calibration": 4, "estimator.refit": 4, "estimator.split_guard": 4,
+    "validate": 5, "estimator.decode": 5,
+    "report": 6,
+}
+
+
+class NotBuiltYet(NotImplementedError):
+    """Raised by every stub. ``step`` is the spec section 8 build-order step."""
+
+    def __init__(self, what: str, step: int):
+        self.step = step
+        super().__init__(f"{what} is not implemented yet (build-order step {step})")
