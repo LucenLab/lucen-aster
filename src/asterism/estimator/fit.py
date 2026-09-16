@@ -42,6 +42,7 @@ from ..forward.primitives import Blob, Boundary, Centroid, Primitive
 from ..metrics.crb import crb_position_std
 from ..units import Q_, Quantity
 
+DEGENERATE_REL = 1e-8      # same threshold as detect: a template this far inside the span is not fitted
 BRACKET_NODES = 2          # search half-width in quadrature nodes around the candidate
 XATOL_UM = 1e-4
 NEWTON_STEPS = 4
@@ -58,6 +59,7 @@ class Fit:
     n_evaluations: int
     score: float = 0.0            # normalised score at the solution (the sharp invariant-4 measure)
     evidence: float = 0.0         # |<t, r>| / (||t|| sigma) at the solution
+    degenerate: bool = False      # template (almost) entirely in the clutter span; not fitted
 
 
 def _make_theta(kind: str, x_um: float, width: Quantity | None, A: complex = 1.0 + 0j) -> Primitive:
@@ -113,6 +115,15 @@ def profile_likelihood(r: np.ndarray, candidate, operator, whitener, sigma: floa
     rv = np.asarray(r).reshape(-1)
     model = _Model(kind, width, operator, whitener)
 
+    # Degenerate template: (almost) entirely inside the clutter span. The amplitude
+    # would be astronomical and the subtracted model would poison the nulled space.
+    theta_c = _make_theta(kind, x_c, width)
+    K_raw = operator.K(theta_c)
+    t_c = whitener.apply_model(K_raw)
+    if np.real(np.vdot(t_c, t_c)) < DEGENERATE_REL * np.real(np.vdot(K_raw, K_raw)):
+        return Fit(theta=theta_c, position_std=Q_(float("inf"), "um"), loglik=float("-inf"),
+                   converged=False, n_evaluations=1, score=float("inf"), evidence=0.0, degenerate=True)
+
     def neg_J(x):
         t, _ = model.at(x)
         return -abs(np.vdot(t, rv)) ** 2 / float(np.real(np.vdot(t, t)))
@@ -138,10 +149,20 @@ def profile_likelihood(r: np.ndarray, candidate, operator, whitener, sigma: floa
         if sp == 0 or not np.isfinite(sp):
             break
         x_new = x - s / sp
+        if abs(x_new - x_c) > half:            # the polish never leaves the search bracket
+            break
         s_new = _score(model, rv, x_new)
         if abs(s_new[0]) >= abs(s):
             break
         x, (s, A, t, tp, r_after, n2) = x_new, s_new
+
+    # Degeneracy at the SOLUTION (an edge whose transition has left the ROI is the constant
+    # mode): the same test as at the candidate, on the final position.
+    theta_x = _make_theta(kind, x, width)
+    if n2 < DEGENERATE_REL * float(np.real(np.vdot(operator.K(theta_x), operator.K(theta_x)))):
+        return Fit(theta=theta_x, position_std=Q_(float("inf"), "um"), loglik=float("-inf"),
+                   converged=False, n_evaluations=model.n_eval, score=float("inf"), evidence=0.0,
+                   degenerate=True)
 
     scale = abs(A) * np.linalg.norm(tp) * np.linalg.norm(r_after)
     score = float(abs(s) / scale) if scale > 0 else 0.0

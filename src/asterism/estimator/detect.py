@@ -40,6 +40,7 @@ from ..forward.operator import SUPPORT_SIGMAS
 from ..units import Q_, Quantity, db_from_amplitude_ratio
 
 NULLED_TOL = 1e-6          # residual must live in the nulled space to this relative level
+DEGENERATE_REL = 1e-8      # a template keeping < this fraction of its energy after the null is not a candidate
 ISOLATION_W = 3.0          # no comparable peak within this many w ...
 ISOLATION_INNER_W = 1.5    # ... beyond this: nulling turns the PSF into a Mexican hat whose
                            # shoulders (-3 dB, ~1 w out) are part of the feature, not rivals
@@ -123,11 +124,13 @@ def _kind_entry(operator, whitener, kind: str, width: Quantity | None) -> dict:
     exact (P @ G_perp at N = 1200 is ~0.2 s with BLAS; cached per operator and whitener)."""
     base = _cache(operator, whitener)
     Gp = base["gram_perp"]
+    G = operator.gram
     if kind == "centroid":
         key = ("centroid", None)
         if key not in base["kinds"]:
             den2 = np.real(np.diag(Gp)).copy()
-            base["kinds"][key] = {"P": None, "den2": np.maximum(den2, 1e-12 * den2.max())}
+            raw2 = np.real(np.diag(G))
+            base["kinds"][key] = _finish_entry(None, den2, raw2)
         return base["kinds"][key]
     if width is None:
         raise ValueError(f"kind {kind!r} needs a width")
@@ -137,10 +140,24 @@ def _kind_entry(operator, whitener, kind: str, width: Quantity | None) -> dict:
         P = _profile_matrix(operator, kind, w_um)
         # P is Toeplitz (P[j, i] = p(x_i - x_j)), so P @ G_perp is an FFT product: N^2 log N
         # instead of the dense N^3, identical to roundoff.
-        PG = matmul_toeplitz((P[:, 0], P[0, :]), Gp)
-        den2 = operator.dx**2 * np.real(np.sum(PG * P.conj(), axis=1))
-        base["kinds"][key] = {"P": P, "den2": np.maximum(den2, 1e-12 * den2.max())}
+        den2 = operator.dx**2 * np.real(np.sum(matmul_toeplitz((P[:, 0], P[0, :]), Gp) * P.conj(), axis=1))
+        raw2 = operator.dx**2 * np.real(np.sum(matmul_toeplitz((P[:, 0], P[0, :]), G) * P.conj(), axis=1))
+        base["kinds"][key] = _finish_entry(P, den2, raw2)
     return base["kinds"][key]
+
+
+def _finish_entry(P, den2: np.ndarray, raw2: np.ndarray) -> dict:
+    """Mark nodes whose template is effectively inside the clutter span as invalid.
+
+    An edge template centred near the ROI boundary is a constant over the ROI --
+    the k = 0 clutter mode -- and survives the null at ~1e-15 of its norm. Fitting
+    such a template explains a tiny nulled component with an astronomical
+    amplitude, and projecting the resulting model leaves roundoff far above the
+    residual. Those nodes get zero evidence and can never be candidates.
+    """
+    valid = den2 > DEGENERATE_REL * raw2
+    floor = 1e-12 * float(np.max(den2))
+    return {"P": P, "den2": np.maximum(den2, floor), "valid": valid, "raw2": raw2}
 
 
 def evidence_map(r: np.ndarray, operator, whitener, grid: Quantity, sigma: float, kind: str,
@@ -151,7 +168,7 @@ def evidence_map(r: np.ndarray, operator, whitener, grid: Quantity, sigma: float
     eps = point_evidence(operator, r)
     entry = _kind_entry(operator, whitener, kind, width)
     num = eps if kind == "centroid" else operator.dx * (entry["P"] @ eps)
-    values = np.abs(num) / (np.sqrt(entry["den2"]) * sigma)
+    values = np.where(entry["valid"], np.abs(num) / (np.sqrt(entry["den2"]) * sigma), 0.0)
     return EvidenceMap(values=values, kind=kind, width=width, grid_um=operator.grid)
 
 
@@ -164,20 +181,28 @@ def _local_maxima(v: np.ndarray) -> np.ndarray:
 
 
 def strongest_isolated(evidence: dict, grid: Quantity, w: Quantity, kinds) -> Candidate:
-    """Highest local maximum over ``kinds`` with no comparable peak of any kind within 3w."""
+    """Highest local maximum over ``kinds`` with no comparable peak OF THE SAME KIND in the
+    1.5-3 w annulus. Cross-kind peaks are not rivals: one source shows up in every kind's map,
+    and an edge template answers a point source with two offset peaks. The search falls
+    through only to peaks within 6 dB of the best; otherwise the best is returned flagged
+    ``isolated=False`` for the split guard (or, without one, the peel stops)."""
     peaks = []
     for k in kinds:
         em = evidence[k]
         for j in _local_maxima(em.values):
-            peaks.append((float(em.values[j]), int(j), k, em.width, em.grid_um[j]))
+            if em.values[j] > 0:
+                peaks.append((float(em.values[j]), int(j), k, em.width, em.grid_um[j]))
     if not peaks:
         raise ValueError("no local maxima in the evidence maps")
     peaks.sort(key=lambda p: -p[0])
     w_um = float(w.to("um").magnitude)
     outer, inner = ISOLATION_W * w_um, ISOLATION_INNER_W * w_um
     thresh = 10 ** (ISOLATION_DB / 20.0)
+    best = peaks[0][0]
     for val, j, k, width, x in peaks:
-        rivals = [p for p in peaks if inner < abs(p[4] - x) <= outer and p[0] > thresh * val]
+        if val < thresh * best:
+            break
+        rivals = [p for p in peaks if p[2] == k and inner < abs(p[4] - x) <= outer and p[0] > thresh * val]
         if not rivals:
             return Candidate(Q_(x, "um"), val, k, width, True, j)
     val, j, k, width, x = peaks[0]

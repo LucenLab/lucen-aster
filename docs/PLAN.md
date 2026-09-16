@@ -64,6 +64,23 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 - The 6-level ladder saturates above ~44 dB at γ = 0.5 (the ROI holds 6–7 levels under
   the local-w rule), and at high ρ every seed ends in the residue stop (the spec 4.3
   ceiling). The rho50-per-level estimator is immune to both; the mean-ℓ slope is not.
+- **PRELIMINARY (first full E3 attempt, 152/198 cells under 0.0.2, aborted by the
+  degenerate-template bug; centroid-only, ε = 0 groups were unaffected):** γ = 0.5 →
+  **6.02 dB/level (CI 5.65–6.35)**; γ = 0.35 → **9.09 (8.55–12.76)**; γ = 0.7 inconclusive
+  (two crossings; bootstrap 2.5–4.0). Predicted without the conditioning term: 6.02, 9.12,
+  3.10; appendix: 12.04, 15.14, 9.12. **The cost per level is exactly the contrast step,
+  20·log₁₀(1/γ); the (2p−1)·ln 2 term is absent.**
+- **PRELIMINARY — ε_cal binds through the null, not the model:** at ε_cal = 1.9e-3 (the
+  appendix's C.3.3 requirement for 5 µm at p = 1) the centroid-only depth plateaus at
+  ℓ ≈ 1.9 at every ρ (vs 6 at ε = 0); at 1e-2 it is ≈ 0.2. A 0.19 % gain error leaks the
+  2,400×-stronger clutter through the estimator's null at ~4× the level-0 source. The
+  appendix derives its ε_cal from the signal model alone; here the clutter null needs
+  ~100× more.
+- Two detector defects found by the full run, fixed in 0.0.3: an edge template near the
+  ROI boundary is the k = 0 mode and keeps 1e-15 of its energy after the null (fitted with
+  amplitude 1.6e12, it poisoned the nulled space) — such nodes are now masked; and a
+  source's own cross-kind offset peaks counted as isolation rivals — rivals are now
+  same-kind only, and an unresolved best peak stops the peel until the split guard exists.
 
 ### Derived, not yet measured
 

@@ -30,6 +30,8 @@ def db_per_octave(gamma: float, p: int = 1, conditioning_term: bool = True) -> f
     """Amplitude dB of aggregate SNR bought per octave of peeling depth."""
     if not 0.0 < gamma <= 1.0:
         raise ValueError(f"gamma must be in (0, 1]; got {gamma}")
+    if isinstance(p, bool) or p < 1:
+        raise ValueError(f"p must be an integer >= 1; got {p!r} (pass conditioning_term by keyword)")
     denom = (2 * p - 1) * np.log(2.0) * (1.0 if conditioning_term else 0.0) + np.log(1.0 / gamma)
     return float(_DB_PER_NEPER * denom)
 

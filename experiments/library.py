@@ -125,7 +125,7 @@ def e_ladder_sweep(cfg, outdir: Path, rng, *, floors: bool = False) -> dict:
         eps = float(axes.get("calibration.epsilon_cal", cfg["calibration"].get("epsilon_cal", 0.0)))
         if abs(gamma - 0.5) < 1e-9 and eps == 0.0 and tuple(kinds) == ("centroid",):
             claims["C3-octave-rate"] = _claim(db_per_octave(0.5), curve["db_per_level"], curve["db_per_level_ci95"],
-                                             f"srf-independent branch {db_per_octave(0.5, False):.2f} dB; "
+                                             f"srf-independent branch {db_per_octave(0.5, conditioning_term=False):.2f} dB; "
                                              f"secondary estimate {curve['db_per_level_secondary']:.2f} dB")
             if floors:
                 pass

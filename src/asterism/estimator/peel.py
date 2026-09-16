@@ -78,7 +78,15 @@ def peel(
         evidence = {k: detect.evidence_map(r, operator, whitener, grid, sigma, k, cfg.widths.get(k))
                     for k in cfg.kinds}
         cand = detect.strongest_isolated(evidence, grid, w, cfg.kinds)
+        if not cand.isolated and not cfg.split_guard:
+            # Without a split guard (step 4) an unresolved neighbourhood is not fitted:
+            # CLEAN's failure mode is fitting a weaker peak while a stronger one is ambiguous.
+            tr.stop_reason = "not isolated: comparable same-kind peak within 3w (split guard not built)"
+            break
         f = fit.profile_likelihood(r, cand, operator, whitener, sigma)
+        if f.degenerate or not np.isfinite(f.score):
+            tr.stop_reason = "degenerate template: candidate lies inside the clutter span"
+            break
 
         if cfg.split_guard:
             verdict = split_guard.check(r, f, operator, whitener, sigma, w)
