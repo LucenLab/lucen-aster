@@ -33,6 +33,7 @@ import weakref
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.linalg import matmul_toeplitz
 from scipy.special import erf
 
 from ..forward.operator import SUPPORT_SIGMAS
@@ -82,16 +83,13 @@ def point_evidence(operator, r: np.ndarray) -> np.ndarray:
     return np.einsum("mj,mj->j", operator.A_tx.conj(), T)
 
 
-def _basis_coefficients(operator, whitener, chunk: int = 64) -> np.ndarray:
-    """C (N, Nc): C[j] = B^H vec(E_j), computed in node chunks to bound memory."""
-    N = operator.n_nodes
-    B = whitener.basis
-    C = np.empty((N, B.shape[1]), dtype=complex)
-    for s in range(0, N, chunk):
-        e = s + min(chunk, N - s)
-        E = operator.A_tx[:, None, s:e] * operator.A_rx[None, :, s:e]      # (M, Q, c)
-        C[s:e] = (B.conj().T @ E.reshape(-1, e - s)).T
-    return C
+def _basis_coefficients(operator, whitener) -> np.ndarray:
+    """C (N, Nc): C[j, k] = <B_k, E_j> = a_j^T conj(B_k) b_j with B_k the k-th basis column
+    as an (M, Q) matrix -- one einsum, no (M, Q, N) intermediate."""
+    M, Q = operator.shape
+    Bk = whitener.basis.conj().T.reshape(-1, M, Q)                              # (Nc, M, Q)
+    T = np.matmul(Bk.transpose(0, 2, 1), operator.A_tx)                         # (Nc, Q, N): sum over m
+    return np.einsum("kqj,qj->jk", T, operator.A_rx)                            # sum over q
 
 
 def _profile_matrix(operator, kind: str, width_um: float) -> np.ndarray:
@@ -137,7 +135,10 @@ def _kind_entry(operator, whitener, kind: str, width: Quantity | None) -> dict:
     key = (kind, round(w_um, 6))
     if key not in base["kinds"]:
         P = _profile_matrix(operator, kind, w_um)
-        den2 = operator.dx**2 * np.real(np.sum((P @ Gp) * P.conj(), axis=1))
+        # P is Toeplitz (P[j, i] = p(x_i - x_j)), so P @ G_perp is an FFT product: N^2 log N
+        # instead of the dense N^3, identical to roundoff.
+        PG = matmul_toeplitz((P[:, 0], P[0, :]), Gp)
+        den2 = operator.dx**2 * np.real(np.sum(PG * P.conj(), axis=1))
         base["kinds"][key] = {"P": P, "den2": np.maximum(den2, 1e-12 * den2.max())}
     return base["kinds"][key]
 

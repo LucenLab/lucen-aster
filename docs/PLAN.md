@@ -17,8 +17,12 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
   point, so the measurement is right and the appendix's 0.51·λ/(2NA) is the thing that is
   off (0.51·λ/NA circular, 0.886·λ/2NA line). Consequence at γ = 0.5: patch floor ≈ 67 µm,
   not 41; margin to the 450 µm biological cap at the worst γ shrinks from ~35 dB to ~18 dB.
-- **Off-axis PSF, patch point**: w = 1084 (0), 1477 (±20 mm), 2020 µm (±30 mm); sensitivity
-  −2.9 / −6.3 dB. A 60 mm ROI holds 6 levels under the local-w separation rule.
+- **Off-axis PSF** (E1, run `48280b233328`). Patch point: w = 1084 (0), 1421/1477 (∓20 mm),
+  1925/2020 µm (∓30 mm); sensitivity −3.5/−2.9 and −7.1/−6.3 dB (asymmetric: the random
+  layout is). A 60 mm ROI holds 6 levels under the local-w separation rule. The helmet
+  points are **flat across the ROI** (2 MHz: 435–454 µm, sensitivity within 1.3 dB; 1 MHz
+  deep: 841–846 µm) because their apertures are 128–329 mm wide — a helmet ROI could hold
+  ~20 levels under the same rule. Sidelobe floors: patch −30.5, helmet −39.6 / −39.5 / −35.7 dB.
 - **Sidelobe floor −30.5 dB**: 128 elements over 25 mm is λ/4 pitch — dense, not sparse. The
   spec's −12 dB and its "sidelobes govern depth more than SNR" claim need a truly sparse
   layout to test (E5 axis `array.n_elements ∈ {32, 128}`).

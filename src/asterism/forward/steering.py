@@ -47,10 +47,23 @@ def steering_vector(
 def steering_matrix(
     aperture: Aperture, points: Quantity, lam: Quantity, *, obliquity: bool = True
 ) -> np.ndarray:
-    """(M, N) matrix whose columns are the steering vectors to N points (N, 3)."""
+    """(M, N) matrix whose columns are the steering vectors to N points (N, 3).
+
+    Vectorised over points (one pass, no per-point unit conversion); identical to
+    stacking :func:`steering_vector` column by column, to roundoff.
+    """
+    x = aperture.positions.to("um").magnitude                       # (M, 3)
     pts = np.asarray(points.to("um").magnitude, dtype=float).reshape(-1, 3)
-    cols = [steering_vector(aperture, Q_(p, "um"), lam, obliquity=obliquity) for p in pts]
-    return np.stack(cols, axis=1)
+    d = pts[None, :, :] - x[:, None, :]                             # (M, N, 3)
+    dist = np.linalg.norm(d, axis=2)                                # (M, N)
+    if np.any(dist == 0):
+        raise ValueError("a point coincides with an element")
+    k = 2 * np.pi / lam.to("um").magnitude
+    a = np.exp(-1j * k * dist) / dist
+    if obliquity:
+        cos_t = np.einsum("mnj,mj->mn", d, aperture.normals) / dist
+        a = a * np.clip(cos_t, 0.0, None)
+    return a
 
 
 @quantities(point="[length]", lam="[length]")
