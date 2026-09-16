@@ -1,0 +1,194 @@
+{
+  "passed": true,
+  "groups": [
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0,
+        "scene.gamma": 0.5,
+        "scene.kinds": [
+          "centroid"
+        ]
+      },
+      "gamma": 0.5,
+      "predicted_db_per_octave": {
+        "appendix": 12.041199826559248,
+        "srf_independent": 6.020599913279624
+      },
+      "ell_sd": [
+        0.0,
+        0.5,
+        0.0,
+        0.5773502691896257,
+        0.0
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        17.531919994490636,
+        27.856051426600477,
+        33.474518126088,
+        25.430509357053364,
+        13.216991748010722
+      ],
+      "cells": [
+        "01e462854b8a",
+        "cce508c9bff8",
+        "62579caea2c6",
+        "4850ec772fc7",
+        "ef306648d256"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        20.0,
+        28.0,
+        36.0,
+        44.0,
+        52.0
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.75,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.5,
+          1.0
+        ]
+      ],
+      "mean_ell": [
+        1.0,
+        2.75,
+        4.0,
+        5.5,
+        6.0
+      ],
+      "rho50_db": [
+        NaN,
+        24.0,
+        25.333333333333332,
+        32.0,
+        40.0,
+        44.0
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          24.0,
+          24.0
+        ],
+        [
+          24.0,
+          30.666666666666668
+        ],
+        [
+          32.0,
+          32.0
+        ],
+        [
+          40.0,
+          40.0
+        ],
+        [
+          40.0,
+          48.0
+        ]
+      ],
+      "db_per_level": 5.466666666666666,
+      "db_per_level_ci95": [
+        4.8000000000000025,
+        6.133333333333331
+      ],
+      "n_crossings": 5,
+      "inconclusive": false,
+      "db_per_level_secondary": 5.333333333333339,
+      "db_per_level_secondary_ci95": [
+        5.3333333333333375,
+        5.9259259259259265
+      ],
+      "n_seeds": 4,
+      "n_boot": 2000
+    }
+  ],
+  "claims": {
+    "C3-octave-rate": {
+      "quoted": 12.041199826559248,
+      "measured": 5.466666666666666,
+      "ci95": [
+        4.8000000000000025,
+        6.133333333333331
+      ],
+      "agrees": false,
+      "note": "srf-independent branch 0.00 dB; secondary estimate 5.33 dB"
+    }
+  },
+  "supports": [],
+  "refutes": [
+    "C3-octave-rate"
+  ],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [
+      "noise.rho_agg_db",
+      "scene.gamma",
+      "calibration.epsilon_cal",
+      "scene.kinds"
+    ],
+    "n_cells": 5,
+    "n_resumed": 0,
+    "n_workers": 2,
+    "blas_threads": 1
+  },
+  "split_guard": "not built (step 4)",
+  "experiment": "E3",
+  "name": "E3_smoke",
+  "hash": "b1f0029142a0"
+}

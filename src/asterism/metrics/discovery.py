@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from .. import NotBuiltYet
 from ..units import Quantity, quantities
 
 _DB_PER_NEPER = 20.0 * np.log10(np.e)   # amplitude dB per unit of ln(rho)
@@ -57,6 +56,83 @@ def db_needed(w: Quantity, target: Quantity, gamma: float, p: int = 1, condition
     return max(octaves, 0.0) * db_per_octave(gamma, p, conditioning_term)
 
 
-def discovery_curve(ell_realised_by_seed: np.ndarray, rho_agg_db: np.ndarray) -> dict:
-    """Discovery probability per level vs rho; 50% transition with bootstrap CI (E3)."""
-    raise NotBuiltYet("metrics.discovery.discovery_curve", step=3)
+def _rho50(p: np.ndarray, rho: np.ndarray) -> float:
+    """First upward crossing of 0.5 by linear interpolation; nan if none inside the range."""
+    for i in range(1, p.size):
+        if p[i - 1] < 0.5 <= p[i]:
+            return float(rho[i - 1] + (0.5 - p[i - 1]) / (p[i] - p[i - 1]) * (rho[i] - rho[i - 1]))
+    return float("nan")
+
+
+MIN_CROSSINGS = 3      # fewer 50 % crossings than this and the rate is inconclusive, not a number
+
+
+def _slope(x: np.ndarray, y: np.ndarray, min_points: int = 2) -> float:
+    m = np.isfinite(x) & np.isfinite(y)
+    if m.sum() < min_points or np.ptp(x[m]) == 0 or np.ptp(y[m]) == 0:
+        return float("nan")
+    return float(np.polyfit(x[m], y[m], 1)[0])
+
+
+def discovery_curve(ell_realised_by_seed, rho_agg_db, n_levels: int | None = None,
+                    n_boot: int = 2000, seed: int = 0) -> dict:
+    """Discovery probability per level vs rho, the 50 % transitions with bootstrap CIs, and
+    the fitted dB per level (E3).
+
+    ``ell_realised_by_seed`` is (n_rho, n_seeds). P_l(rho) = mean(ell >= l). The primary
+    dB-per-level is the OLS slope of rho50(l) on l over the levels with a crossing inside
+    the sweep -- immune to ladder saturation. The secondary is 1 / slope of mean(ell) on
+    rho over unsaturated cells. Both carry a seed-bootstrap 95 % CI.
+    """
+    ell = np.asarray(ell_realised_by_seed, dtype=float)
+    rho = np.asarray(rho_agg_db, dtype=float)
+    if ell.ndim != 2 or ell.shape[0] != rho.size:
+        raise ValueError("ell must be (n_rho, n_seeds) matching rho")
+    order = np.argsort(rho)
+    rho, ell = rho[order], ell[order]
+    n_rho, n_seeds = ell.shape
+    L = int(n_levels) if n_levels else max(int(np.nanmax(ell)), 1)
+    levels = np.arange(1, L + 1)
+
+    def curves(e):
+        p = np.stack([(e >= l).mean(axis=1) for l in levels], axis=0)          # (L, n_rho)
+        r50 = np.array([_rho50(p[i], rho) for i in range(L)])
+        primary = _slope(levels.astype(float), r50, min_points=MIN_CROSSINGS)
+        mean_ell = e.mean(axis=1)
+        unsat = (mean_ell > 0.5) & (mean_ell < L - 0.5)
+        s = _slope(rho[unsat], mean_ell[unsat]) if unsat.sum() >= 2 else float("nan")
+        secondary = float(1.0 / s) if np.isfinite(s) and s > 0 else float("nan")
+        return p, r50, primary, secondary
+
+    p, r50, primary, secondary = curves(ell)
+    rng = np.random.default_rng(seed)
+    b50, bp, bs = [], [], []
+    for _ in range(int(n_boot)):
+        idx = rng.integers(0, n_seeds, size=n_seeds)
+        _, r, pr, se = curves(ell[:, idx])
+        b50.append(r)
+        bp.append(pr)
+        bs.append(se)
+    b50 = np.array(b50)
+
+    def ci(a):
+        a = np.asarray(a, dtype=float)
+        a = a[np.isfinite(a)]
+        return [float(np.percentile(a, 2.5)), float(np.percentile(a, 97.5))] if a.size else [float("nan")] * 2
+
+    return {
+        "levels": levels.tolist(),
+        "rho_db": rho.tolist(),
+        "p_discovery": p.tolist(),
+        "mean_ell": ell.mean(axis=1).tolist(),
+        "rho50_db": r50.tolist(),
+        "rho50_ci95": [ci(b50[:, i]) for i in range(L)],
+        "db_per_level": primary,
+        "db_per_level_ci95": ci(bp),
+        "n_crossings": int(np.isfinite(r50).sum()),
+        "inconclusive": not np.isfinite(primary),
+        "db_per_level_secondary": secondary,
+        "db_per_level_secondary_ci95": ci(bs),
+        "n_seeds": int(n_seeds),
+        "n_boot": int(n_boot),
+    }

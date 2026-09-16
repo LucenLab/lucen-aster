@@ -1,0 +1,207 @@
+"""Forward data for one seed: the fixed draw order that makes a run reproducible.
+
+    scene -> screen -> eps_cal gains -> clutter -> noise       (all from default_rng(seed))
+
+sigma is solved from the SNR definition for the level-0 primitive ALONE
+(invariant 6 is "of the level-0 primitive"; asserted on every assembly). The
+estimator sees ``op_est`` -- the true screen, or the eps_cal-perturbed one --
+and a whitener built from it; the data are generated with ``op_true``.
+``clutter_leak_snr_db`` records how much clutter an imperfect null lets
+through, so an eps_cal miss is attributable.
+
+The PSF profile (w at seven offsets across the ROI, the local-w rule's input)
+is measured once per operating point and cached per process.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from asterism.estimator import detect
+from asterism.estimator.whiten import build_whitener
+from asterism.forward.clutter import sample_field
+from asterism.forward.noise import measured_rho_agg_db, sample, sigma_for_rho_agg
+from asterism.forward.operator import Operator
+from asterism.forward.primitives import Centroid, Scene, WProfile, generate_scene
+from asterism.forward.psf import measure_psf
+from asterism.forward.skull import sample_screen
+from asterism.forward.steering import point_source_matrix
+from asterism.geometry.array import Aperture, filled, optimised_sparse, random_sparse
+from asterism.geometry.na import aperture_from_na, k_max, w_paraxial, wavelength
+from asterism.units import Q_, Quantity, db_from_amplitude_ratio
+
+PROFILE_FRACTIONS = (-1.0, -2 / 3, -1 / 3, 0.0, 1 / 3, 2 / 3, 1.0)
+PROFILE_GRID = (6.0, 2401)          # +- half-width in w_paraxial, points (coarser than E1: ~4 s)
+INVARIANT_6_TOL_DB = 0.2
+_PSF_CACHE: dict = {}
+
+
+def acoustics(cfg: dict) -> tuple:
+    ac = cfg["acoustics"]
+    lam = wavelength(Q_(ac["frequency_mhz"], "MHz"), Q_(ac["sound_speed_m_s"], "m/s"))
+    return lam, Q_(ac["focal_depth_mm"], "mm"), float(ac["na"])
+
+
+def build_aperture(cfg: dict, lam: Quantity, z: Quantity, na: float) -> Aperture:
+    ar = cfg["array"]
+    n, kind = int(ar["n_elements"]), str(ar.get("kind", "random_sparse"))
+    extent = aperture_from_na(na, z)
+    rng = np.random.default_rng(int(ar.get("layout_seed", 0)))
+    if kind == "random_sparse":
+        return random_sparse(n, extent, rng)
+    if kind == "filled":
+        return filled(extent / (n - 1), extent)
+    if kind == "optimised_sparse":
+        return optimised_sparse(n, extent, rng, lam=lam, focal_depth=z, na=na,
+                                draws=int(ar.get("optimise_draws", 64)))
+    raise ValueError(f"array.kind {kind!r} is not available in the 1-D harness (helmet_shell needs its own config)")
+
+
+def operating_point(op: dict, seed: int):
+    """(aperture, lam, focus, na, w_paraxial) -- kept for E1."""
+    lam, z, na = acoustics(op)
+    ap = build_aperture({**op, "array": {**op["array"], "layout_seed": seed}}, lam, z, na)
+    focus = Q_([0.0, 0.0, z.to("um").magnitude], "um")
+    return ap, lam, focus, na, Q_(op["acoustics"]["w_paraxial_um"], "um")
+
+
+def psf_profile(ap: Aperture, lam: Quantity, focal_depth: Quantity, na: float, offsets_um, grid: Quantity) -> dict:
+    """Measured w, sidelobe floor and point-response sensitivity at lateral offsets."""
+    z = focal_depth.to("um").magnitude
+    ref = np.linalg.norm(point_source_matrix(ap, ap, Q_([0.0, 0.0, z], "um"), lam))
+    w, floor, sens, prof = [], [], [], {}
+    for x in offsets_um:
+        focus = Q_([float(x), 0.0, z], "um")
+        rep = measure_psf(ap, ap, focus, lam, grid, na)
+        w.append(float(rep.w_2way.to("um").magnitude))
+        floor.append(float(rep.sidelobe_floor_db))
+        sens.append(float(db_from_amplitude_ratio(np.linalg.norm(point_source_matrix(ap, ap, focus, lam)) / ref)))
+        prof[float(x)] = rep.profile
+    return {"offsets_um": [float(x) for x in offsets_um], "w_profile_um": w,
+            "sidelobe_floor_db_profile": floor, "sensitivity_db": sens, "profiles": prof}
+
+
+def _psf_key(cfg: dict) -> tuple:
+    ac, ar = cfg["acoustics"], cfg["array"]
+    return (ar.get("kind", "random_sparse"), int(ar["n_elements"]), int(ar.get("layout_seed", 0)),
+            float(ac["frequency_mhz"]), float(ac["na"]), float(ac["focal_depth_mm"]), float(cfg["scene"]["roi_mm"]))
+
+
+def w_profile_for(cfg: dict, ap: Aperture, lam: Quantity, z: Quantity, na: float) -> tuple:
+    """(WProfile, profile dict) for the operating point, measured once per process."""
+    key = _psf_key(cfg)
+    if key not in _PSF_CACHE:
+        half_roi = 1000.0 * float(cfg["scene"]["roi_mm"]) / 2
+        offsets = [f * half_roi for f in PROFILE_FRACTIONS]
+        half, n = PROFILE_GRID[0] * w_paraxial(lam, na).to("um").magnitude, PROFILE_GRID[1]
+        prof = psf_profile(ap, lam, z, na, offsets, Q_(np.linspace(-half, half, n), "um"))
+        _PSF_CACHE[key] = (WProfile(Q_(prof["offsets_um"], "um"), Q_(prof["w_profile_um"], "um")), prof)
+    return _PSF_CACHE[key]
+
+
+def operator_for(cfg: dict, ap: Aperture, lam: Quantity, z: Quantity) -> Operator:
+    half = float(cfg["scene"]["roi_mm"]) / 2
+    return Operator(ap, ap, lam, z, Q_([-half, half], "mm"),
+                    spacing=Q_(float(cfg.get("operator", {}).get("quadrature_um", 50.0)), "um"))
+
+
+@dataclass
+class ForwardData:
+    Y: np.ndarray
+    Y_signal: np.ndarray
+    noise: np.ndarray
+    sigma: float
+    rho_agg_db: float
+    measured_rho_agg_db: float
+    scene: Scene
+    op_true: Operator
+    op_est: Operator
+    whitener: object
+    grid: Quantity
+    w: Quantity
+    w_profile: WProfile
+    reference: Centroid                       # the level-0 primitive sigma was solved for
+    null_loss_db: list = field(default_factory=list)     # per primitive
+    mf_snr_db: list = field(default_factory=list)        # per primitive, nulled, own template
+    clutter_leak_snr_db: float = float("-inf")
+    sensitivity_db: list = field(default_factory=list)   # per primitive (off-axis roll-off)
+
+    @property
+    def truth_x_um(self) -> np.ndarray:
+        return self.scene.positions().to("um").magnitude
+
+
+def sha256(a: np.ndarray) -> str:
+    return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
+
+
+def assemble(cfg: dict, seed: int) -> ForwardData:
+    lam, z, na = acoustics(cfg)
+    ap = build_aperture(cfg, lam, z, na)
+    w_prof, prof = w_profile_for(cfg, ap, lam, z, na)
+    w = w_prof.at(Q_(0.0, "um"))
+    op0 = operator_for(cfg, ap, lam, z)
+    grid = Q_(op0.grid, "um")
+    rng = np.random.default_rng(int(seed))
+
+    # 1. scene
+    scene = generate_scene(cfg, w, rng, w_profile=w_prof)
+    # 2. screen (one lateral patch in steps 2-3)
+    M, Q = op0.shape
+    screen = sample_screen(1, M, Q, float(cfg["skull"]["gain_lognormal_sigma"]), rng)
+    op_true = op0.with_gains(screen.gain_tx[0], screen.gain_rx[0])
+    # 3. eps_cal: the estimator's screen is a perturbed copy of the truth
+    eps = float(cfg["calibration"].get("epsilon_cal", 0.0))
+    if eps > 0:
+        e_tx = (rng.normal(size=M) + 1j * rng.normal(size=M)) / np.sqrt(2.0)
+        e_rx = (rng.normal(size=Q) + 1j * rng.normal(size=Q)) / np.sqrt(2.0)
+        op_est = op0.with_gains(screen.gain_tx[0] * (1 + eps * e_tx), screen.gain_rx[0] * (1 + eps * e_rx))
+    else:
+        op_est = op_true
+    whitener = build_whitener(op_est, Q_(float(cfg["clutter"]["k_c_cycles_per_mm"]), "cycle_per_mm"), k_max(lam, na))
+    # 4. clutter, through the TRUE operator
+    cl = cfg["clutter"]
+    if cl.get("coherence_time_s") is not None:
+        raise NotImplementedError("finite clutter.coherence_time_s needs the block-mean clutter path (E2/E7)")
+    field_nm = sample_field(grid, Q_(float(cl["k_c_cycles_per_mm"]), "cycle_per_mm"),
+                            Q_(float(cl["amplitude_nm"]), "nm"), rng).magnitude[0]
+    Y_clutter = op_true.response(field_nm)
+    # 5. sigma from the level-0 primitive alone, then noise
+    prims = list(scene.primitives)
+    if prims:
+        ref = min(prims, key=lambda p: p.level)
+    else:
+        ref = Centroid(Q_(0.0, "um"), 12.0 + 0j, 0)          # K = 0 scenes (E6): virtual reference
+    Y0 = op_true.K(ref)
+    u0 = whitener.apply_model(op_est.K(op_est.unit_amplitude(ref))).reshape(-1)
+    u0 = u0 / np.linalg.norm(u0)
+    rho = float(cfg["noise"]["rho_agg_db"])
+    sigma = sigma_for_rho_agg(u0, Y0, rho)
+    measured = measured_rho_agg_db(u0, Y0, sigma)
+    if abs(measured - rho) > INVARIANT_6_TOL_DB:
+        raise AssertionError(f"invariant 6: measured rho_agg {measured:.3f} dB vs configured {rho} dB")
+    noise = sample(Y0.shape, sigma, rng)
+
+    Y_signal = sum((op_true.K(p) for p in prims), np.zeros(Y0.shape, dtype=complex))
+    Y = Y_signal + Y_clutter + noise
+
+    # diagnostics
+    null_loss, mf_snr, sens = [], [], []
+    for p in prims:
+        K = op_true.K(p)
+        Kn = whitener.apply_model(K)
+        null_loss.append(float(db_from_amplitude_ratio(np.linalg.norm(Kn) / np.linalg.norm(K))))
+        u = whitener.apply_model(op_est.K(op_est.unit_amplitude(p))).reshape(-1)
+        mf_snr.append(float(db_from_amplitude_ratio(abs(np.vdot(u / np.linalg.norm(u), K.reshape(-1))) / sigma)))
+        sens.append(float(np.interp(scene.positions().to("um").magnitude[len(sens)], prof["offsets_um"], prof["sensitivity_db"])))
+    leak = float("-inf")
+    if eps > 0:
+        leak = detect.residual_snr_db(whitener.apply(Y_clutter), op_est, whitener, grid, sigma)
+
+    return ForwardData(Y=Y, Y_signal=Y_signal, noise=noise, sigma=sigma, rho_agg_db=rho,
+                       measured_rho_agg_db=float(measured), scene=scene, op_true=op_true, op_est=op_est,
+                       whitener=whitener, grid=grid, w=w, w_profile=w_prof, reference=ref,
+                       null_loss_db=null_loss, mf_snr_db=mf_snr, clutter_leak_snr_db=leak, sensitivity_db=sens)

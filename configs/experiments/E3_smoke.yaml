@@ -1,0 +1,11 @@
+# E3 in miniature: 5 rho x 1 gamma x 1 eps x 4 seeds, centroids only. About a minute.
+# The rho grid straddles the 50 % crossings of levels 2-6 at gamma 0.5 (gate 14 dB,
+# ~6 dB per level), so the rate fit has something to fit. Run first after any change.
+extends: E3_depth_vs_snr.yaml
+name: E3_smoke
+sweep:
+  noise.rho_agg_db: [20, 28, 36, 44, 52]
+  scene.gamma: [0.5]
+  calibration.epsilon_cal: [0.0]
+  scene.kinds: [[centroid]]
+run: { seeds: 4 }

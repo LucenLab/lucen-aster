@@ -14,24 +14,14 @@ from pathlib import Path
 import numpy as np
 
 from asterism import NotBuiltYet
+from asterism.constants import L_INDEP
 from asterism.forward.psf import measure_psf
-from asterism.forward.steering import point_source_matrix
-from asterism.geometry.array import random_sparse
-from asterism.geometry.na import aperture_from_na, k_max, wavelength
-from asterism.units import Q_, db_from_amplitude_ratio
+from asterism.geometry.na import k_max
+from asterism.metrics.discovery import db_needed, db_per_octave, discovery_curve
+from asterism.units import Q_
 
+from .forward_data import operating_point, psf_profile
 from .registry import resolve_config
-
-
-def operating_point(op: dict, seed: int):
-    """(aperture, lam, focus, na, w_paraxial) from an operating-point config."""
-    ac = op["acoustics"]
-    lam = wavelength(Q_(ac["frequency_mhz"], "MHz"), Q_(ac["sound_speed_m_s"], "m/s"))
-    z = Q_(ac["focal_depth_mm"], "mm")
-    extent = aperture_from_na(ac["na"], z)
-    ap = random_sparse(int(op["array"]["n_elements"]), extent, np.random.default_rng(seed))
-    focus = Q_([0.0, 0.0, z.to("um").magnitude], "um")
-    return ap, lam, focus, ac["na"], Q_(ac["w_paraxial_um"], "um")
 
 
 def e0_invariants(cfg, outdir: Path, rng) -> dict:
@@ -40,26 +30,6 @@ def e0_invariants(cfg, outdir: Path, rng) -> dict:
     (outdir / "pytest.txt").write_text(proc.stdout + proc.stderr, encoding="utf-8")
     return {"passed": proc.returncode == 0, "returncode": proc.returncode,
             "summary": proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""}
-
-
-def psf_profile(ap, lam, focal_depth, na, offsets_um, grid) -> dict:
-    """Measured w, sidelobe floor and point-response sensitivity at lateral offsets
-    through the focal depth. This is what the local-w separation rule and the
-    per-primitive roll-off bookkeeping consume; E1 reports it, forward_data uses it.
-    """
-    z = focal_depth.to("um").magnitude
-    ref = np.linalg.norm(point_source_matrix(ap, ap, Q_([0.0, 0.0, z], "um"), lam))
-    w, floor, sens, prof = [], [], [], {}
-    for x in offsets_um:
-        focus = Q_([float(x), 0.0, z], "um")
-        rep = measure_psf(ap, ap, focus, lam, grid, na)
-        w.append(float(rep.w_2way.to("um").magnitude))
-        floor.append(float(rep.sidelobe_floor_db))
-        sens.append(float(db_from_amplitude_ratio(
-            np.linalg.norm(point_source_matrix(ap, ap, focus, lam)) / ref)))
-        prof[float(x)] = rep.profile
-    return {"offsets_um": [float(x) for x in offsets_um], "w_profile_um": w,
-            "sidelobe_floor_db_profile": floor, "sensitivity_db": sens, "profiles": prof}
 
 
 def e1_psf_metrology(cfg, outdir: Path, rng) -> dict:
@@ -96,6 +66,90 @@ def e1_psf_metrology(cfg, outdir: Path, rng) -> dict:
     return {"passed": passed, "operating_points": out, "supports": cfg.get("supports", []) if passed else []}
 
 
+RHO_AXIS = "noise.rho_agg_db"
+
+
+def _freeze(v):
+    return tuple(_freeze(x) for x in v) if isinstance(v, list) else v
+
+
+def _ladder_groups(sweep: dict) -> dict:
+    """Cells grouped by every swept axis except rho: {axes tuple: [(rho, cell), ...]}."""
+    groups: dict = {}
+    for c in sweep["cells"]:
+        key = tuple(sorted((k, _freeze(v)) for k, v in c["cell"].items() if k != RHO_AXIS))
+        groups.setdefault(key, []).append((float(c["cell"][RHO_AXIS]), c))
+    return {k: sorted(v, key=lambda t: t[0]) for k, v in groups.items()}
+
+
+def _claim(quoted: float, measured: float, ci: list, note: str = "") -> dict:
+    lo, hi = ci
+    agrees = bool(np.isfinite(measured) and np.isfinite(lo) and lo <= quoted <= hi)
+    return {"quoted": quoted, "measured": measured, "ci95": ci, "agrees": agrees, "note": note}
+
+
+def e_ladder_sweep(cfg, outdir: Path, rng, *, floors: bool = False) -> dict:
+    """Shared body of E3 and E4: sweep the ladder, fit the octave rate per group, judge claims."""
+    from experiments.sweep import run_sweep
+
+    if RHO_AXIS not in cfg.get("sweep", {}):
+        raise ValueError(f"{cfg.get('name')}: the sweep must include {RHO_AXIS}")
+    sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))))
+    n_levels = int(cfg["scene"]["n_levels"])
+    groups, claims = [], {}
+    for key, items in _ladder_groups(sweep).items():
+        axes = dict(key)
+        rho = np.array([r for r, _ in items])
+        ell = np.array([c["summary"]["ell_realised"] for _, c in items], dtype=float)   # (n_rho, n_seeds)
+        curve = discovery_curve(ell, rho, n_levels=n_levels)
+        gamma = float(axes.get("scene.gamma", cfg["scene"].get("gamma", 0.5)))
+        g = {
+            "axes": {k: (list(v) if isinstance(v, tuple) else v) for k, v in axes.items()},
+            "gamma": gamma,
+            "predicted_db_per_octave": {"appendix": db_per_octave(gamma),
+                                        "srf_independent": db_per_octave(gamma, conditioning_term=False)},
+            "ell_sd": [c["summary"]["ell_realised_sd"] for _, c in items],
+            "ceiling_hit_fraction": [c["summary"]["ceiling_hit_fraction"] for _, c in items],
+            "mean_abs_error_um": [c["summary"]["mean_abs_error_um"] for _, c in items],
+            "cells": [c["hash"] for _, c in items],
+            **curve,
+        }
+        if floors:
+            w_um = float(np.mean([r["w_um"] for _, c in items for r in c["records"]]))
+            g["instrument_floor_um_measured"] = [w_um / 2.0 ** m for m in curve["mean_ell"]]
+            g["instrument_floor_um_formula"] = [w_um / 2.0 ** (r / db_per_octave(gamma)) for r in rho]
+            g["margin_to_l_indep_db"] = [float(r - db_needed(Q_(w_um, "um"), L_INDEP[0], gamma)) for r in rho]
+        groups.append(g)
+        # the reference group judges the octave-rate claims
+        kinds = axes.get("scene.kinds", _freeze(cfg["scene"]["kinds"]))
+        eps = float(axes.get("calibration.epsilon_cal", cfg["calibration"].get("epsilon_cal", 0.0)))
+        if abs(gamma - 0.5) < 1e-9 and eps == 0.0 and tuple(kinds) == ("centroid",):
+            claims["C3-octave-rate"] = _claim(db_per_octave(0.5), curve["db_per_level"], curve["db_per_level_ci95"],
+                                             f"srf-independent branch {db_per_octave(0.5, False):.2f} dB; "
+                                             f"secondary estimate {curve['db_per_level_secondary']:.2f} dB")
+            if floors:
+                pass
+    passed = any(np.isfinite(g["db_per_level"]) for g in groups)
+    return {
+        "passed": passed,
+        "groups": groups,
+        "claims": claims,
+        "supports": [cid for cid, c in claims.items() if c["agrees"]],
+        "refutes": [cid for cid, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
+        "violation_allowed": bool(cfg["scene"].get("allow_violation", False)),
+        "sweep": {k: v for k, v in sweep.items() if k != "cells"},
+        "split_guard": "not built (step 4)",
+    }
+
+
+def e3_depth_vs_snr(cfg, outdir: Path, rng) -> dict:
+    return e_ladder_sweep(cfg, outdir, rng)
+
+
+def e4_gamma_sensitivity(cfg, outdir: Path, rng) -> dict:
+    return e_ladder_sweep(cfg, outdir, rng, floors=True)
+
+
 def _not_built(step):
     def f(cfg, outdir, rng):
         raise NotBuiltYet(f"experiment {cfg['experiment']}", step=step)
@@ -106,9 +160,10 @@ EXPERIMENTS = {
     "E0": e0_invariants,
     "E1": e1_psf_metrology,
     "E2": _not_built(4),
-    "E3": _not_built(3),
-    "E4": _not_built(3),
+    "E3": e3_depth_vs_snr,
+    "E4": e4_gamma_sensitivity,
     "E5": _not_built(4),
     "E6": _not_built(5),
     "E7": _not_built(5),
+    "E8": _not_built(4),          # separation violation needs the split guard to mean anything
 }

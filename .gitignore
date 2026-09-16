@@ -12,6 +12,8 @@ __pycache__/
 # that report/claims.py can resolve a claim to a run hash from git alone.
 results/*/raw.npz
 results/*/figures/*.png
+# In-progress runs (moved to results/<hash>/ only when complete).
+results/.staging-*/
 
 # External maps are fetched, not committed.
 data/external/*

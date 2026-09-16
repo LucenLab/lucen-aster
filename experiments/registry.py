@@ -15,6 +15,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -60,8 +61,14 @@ def seeds(cfg: dict) -> list:
     return list(range(base, base + n))
 
 
+UNHASHED_RUN_KEYS = ("n_workers",)   # parallelism cannot change a result (sweep.py), so it must not change a hash
+
+
 def _hashable(cfg: dict) -> dict:
-    return {k: v for k, v in cfg.items() if not str(k).startswith("_")}
+    out = {k: v for k, v in cfg.items() if not str(k).startswith("_")}
+    if isinstance(out.get("run"), dict):
+        out["run"] = {k: v for k, v in out["run"].items() if k not in UNHASHED_RUN_KEYS}
+    return out
 
 
 def config_hash(cfg: dict) -> str:
@@ -94,6 +101,8 @@ def env_dump() -> str:
         except ImportError:
             lines.append(f"{mod} missing")
     lines.append(_git_line())
+    lines.append("blas_threads " + ",".join(f"{k}={os.environ.get(k, 'unset')}" for k in
+                                           ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS")))
     return "\n".join(lines) + "\n"
 
 

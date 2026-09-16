@@ -33,11 +33,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("config")
     ap.add_argument("--root", default=str(ROOT / "results"))
-    ap.add_argument("--sweep", action="store_true", help="expand sweep: into cells (E2-E6)")
+    ap.add_argument("--sweep", action="store_true",
+                    help="(kept for compatibility) experiments with a sweep: block run it themselves")
+    ap.add_argument("--workers", type=int, default=None,
+                    help="parallel sweep cells (default run.n_workers); never changes a result or a hash")
     ap.add_argument("--dry-run", action="store_true", help="print the resolved config and hash only")
     a = ap.parse_args(argv)
 
     cfg = resolve_config(a.config)
+    cfg["_workers"] = int(a.workers) if a.workers else int(cfg.get("run", {}).get("n_workers", 1))
     h = config_hash(cfg)
     if a.dry_run:
         print(json.dumps({k: v for k, v in cfg.items() if not k.startswith("_")}, indent=2, default=str))
@@ -49,10 +53,11 @@ def main(argv=None) -> int:
         print(f"refusing: {final} exists (invariant 10)", file=sys.stderr)
         return 3
 
+    # A staging directory from an interrupted sweep is kept: finished cells resume.
     staging = Path(a.root) / f".staging-{h}"
-    if staging.exists():
+    if staging.exists() and "sweep" not in cfg:
         shutil.rmtree(staging)
-    staging.mkdir(parents=True)
+    staging.mkdir(parents=True, exist_ok=True)
 
     exp = cfg.get("experiment")
     if exp not in EXPERIMENTS:
@@ -62,11 +67,7 @@ def main(argv=None) -> int:
 
     rng = np.random.default_rng(seeds(cfg))
     try:
-        if a.sweep:
-            from experiments.sweep import run_sweep
-            metrics = run_sweep(cfg, staging)
-        else:
-            metrics = EXPERIMENTS[exp](cfg, staging, rng)
+        metrics = EXPERIMENTS[exp](cfg, staging, rng)
     except NotBuiltYet as e:
         print(f"{exp}: {e}", file=sys.stderr)
         shutil.rmtree(staging)

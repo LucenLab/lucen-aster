@@ -65,27 +65,40 @@ def load_gamma(path: Path = GAMMA_FILE) -> dict:
         return json.load(f)
 
 
-def _runs(results_root: Path) -> dict:
-    """claim id -> list of run hashes whose metrics.json lists it under ``supports``."""
-    out: dict = {}
+def _runs(results_root: Path) -> tuple:
+    """(supports, refutes): claim id -> run hashes listing it under ``supports`` / ``refutes``.
+    Runs whose metrics carry ``violation_allowed`` (E8) are ignored entirely."""
+    sup: dict = {}
+    ref: dict = {}
     for m in sorted(results_root.glob("*/metrics.json")):
         try:
-            supports = json.loads(m.read_text(encoding="utf-8")).get("supports", [])
+            metrics = json.loads(m.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             continue
-        for cid in supports:
-            out.setdefault(cid, []).append(m.parent.name)
-    return out
+        if metrics.get("violation_allowed"):
+            continue
+        for cid in metrics.get("supports", []):
+            sup.setdefault(cid, []).append(m.parent.name)
+        for cid in metrics.get("refutes", []):
+            ref.setdefault(cid, []).append(m.parent.name)
+    return sup, ref
 
 
 def resolve(claim: Claim, results_root: Path, gamma: dict | None = None) -> str:
     gamma = gamma if gamma is not None else load_gamma()
+    sup, ref = _runs(results_root)
+    refuted = ref.get(claim.id, [])
     if claim.requires_gamma and gamma.get("measured_from_spectrum") is None:
         lo, hi = gamma["range"]["coherent"], gamma["range"]["incoherent"]
+        tail = f"; refuted at the assumed gamma by {', '.join(refuted)}" if refuted else ""
         return (f"unsupported (gamma unmeasured; {db_per_octave(lo):.1f}-{db_per_octave(hi):.1f} "
-                f"dB/octave over gamma {lo}-{hi}; assumed {gamma['assumed_in_appendix']})")
-    hashes = _runs(results_root).get(claim.id, [])
-    return ", ".join(hashes) if hashes else "unsupported"
+                f"dB/octave over gamma {lo}-{hi}; assumed {gamma['assumed_in_appendix']}{tail})")
+    hashes = sup.get(claim.id, [])
+    if hashes:
+        return ", ".join(hashes)
+    if refuted:
+        return f"refuted ({', '.join(refuted)})"
+    return "unsupported"
 
 
 def ledger(results_root: Path = Path("results")) -> list:

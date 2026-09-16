@@ -51,6 +51,15 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
   `optimised_sparse` at 32 elements: −25.0 dB floor vs −17.2 dB for one draw — the sparse
   regime the spec assumed lives at ~32 elements, not 128.
 - The physical amplitude model returns γ = 0.354 = 2^-1.5 exactly (incoherent √N).
+- **E3 in miniature** (`E3_smoke`, run `b1f0029142a0`: ρ ∈ {20…52} dB, γ = 0.5, ε = 0,
+  centroids, 4 seeds): the 50 % crossings of levels 2–6 sit at 24, 25, 32, 40, 44 dB, i.e.
+  **5.5 dB per level (CI 4.8–6.1)**, secondary estimate 5.3 (5.3–5.9). That is the
+  gate-limited, SRF-independent branch — each level costs exactly its contrast decay,
+  6.02 dB at γ = 0.5 — and not the appendix's 12.04 dB. The ledger marks C3-octave-rate
+  *refuted at the assumed γ* pending the full sweep (24 seeds, 11 ρ values, 3 γ, 3 ε).
+- The 6-level ladder saturates above ~44 dB at γ = 0.5 (the ROI holds 6–7 levels under
+  the local-w rule), and at high ρ every seed ends in the residue stop (the spec 4.3
+  ceiling). The rho50-per-level estimator is immune to both; the mean-ℓ slope is not.
 
 ### Derived, not yet measured
 
@@ -126,21 +135,23 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 
 ### Step 3 — E3 / E4 and the sweep driver
 
-- [ ] `experiments/forward_data.py::assemble(cfg, seed)` — fixed draw order (scene → screen →
+- [x] `experiments/forward_data.py::assemble(cfg, seed)` — fixed draw order (scene → screen →
       ε_cal → clutter → noise); σ from level-0 alone; invariant 6 asserted; PSF cached
-- [ ] `experiments/sweep.py::run_sweep` — cells, resume, `ProcessPoolExecutor`, BLAS threads
+- [x] `experiments/ladder.py::run_seed` — the per-seed body (assemble → peel → record)
+- [x] `experiments/sweep.py::run_sweep` — cells, resume, `ProcessPoolExecutor`, BLAS threads
       pinned, `metrics.json` last via `os.replace`
-- [ ] `experiments/run.py` — keep staging under `--sweep`; `--workers`
-- [ ] `experiments/library.py::e_ladder_sweep` → E3, E4 bodies; per-seed diagnostics incl.
+- [x] `experiments/run.py` — staging kept for sweeps (resume); `--workers` (unhashed)
+- [x] `experiments/library.py::e_ladder_sweep` → E3, E4 bodies; per-seed diagnostics incl.
       `clutter_leak_snr_db`, `ceiling_hit`, realised MF SNR per primitive
-- [ ] `raw.npz` policy — small arrays + sha256 of Y and the final residual; `save_raw_matrices`
-- [ ] `metrics/discovery.py::discovery_curve` — ρ₅₀ per level, bootstrap CI, dB/level primary
-      (OLS of ρ₅₀ on ℓ) and secondary (unsaturated cells)
-- [ ] `configs/experiments/E3_smoke.yaml`; E3/E4 `scene.kinds` axis
-- [ ] `configs/experiments/E8_separation_violation.yaml` (fenced; no ledger row)
-- [ ] `report/claims.py` — `refuted (<hash>)` state; metrics `claims{}` format
-- [ ] flip `test_full_run_is_bitwise_identical`; add `test_discovery_curve_recovers_synthetic_slope`
-      and an E3 one-cell smoke test
+- [x] `raw.npz` policy — small arrays + sha256 of Y and the final residual; `save_raw_matrices`
+- [x] `metrics/discovery.py::discovery_curve` — ρ₅₀ per level, bootstrap CI, dB/level primary
+      (OLS of ρ₅₀ on ℓ, ≥ 3 crossings or *inconclusive*) and secondary (unsaturated cells)
+- [x] `configs/experiments/E3_smoke.yaml`; E3 `scene.kinds` axis
+- [x] `configs/experiments/E8_separation_violation.yaml` (fenced; no ledger row; body at step 4)
+- [x] `report/claims.py` — `refuted (<hash>)` state; E8 runs ignored; metrics `claims{}` format
+- [x] `tests/test_sweep.py` — expansion, a real 2-cell run, resume, bitwise reproducibility,
+      synthetic-slope recovery (replaces the step-3 xfail)
+- [ ] Full E3 and E4 runs recorded in the evidence section
 
 ### Step 4 — calibration, refit, split guard (planned)
 

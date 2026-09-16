@@ -1,0 +1,20 @@
+# E8 -- FENCED. Graceful degradation when the scene breaks the p=1 premise.
+# The spec (section 0) forbids testing two-source separation below the PSF, and this
+# experiment does not: it measures what the peel DOES when primitives are 3w, 2w, 1w
+# apart -- false-feature rate, position bias, depth collapse -- and nothing here can
+# support a claim: scene.allow_violation marks every Scene, and report/claims.py and
+# report/tables.py refuse any run carrying it. No ledger row.
+# Needs the split guard (build step 4) to mean anything: without it the driver's
+# residue stop treats any candidate within 3w of an accepted feature as a residue.
+extends: ../patch_2mhz_na030.yaml
+name: E8_separation_violation
+experiment: E8
+question: What does the peel do when primitives are closer than 6 w?
+scene: { allow_violation: true, kinds: [centroid], n_levels: 6 }
+sweep:
+  scene.separation_w: [6, 3, 2, 1]
+  noise.rho_agg_db: [48.3, 62.8]
+run: { seeds: 24 }
+outputs: [false_feature_rate, position_bias_um, ell_realised_vs_separation]
+pass_condition: "degradation curve reported; no floor drawn"
+supports: []

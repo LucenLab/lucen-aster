@@ -1,0 +1,94 @@
+acoustics:
+  focal_depth_mm: 40.0
+  frequency_mhz: 2.0
+  na: 0.3
+  sound_speed_m_s: 1540.0
+  w_paraxial_um: 654
+array:
+  kind: random_sparse
+  layout_seed: 0
+  n_elements: 128
+  optimise_draws: 64
+calibration:
+  arfi:
+    displacement_nm: 330
+    push_us: 10
+    rate_per_s: 72
+  epsilon_cal: 0.0
+  pilot_enabled: false
+clutter:
+  above_band_floor_db: -40
+  amplitude_nm: 8.0
+  coherence_time_s: null
+  k_c_cycles_per_mm: 0.18
+db_convention: amplitude
+estimator:
+  ell_max: 12
+  gate_z_db: 14.0
+  refit: false
+  split_guard: true
+  variant: greedy
+experiment: E1
+grid:
+  half_width_w_paraxial: 12
+  n_points: 12001
+isoplanatic:
+  lateral_patches: 1
+  n_patches: 100
+metrics:
+  correct_peel_tolerance_w: 0.1
+motion:
+  drift_um_per_s: 0.0
+  n_samples: 32
+  nonrigid_um:
+  - 0.7
+  - 7.0
+name: E1_psf_metrology
+noise:
+  block_ms: 20
+  integration_s: 600
+  rho_agg_db: 48.3
+operating_points:
+- ../patch_2mhz_na030.yaml
+- ../helmet_2mhz_na085.yaml
+- ../helmet_3mhz_na085.yaml
+- ../helmet_1mhz_na090_deep.yaml
+operator:
+  quadrature_um: 50
+outputs:
+- w_2way_um
+- w_paraxial_um
+- paraxial_discrepancy
+- sidelobe_floor_db
+- k_max_cpmm
+pass_condition: measured w reported for all four operating points; paraxial discrepancy
+  quantified
+question: What is the actual PSF at each operating point?
+run:
+  save_raw_matrices: false
+  seed_base: 1000
+  seeds: 24
+scene:
+  allow_violation: false
+  amplitude_model: ladder
+  blob_width_um: 300.0
+  boundary_dc: 0.0
+  boundary_sigma_um: 50.0
+  gamma: 0.5
+  kinds:
+  - centroid
+  - boundary
+  - blob
+  margin_w: 2
+  min_separation_w: 6
+  n_levels: 6
+  physical:
+    active_fraction: 0.05
+    coherent: false
+  roi_mm: 60
+skull:
+  gain_lognormal_sigma: 0.3
+  phase: uniform
+supports:
+- C1-w-patch
+- D2-helmet-2mhz-w

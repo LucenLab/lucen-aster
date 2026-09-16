@@ -36,7 +36,6 @@ def test_layout_screen_and_noise_are_bitwise_reproducible():
     assert not np.array_equal(draw(7)[0], draw(8)[0])
 
 
-@pytest.mark.xfail(raises=NotBuiltYet, strict=True, reason="build step 3: full run writes raw.npz")
-def test_full_run_is_bitwise_identical():
-    from experiments.sweep import run_sweep
-    run_sweep({}, None)
+# The full-run bitwise check (two sweeps into separate roots give identical sha256 of Y
+# and of the final residual per seed) lives in test_sweep.py::
+# test_run_sweep_writes_cells_resumes_and_is_bitwise_reproducible.

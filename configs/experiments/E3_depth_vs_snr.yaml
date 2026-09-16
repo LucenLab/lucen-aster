@@ -12,6 +12,9 @@ sweep:
   noise.rho_agg_db: { start: 24, stop: 84, step: 6 }
   scene.gamma: [0.35, 0.5, 0.7]
   calibration.epsilon_cal: [0.0, 1.9e-3, 1.0e-2]
+  # Primary cells are centroid-only: an edge loses 17-25 dB to the k <= k_c null and would
+  # bend the octave fit. Mixed kinds are the second axis.
+  scene.kinds: [[centroid], [centroid, boundary, blob]]
 run: { seeds: 24 }
 outputs: [ell_realised_mean, ell_realised_sd, db_per_octave_fit, db_per_octave_ci95, transition_50pct]
 pass_condition: "dB-per-level fitted with CI; reported against 12.04 and 6.02; no tuning"
