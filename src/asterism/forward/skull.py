@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .. import NotBuiltYet
+from ..constants import SKULL_LOSS_EXPONENT
 from .steering import apply_element_errors
 
 
@@ -45,5 +45,8 @@ def apply(screen: PhaseScreen, Y: np.ndarray, patch: int) -> np.ndarray:
 
 
 def two_way_loss_db(thickness_mm: float, f_mhz: float) -> float:
-    """D.3: two-way skull loss versus frequency and bone thickness (loss ~ f**1.1)."""
-    raise NotBuiltYet("forward.skull.two_way_loss_db", step=2)
+    """D.3: two-way skull loss, 24.0 dB at 2.5 mm / 2 MHz, scaling as f**1.1 and
+    linearly in thickness. Reproduces every D.3 row within 0.1 dB
+    (4.0 mm / 1.5 MHz -> 28.0; 6.5 mm / 1.0 MHz -> 29.1). Reporting only.
+    """
+    return 24.0 * (f_mhz / 2.0) ** SKULL_LOSS_EXPONENT * (thickness_mm / 2.5)

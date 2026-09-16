@@ -17,7 +17,6 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .. import NotBuiltYet
 from ..units import Q_, Quantity, quantities
 
 
@@ -70,15 +69,62 @@ def random_sparse(n_elements: int, extent: Quantity, rng: np.random.Generator) -
     return _planar(x, "random_sparse")
 
 
-@quantities(extent="[length]")
+@quantities(extent="[length]", lam="[length]", focal_depth="[length]")
 def optimised_sparse(
-    n_elements: int, extent: Quantity, rng: np.random.Generator, *, sidelobe_target_db: float
+    n_elements: int,
+    extent: Quantity,
+    rng: np.random.Generator,
+    *,
+    lam: Quantity,
+    focal_depth: Quantity,
+    na: float,
+    draws: int = 64,
+    sidelobe_target_db: float | None = None,
 ) -> Aperture:
-    """Sparse layout optimised for sidelobe floor beyond 3w (spec 2.2)."""
-    raise NotBuiltYet("geometry.array.optimised_sparse", step=1)
+    """Best sidelobe floor beyond 3w among ``draws`` random sparse layouts (spec 2.2).
+
+    Honest and deterministic: no gradient tricks, just the best of N draws from
+    the same rng stream, scored by :func:`asterism.forward.psf.measure_psf`.
+    Stops early if ``sidelobe_target_db`` is reached.
+    """
+    from ..forward.psf import measure_psf   # local import: forward depends on geometry
+
+    z = focal_depth.to("um").magnitude
+    focus = Q_([0.0, 0.0, z], "um")
+    half = 12.0 * 0.51 * lam.to("um").magnitude / (2 * na)   # +- 12 w_paraxial, generous
+    grid = Q_(np.linspace(-half, half, 4001), "um")
+    best, best_db = None, np.inf
+    for _ in range(max(1, int(draws))):
+        cand = random_sparse(n_elements, extent, rng)
+        cand = Aperture(positions=cand.positions, normals=cand.normals, kind="optimised_sparse")
+        db = measure_psf(cand, cand, focus, lam, grid, na).sidelobe_floor_db
+        if db < best_db:
+            best, best_db = cand, db
+        if sidelobe_target_db is not None and best_db <= sidelobe_target_db:
+            break
+    return best
 
 
 @quantities(radius="[length]")
-def helmet_shell(n_elements: int, radius: Quantity, rng: np.random.Generator) -> Aperture:
-    """~16,384 elements on a ~600 cm**2 shell with inward normals (D.1)."""
-    raise NotBuiltYet("geometry.array.helmet_shell", step=1)
+def helmet_shell(
+    n_elements: int, radius: Quantity, rng: np.random.Generator, *, na: float = 0.85
+) -> Aperture:
+    """1-D arc of a whole-head shell: elements on a circle of ``radius`` centred on
+    the focus, spanning the half-angle asin(na), with inward normals (D.1, D.3).
+
+    The focus sits at (0, 0, radius), so every element is equidistant from it
+    and the aperture half-angle at the focus is exactly asin(na). Element z runs
+    from 0 (arc centre) upward as the arc wraps around the focus. A curved,
+    non-paraxial aperture is the point: exact-path steering is exercised in
+    the geometry the helmet actually has.
+    """
+    if not 0.0 < na < 1.0:
+        raise ValueError(f"na must be in (0, 1); got {na}")
+    r = radius.to("um").magnitude
+    half = float(np.arcsin(na))
+    ang = np.sort(rng.uniform(-half, half, size=n_elements))
+    pos = np.zeros((n_elements, 3))
+    pos[:, 0] = r * np.sin(ang)
+    pos[:, 2] = r - r * np.cos(ang)
+    normals = np.stack([-np.sin(ang), np.zeros_like(ang), np.cos(ang)], axis=1)
+    return Aperture(positions=Q_(pos, "um"), normals=normals, kind="helmet_shell")

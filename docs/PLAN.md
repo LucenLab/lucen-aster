@@ -30,6 +30,27 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 - Detection and precision diverge for edges: ∂K/∂x0 is a σ = 50 µm Gaussian (point-like),
   so an edge that is *found* is located as precisely as a centroid — the appendix's
   "peeling depth limits discovery, not precision", seen directly.
+- **One correct peel** (step 2, real): a lone centroid at 48.3 dB through a screen is found
+  at evidence 260 (= ρ_agg, by the SNR definition), fitted 0.75 µm from truth against a
+  0.94 µm CRB, |Â| = 12.02 nm, residual/noise = 0.9999, 7.8 dB left (gate 14). CRB
+  attainment at 60 dB over 200 seeds: rms/CRB ≤ 1.10 with no bias (test).
+- **Nulling makes the PSF a Mexican hat**: the evidence around a source has −3 dB shoulders
+  about ±1 w out (the low-pass part subtracted from the sharp mainlobe). A detector that
+  treats any comparable local maximum within 3 w as a rival rejects every real peak; rivals
+  count only in the annulus 1.5–3 w.
+- **The ladder bias (spec 4.3), measured**: a lone source at 72 dB sits at 0.13 µm (CRB
+  0.05); in a 3-level ladder the level-0 fit is off by 5.6 µm (120 CRB) and level 1 by
+  2.3 µm. Cause: each other source's k ≤ k_c energy is spread over the whole ROI by the
+  global-mode null as a smooth *ghost* whose gradient across the mainlobe shifts the fit.
+  ℓ_realised is unaffected (tolerance w/10) but the residues (26.6 dB left after three
+  peels) end the recursion — the bias ceiling. The step-4 joint refit removes it.
+- **Template norms need the nulled Gram**: an edge template is 99.7 % inside the clutter
+  span, so ‖S‖² − ‖BᴴS‖² is a cancellation; a 1e-3 interpolation error produced 3e5 false
+  evidence at the ROI edges. Exact quadratic forms in G⊥ = G − CCᴴ (0.2 s at N = 1200).
+- Helmet arc (1-D, 256 elements, NA 0.85): w = 360 µm vs 231 paraxial (spec: "~380").
+  `optimised_sparse` at 32 elements: −25.0 dB floor vs −17.2 dB for one draw — the sparse
+  regime the spec assumed lives at ~32 elements, not 128.
+- The physical amplitude model returns γ = 0.354 = 2^-1.5 exactly (incoherent √N).
 
 ### Derived, not yet measured
 
@@ -66,40 +87,42 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 
 ### Step 1 remainder
 
-- [ ] `geometry/isoplanatic.py` — `tile`, `patch_index`, `operator_support`
-- [ ] `geometry/array.py::optimised_sparse` — best of `array.optimise_draws` random layouts
-- [ ] `geometry/array.py::helmet_shell` — 1-D arc on a circle, inward normals
-- [ ] `forward/skull.py::two_way_loss_db` = 24.0·(f/2)^1.1·(t/2.5) (D.3 within 0.1 dB)
-- [ ] E1: `w_profile` at ±10/20/30 mm and `sensitivity_db`
+- [x] `geometry/isoplanatic.py` — `tile`, `patch_index`, `operator_support`
+- [x] `geometry/array.py::optimised_sparse` — best of `array.optimise_draws` random layouts
+- [x] `geometry/array.py::helmet_shell` — 1-D arc on a circle, inward normals
+- [x] `forward/skull.py::two_way_loss_db` = 24.0·(f/2)^1.1·(t/2.5) (D.3 within 0.1 dB)
+- [x] E1: `w_profile` at ±10/20/30 mm and `sensitivity_db`
 
 ### Step 2 — one correct peel
 
-- [ ] `forward/operator.py::Operator` — `focal_depth`, `roi`, `spacing`, gains, cached grid /
-      steering / prefix blocks, `response(field)`, `with_gains()`
-- [ ] `Operator.K` / `dK_dx` — centroid, analytic (`∂a_m/∂x = a_m·(x−x_m)/d_m·(−ik − 2/d_m)`)
-- [ ] `Operator.K` / `dK_dx` / `dK_dwidth` — blob (support ±5·width)
-- [ ] `Operator.K` / `dK_dx0` — boundary on the **fixed ROI grid**, prefix-cache fast path
-- [ ] `Operator.nuisance_basis` — amplitude (+ width); no DC, no gain columns
-- [ ] `tests/test_operator.py` — analytic vs FD 1e-6; `Π⊥K(B=1, A=0) < 1e-12`; unit norms;
-      parity on a `filled` symmetric aperture (< 1e-3 dB)
-- [ ] `forward/clutter.py` — `sample_field` (DFT-exact modes on the operator grid, AR(1)
+- [x] `forward/operator.py::Operator` — `focal_depth`, `roi`, `spacing`, gains, cached grid /
+      steering / Gram, `response(field)`, `with_gains()` (no prefix cache: a full-grid
+      `response` is one 5 ms matmul, fast enough)
+- [x] `Operator.K` / `dK_dx` — centroid, analytic (`∂a_m/∂x = a_m·(x−x_m)/d_m·(−ik − 2/d_m)`)
+- [x] `Operator.K` / `dK_dx` / `dK_dwidth` — blob (support ±5·width); `dK_dwidth` carries the
+      dc/dwidth term of the amplitude convention (the derivative of the model as parameterised)
+- [x] `Operator.K` / `dK_dx0` — boundary on the **fixed ROI grid**, untruncated derivatives
+- [x] `Operator.nuisance_basis` — amplitude (+ width); no DC, no gain columns
+- [x] `tests/test_operator.py` — analytic vs FD 1e-6; unit norms; parity on a `filled`
+      symmetric aperture (< 1e-3 dB); spacing guard
+- [x] `forward/clutter.py` — `sample_field` (DFT-exact modes on the operator grid, AR(1)
       blocks), `above_band_power_db`, `mode_count_1d`
-- [ ] flip `test_inv7` (+ random-scatterer negative case)
-- [ ] `estimator/whiten.py::clutter_basis`
-- [ ] `forward/primitives.py::generate_scene` — local-w sequential sampler; ladder | physical;
-      `allow_violation` fence; `assert_separation(w_profile=...)`
-- [ ] flip `test_generated_scenes_never_violate` (+ `n_levels 0`; ROI-too-small raises)
-- [ ] `estimator/detect.py` — rank-1 point evidence, Gram cache, `strongest_isolated` with
-      `Candidate.isolated`, `residual_snr_db`
-- [ ] `tests/test_detect.py` — noiseless single source → argmax within one grid cell, all kinds
-- [ ] `estimator/fit.py::profile_likelihood` + `score_orthogonality`
-- [ ] flip `test_inv4` (score at 1e-6; full measure ≤ 3× floor)
-- [ ] flip `test_crb` attainment (on-axis centroid, 60 dB, 300 seeds, ratio ≤ 1.10)
-- [ ] flip `test_single_source_peel_leaves_a_noise_limited_residual` (66 dB through a screen)
-- [ ] `tests/test_peel.py` — one centroid @ 48 dB → ℓ = 1; three-level ladder @ 72 dB → ℓ = 3
-- [ ] `forward/noise.py::sigma_from_physics`
-- [ ] `forward/motion.py::drift`, `nonrigid` (block-averaged over `motion.n_samples`)
-- [ ] `notebooks/02_one_peel_anatomy.ipynb`
+- [x] flip `test_inv7` (+ random-scatterer negative case in `tests/test_clutter.py`)
+- [x] `estimator/whiten.py::clutter_basis`, `build_whitener`
+- [x] `forward/primitives.py::generate_scene` — local-w sequential sampler; ladder | physical;
+      `allow_violation` fence; `assert_separation(w_profile=...)`; `WProfile`
+- [x] flip `test_generated_scenes_never_violate` (+ `n_levels 0`; ROI-too-small raises; E8 fence)
+- [x] `estimator/detect.py` — rank-1 point evidence, exact nulled-Gram denominators,
+      `strongest_isolated` with the 1.5–3 w annulus and `Candidate.isolated`, `residual_snr_db`
+- [x] `tests/test_detect.py` — evidence at truth = ρ_agg for every kind; denominators exact
+- [x] `estimator/fit.py::profile_likelihood` + `score_orthogonality` + `orthogonality_floor`
+- [x] flip `test_inv4` (score at 1e-6; plain measure ≤ 3× floor)
+- [x] flip `test_crb` attainment (on-axis centroid, 60 dB, 200 seeds, ratio ≤ 1.10)
+- [x] flip `test_single_source_peel_leaves_a_noise_limited_residual` (66 dB through a screen)
+- [x] `tests/test_peel.py` — one centroid @ 48 dB → ℓ = 1; ladder @ 72 dB → ℓ = 3; K = 0 → ℓ = 0
+- [x] `forward/noise.py::sigma_from_physics` (block budget: 3.5 dB + 20log10 √N_blocks)
+- [x] `forward/motion.py::drift`, `nonrigid`, `averaged_K` (block-averaged over `motion.n_samples`)
+- [x] `notebooks/02_one_peel_anatomy.ipynb`
 
 ### Step 3 — E3 / E4 and the sweep driver
 

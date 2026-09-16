@@ -60,5 +60,27 @@ def from_clutter_basis(basis: np.ndarray, shape: tuple, n_signal_modes: int) -> 
 
 
 def clutter_basis(grid, k_c, operator) -> np.ndarray:
-    """Vectorised model responses to the k <= k_c field modes: the subspace to null."""
-    raise NotBuiltYet("estimator.whiten.clutter_basis", step=2)
+    """(M*Q, 2J+1) vectorised responses of the k <= k_c modes through the operator's
+    quadrature -- the same path the clutter data takes, so the null is exact.
+    ``grid`` must be the operator's own grid (asserted): a field synthesised on
+    any other grid is not in this span.
+    """
+    from ..forward.clutter import band_modes
+
+    g = np.asarray(grid.to("um").magnitude, dtype=float).reshape(-1)
+    if g.shape != operator.grid.shape or not np.allclose(g, operator.grid, rtol=0, atol=1e-6):
+        raise ValueError("clutter_basis: grid must be the operator's quadrature grid")
+    modes = band_modes(grid, k_c)
+    return np.stack([operator.response(m).reshape(-1) for m in modes], axis=1)
+
+
+def build_whitener(operator, k_c, k_max) -> Whitener:
+    """Whitener for ``operator`` nulling k <= k_c; null cost from the 1-D mode counts
+    2 k_c L / 2 k_max L (the formula; the measured per-primitive loss is larger)."""
+    from ..forward.clutter import mode_count_1d
+    from ..units import Q_
+
+    grid = Q_(operator.grid, "um")
+    length = Q_(operator.n_nodes * operator.dx, "um")
+    basis = clutter_basis(grid, k_c, operator)
+    return from_clutter_basis(basis, operator.shape, n_signal_modes=mode_count_1d(k_max, length))

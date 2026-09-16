@@ -1,16 +1,34 @@
 """Profile likelihood, p=1, with nuisance projection Pi_perp.
 
-Amplitude, width and operator nuisance are projected out (Pi_perp on the
-amplitude, Schur complement on eta -- Algorithm 1 line 6), leaving a 1-D
-search over position. For the erf boundary the position derivative is even
-and the width / amplitude derivatives are odd, so the projection costs
-0.00 dB on position (C.3.1); test_crb checks that the boundary CRB with
-nuisance equals the CRB without.
+The concentrated log-likelihood at position x is
+
+    J(x) = |<t(x), r>|^2 / ||t(x)||^2 / sigma^2,      t = Pi_n Pi_perp K(x, A=1)
+
+with the complex amplitude profiled out analytically (A_hat = <t, r>/||t||^2)
+and the nuisance directions -- the nulled, pruned columns of
+Operator.nuisance_basis beyond the amplitude one, i.e. width for blob / edge --
+projected out by Pi_n (Algorithm 1 line 6). Width is HELD at the config value
+in build steps 2-3; the dK/dwidth column is the appendix's "project out
+width", and full width profiling belongs to the step-4 split guard. Operator
+nuisance cannot be projected (see operator.py) and enters as an eps_cal-
+weighted Schur term at step 4.
+
+Search: a bounded scalar maximisation of J on the candidate node +- 2 dx
+(widened once if it lands on a bound), then Newton steps on the score
+
+    S(x) = Re[ conj(A_hat) <t'(x), r - A_hat t(x)> ],      t' = Pi_n Pi_perp dK/dx
+
+which is dJ/dx up to a positive factor when Pi_n is held fixed. The Newton
+polish takes the normalised score below 1e-9, which is what the residue-
+orthogonality invariant needs at 1e-6.
 
 Residue orthogonality (invariant 4): after a correct fit the residual is
-orthogonal to both K and dK/dx. A failure means the position search found a
-local maximum rather than the ML point -- :func:`residue_orthogonality`
-measures it and the peel driver asserts it on every accepted feature.
+orthogonal to the model and to its position derivative. The first holds to
+roundoff by least squares. The second has a FLOOR on the plain measure
+|<dK, r>| / (||dK|| ||r||): complex-amplitude ML zeroes only Re(conj(A_hat)
+<dK, r>), so one real noise dimension along i A_hat dK always survives, at
+1 / sqrt(2 (MQ - Nc)) ~ 5.5e-3 for 128x128. :func:`score_orthogonality` is
+the sharp measure; :func:`residue_orthogonality` is kept for the record.
 """
 
 from __future__ import annotations
@@ -18,10 +36,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.optimize import minimize_scalar
 
-from .. import NotBuiltYet
-from ..forward.primitives import Primitive
-from ..units import Quantity
+from ..forward.primitives import Blob, Boundary, Centroid, Primitive
+from ..metrics.crb import crb_position_std
+from ..units import Q_, Quantity
+
+BRACKET_NODES = 2          # search half-width in quadrature nodes around the candidate
+XATOL_UM = 1e-4
+NEWTON_STEPS = 4
+SCORE_TOL = 1e-9
+PRUNE_REL = 1e-10          # nuisance columns below this relative norm (after Pi_perp) are dropped
 
 
 @dataclass(frozen=True)
@@ -31,14 +56,130 @@ class Fit:
     loglik: float
     converged: bool
     n_evaluations: int
+    score: float = 0.0            # normalised score at the solution (the sharp invariant-4 measure)
+    evidence: float = 0.0         # |<t, r>| / (||t|| sigma) at the solution
+
+
+def _make_theta(kind: str, x_um: float, width: Quantity | None, A: complex = 1.0 + 0j) -> Primitive:
+    pos = Q_(float(x_um), "um")
+    if kind == "centroid":
+        return Centroid(pos, A, 0)
+    if width is None:
+        raise ValueError(f"kind {kind!r} needs a width")
+    if kind == "blob":
+        return Blob(pos, width, A, 0)
+    if kind == "boundary":
+        return Boundary(pos, width, A, 0j, 0)
+    raise ValueError(f"unknown kind {kind!r}")
+
+
+class _Model:
+    """Nulled, nuisance-projected template and derivative at a position; counts evaluations."""
+
+    def __init__(self, kind, width, operator, whitener):
+        self.kind, self.width, self.op, self.W = kind, width, operator, whitener
+        self.n_eval = 0
+
+    def at(self, x_um: float) -> tuple:
+        """(t, t_prime) = Pi_n Pi_perp (K, dK/dx) at unit amplitude."""
+        self.n_eval += 1
+        theta = _make_theta(self.kind, x_um, self.width)
+        t = self.W.apply_model(self.op.K(theta)).reshape(-1)
+        tp = self.W.apply_model(self.op.dK_dx(theta)).reshape(-1)
+        if self.kind != "centroid":
+            cols = self.W.apply_model(self.op.dK_dwidth(theta)).reshape(-1)[:, None]
+            keep = np.linalg.norm(cols, axis=0) > PRUNE_REL * np.linalg.norm(t)
+            if keep.any():
+                q, _ = np.linalg.qr(cols[:, keep])
+                t = t - q @ (q.conj().T @ t)
+                tp = tp - q @ (q.conj().T @ tp)
+        return t, tp
+
+
+def _score(model: _Model, r: np.ndarray, x_um: float) -> tuple:
+    t, tp = model.at(x_um)
+    n2 = float(np.real(np.vdot(t, t)))
+    num = np.vdot(t, r)
+    A = num / n2
+    r_after = r - A * t
+    s = float(np.real(np.conj(A) * np.vdot(tp, r_after)))
+    return s, A, t, tp, r_after, n2
 
 
 def profile_likelihood(r: np.ndarray, candidate, operator, whitener, sigma: float) -> Fit:
-    raise NotBuiltYet("estimator.fit.profile_likelihood", step=2)
+    """Maximise J(x) near ``candidate``; return the fit with amplitude filled in."""
+    kind, width = candidate.kind, candidate.width
+    x_c = float(candidate.x.to("um").magnitude)
+    rv = np.asarray(r).reshape(-1)
+    model = _Model(kind, width, operator, whitener)
+
+    def neg_J(x):
+        t, _ = model.at(x)
+        return -abs(np.vdot(t, rv)) ** 2 / float(np.real(np.vdot(t, t)))
+
+    half = BRACKET_NODES * operator.dx
+    res = minimize_scalar(neg_J, bounds=(x_c - half, x_c + half), method="bounded",
+                          options={"xatol": XATOL_UM})
+    x = float(res.x)
+    if min(x - (x_c - half), (x_c + half) - x) < 10 * XATOL_UM:       # on a bound: widen once
+        half *= 2
+        res = minimize_scalar(neg_J, bounds=(x_c - half, x_c + half), method="bounded",
+                              options={"xatol": XATOL_UM})
+        x = float(res.x)
+
+    # Newton polish on the score with a central-difference derivative.
+    s, A, t, tp, r_after, n2 = _score(model, rv, x)
+    h = 1e-3
+    for _ in range(NEWTON_STEPS):
+        scale = abs(A) * np.linalg.norm(tp) * np.linalg.norm(r_after)
+        if scale == 0 or abs(s) / scale < SCORE_TOL:
+            break
+        sp = (_score(model, rv, x + h)[0] - _score(model, rv, x - h)[0]) / (2 * h)
+        if sp == 0 or not np.isfinite(sp):
+            break
+        x_new = x - s / sp
+        s_new = _score(model, rv, x_new)
+        if abs(s_new[0]) >= abs(s):
+            break
+        x, (s, A, t, tp, r_after, n2) = x_new, s_new
+
+    scale = abs(A) * np.linalg.norm(tp) * np.linalg.norm(r_after)
+    score = float(abs(s) / scale) if scale > 0 else 0.0
+    theta = _make_theta(kind, x, width, complex(A))
+    loglik = float(abs(np.vdot(t, rv)) ** 2 / n2 / sigma**2)
+    evidence = float(abs(np.vdot(t, rv)) / np.sqrt(n2) / sigma)
+    # Concentrated CRB: the complex amplitude is a nuisance, so the amplitude direction t
+    # is projected out of the position derivative (Schur complement of the Fisher matrix).
+    return Fit(
+        theta=theta,
+        position_std=crb_position_std(A * tp, sigma, nuisance_basis=t[:, None]),
+        loglik=loglik,
+        converged=bool(res.success) and score < 1e-6,
+        n_evaluations=model.n_eval,
+        score=score,
+        evidence=evidence,
+    )
+
+
+def score_orthogonality(r_after: np.ndarray, dK_dx: np.ndarray) -> float:
+    """|Re <dK/dx, r>| / (||dK/dx|| ||r||) -- the sharp invariant-4 measure.
+
+    ``dK_dx`` is the (nulled) derivative of the FITTED model, amplitude included:
+    with dK = A_hat t', <dK, r> = conj(A_hat) <t', r>, whose real part is the score.
+    """
+    r = np.asarray(r_after).reshape(-1)
+    d = np.asarray(dK_dx).reshape(-1)
+    scale = np.linalg.norm(d) * np.linalg.norm(r)
+    return float(abs(np.real(np.vdot(d, r))) / scale) if scale > 0 else 0.0
 
 
 def residue_orthogonality(r_after: np.ndarray, K: np.ndarray, dK_dx: np.ndarray) -> tuple:
-    """(|<K, r>| / (||K|| ||r||), |<dK/dx, r>| / (||dK/dx|| ||r||)) -- both should be ~0."""
+    """(|<K, r>| / (||K|| ||r||), |<dK/dx, r>| / (||dK/dx|| ||r||)).
+
+    The first is ~1e-12 after a least-squares amplitude. The second floors at
+    1 / sqrt(2 (MQ - Nc)) (see module docstring); use :func:`score_orthogonality`
+    for the sharp test.
+    """
     r = r_after.reshape(-1)
     k = K.reshape(-1)
     d = dK_dx.reshape(-1)
@@ -49,3 +190,8 @@ def residue_orthogonality(r_after: np.ndarray, K: np.ndarray, dK_dx: np.ndarray)
         float(abs(np.vdot(k, r)) / (np.linalg.norm(k) * nr)),
         float(abs(np.vdot(d, r)) / (np.linalg.norm(d) * nr)),
     )
+
+
+def orthogonality_floor(shape: tuple, n_clutter: int) -> float:
+    """Expected level of the plain derivative measure at the ML point: 1 / sqrt(2 (MQ - Nc))."""
+    return float(1.0 / np.sqrt(2.0 * (shape[0] * shape[1] - n_clutter)))

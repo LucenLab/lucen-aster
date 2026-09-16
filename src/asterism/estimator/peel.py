@@ -33,13 +33,15 @@ class PeelConfig:
     refit: bool = False
     split_guard: bool = True
     kinds: tuple = ("centroid", "boundary", "blob")
+    widths: dict = field(default_factory=lambda: {"boundary": Q_(50.0, "um"), "blob": Q_(300.0, "um")})
+    residue_radius_w: float = 3.0     # with the split guard off: stop if a candidate lands this close to an accepted feature
 
 
 @dataclass
 class PeelTrace:
     fits: list = field(default_factory=list)
     residual_snr_db: list = field(default_factory=list)
-    orthogonality: list = field(default_factory=list)   # (|<K,r>|, |<dK,r>|) normalised
+    orthogonality: list = field(default_factory=list)   # (|<K,r>|, |<dK,r>|, score) normalised
     guard: list = field(default_factory=list)
     stop_reason: str = ""
 
@@ -62,8 +64,9 @@ def peel(
 ) -> PeelTrace:
     tr = PeelTrace()
     r = whitener.apply(Y)
+    w_um = float(w.to("um").magnitude)
     while True:
-        snr = detect.residual_snr_db(r, operator, whitener, grid, sigma)
+        snr = detect.residual_snr_db(r, operator, whitener, grid, sigma, kinds=cfg.kinds, widths=cfg.widths)
         tr.residual_snr_db.append(snr)
         if snr <= cfg.gate_z_db:
             tr.stop_reason = "gate"
@@ -72,7 +75,8 @@ def peel(
             tr.stop_reason = "ell_max"
             break
 
-        evidence = {k: detect.evidence_map(r, operator, whitener, grid, sigma, k) for k in cfg.kinds}
+        evidence = {k: detect.evidence_map(r, operator, whitener, grid, sigma, k, cfg.widths.get(k))
+                    for k in cfg.kinds}
         cand = detect.strongest_isolated(evidence, grid, w, cfg.kinds)
         f = fit.profile_likelihood(r, cand, operator, whitener, sigma)
 
@@ -82,11 +86,17 @@ def peel(
             if not verdict.accept:
                 tr.stop_reason = f"split_guard: {verdict.reason}"
                 break
+        elif tr.ell and np.min(np.abs(tr.positions().to("um").magnitude - float(position(f.theta).to("um").magnitude))) < cfg.residue_radius_w * w_um:
+            # No split guard yet (step 4): a candidate this close to an accepted feature is
+            # its residue, not a new primitive. Recorded, not counted -- the spec 4.3 ceiling.
+            tr.stop_reason = "residue: candidate within 3w of an accepted feature (split guard not built)"
+            break
 
         K = whitener.apply_model(operator.K(f.theta))         # invariant 3: same projector as data
         dK = whitener.apply_model(operator.dK_dx(f.theta))
         r = r - K
-        tr.orthogonality.append(fit.residue_orthogonality(r, K, dK))   # invariant 4, recorded
+        # invariant 4, recorded: (|<K,r>|, |<dK,r>| (floored, see fit.py), score) normalised
+        tr.orthogonality.append((*fit.residue_orthogonality(r, K, dK), fit.score_orthogonality(r, dK)))
         tr.fits.append(f)
 
         if cfg.refit:

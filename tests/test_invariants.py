@@ -67,16 +67,34 @@ def test_inv4_orthogonality_measure_is_zero_for_orthogonal_and_one_for_parallel(
     assert a < 1e-12
 
 
-@pytest.mark.xfail(raises=NotBuiltYet, strict=True, reason="build step 2: fit")
 def test_inv4_post_fit_residual_is_orthogonal_to_model_and_derivative():
-    from asterism.estimator.fit import profile_likelihood
-    profile_likelihood(None, None, None, None, 1.0)
+    """After a correct fit: residual orthogonal to the model to roundoff, the score to 1e-6,
+    and the plain derivative measure at its noise floor 1/sqrt(2(MQ - Nc)) (fit.py)."""
+    from asterism.estimator.fit import orthogonality_floor, score_orthogonality
+    from asterism.forward.primitives import Centroid
+    from helpers import assemble, make_operator, make_whitener, one_fit
+    op = make_operator()
+    W = make_whitener(op)
+    Y, sigma, _, _ = assemble(op, W, [Centroid(Q_(1234.5, "um"), 12.0 * np.exp(0.7j), 0)], 48.3,
+                              np.random.default_rng(1))
+    r, _, f = one_fit(op, W, Y, sigma)
+    K = W.apply_model(op.K(f.theta))
+    dK = W.apply_model(op.dK_dx(f.theta))
+    r_after = r - K
+    plain_k, plain_d = residue_orthogonality(r_after, K, dK)
+    assert plain_k < 1e-10
+    assert score_orthogonality(r_after, dK) < 1e-6
+    assert plain_d < 3 * orthogonality_floor(op.shape, W.n_clutter_modes)
 
 
-@pytest.mark.xfail(raises=NotBuiltYet, strict=True, reason="build step 2: clutter")
 def test_inv7_clutter_power_above_kc_is_below_minus_40_db():
-    from asterism.forward.clutter import sample_field
-    sample_field(Q_([0.0, 1.0], "mm"), Q_(0.18, "cycle_per_mm"), Q_(8.0, "nm"), np.random.default_rng(0))
+    """The generated clutter field is band-limited to k_c. Synthesised from DFT-exact
+    modes it reads -300 dB; the negative case (scatterers) lives in test_clutter.py."""
+    from asterism.forward.clutter import above_band_power_db, sample_field
+    grid = Q_(-30000.0 + (np.arange(1200) + 0.5) * 50.0, "um")
+    kc = Q_(0.18, "cycle_per_mm")
+    field = sample_field(grid, kc, Q_(8.0, "nm"), np.random.default_rng(0), n_blocks=3)
+    assert above_band_power_db(field, grid, kc) < -40.0
 
 
 def test_inv10_results_are_write_once(tmp_path):

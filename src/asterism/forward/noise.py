@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .. import NotBuiltYet
+from ..constants import SINGLE_BLOCK_SNR_DB
 from ..units import Quantity, amplitude_ratio_from_db, db_from_amplitude_ratio, quantities
 
 
@@ -48,9 +48,25 @@ def sample(shape: tuple, sigma: float, rng: np.random.Generator) -> np.ndarray:
     return rng.normal(0.0, s, size=shape) + 1j * rng.normal(0.0, s, size=shape)
 
 
-@quantities(integration="[time]", thermal_floor="[length]", block_duration="[time]")
+@quantities(integration="[time]", block_duration="[time]")
 def sigma_from_physics(
-    n_elements: int, integration: Quantity, thermal_floor: Quantity, block_duration: Quantity
-) -> float:
-    """sigma from element count and integration time (spec 2.4); records implied rho."""
-    raise NotBuiltYet("forward.noise.sigma_from_physics", step=2)
+    mf_output_level0: float,
+    integration: Quantity,
+    block_duration: Quantity,
+    *,
+    single_block_snr_db: float = SINGLE_BLOCK_SNR_DB,
+) -> tuple:
+    """(sigma_agg, implied rho_agg_db) from the appendix's block budget (spec 2.4, E.1).
+
+    One 20 ms block sees the level-0 primitive at 12 nm against the 8 nm
+    physiological floor: +3.5 dB. ``mf_output_level0`` is |<u0, Y0>| for that
+    primitive, so sigma_block = mf / 10**(3.5/20) and integration over N blocks
+    divides it by sqrt(N): 600 s / 20 ms -> +44.8 dB -> 48.3 dB. The element-
+    count / thermal-floor dependence of D.1 belongs to E2 and is not modelled here.
+    """
+    n_blocks = float((integration / block_duration).to("dimensionless").magnitude)
+    if n_blocks < 1:
+        raise ValueError("integration shorter than one block")
+    sigma_block = float(mf_output_level0) / float(amplitude_ratio_from_db(single_block_snr_db))
+    sigma_agg = sigma_block / np.sqrt(n_blocks)
+    return sigma_agg, float(single_block_snr_db + db_from_amplitude_ratio(np.sqrt(n_blocks)))

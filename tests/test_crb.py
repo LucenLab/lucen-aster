@@ -39,7 +39,21 @@ def test_appendix_closed_forms_reproduce_c4_with_their_constants():
     assert boundary_precision_appendix(w, 48.3, Q_(10.0, "mm")).magnitude == pytest.approx(0.32, rel=0.03)
 
 
-@pytest.mark.xfail(raises=NotBuiltYet, strict=True, reason="build step 2: operator + fit")
 def test_estimator_reaches_crb_within_10_percent():
-    from asterism.forward.operator import Operator
-    Operator(None, None, None).dK_dx(None)
+    """Invariant 5: a single on-axis centroid at 60 dB through a screen, 200 seeds. The rms
+    position error is within 10 % of the concentrated CRB and the bias is within 3 SE."""
+    from asterism.forward.primitives import Centroid
+    from helpers import assemble, make_operator, make_whitener, one_fit
+    op = make_operator()
+    W = make_whitener(op)
+    theta = Centroid(Q_(1234.5, "um"), 12.0 * np.exp(0.7j), 0)
+    errs, crbs = [], []
+    for s in range(200):
+        Y, sigma, _, _ = assemble(op, W, [theta], 60.0, np.random.default_rng(1000 + s))
+        _, _, f = one_fit(op, W, Y, sigma)
+        errs.append(f.theta.x.magnitude - 1234.5)
+        crbs.append(f.position_std.magnitude)
+    errs = np.asarray(errs)
+    ratio = np.sqrt(np.mean(errs**2)) / np.mean(crbs)
+    assert ratio <= 1.10, f"rms/CRB = {ratio:.3f}"
+    assert abs(errs.mean()) < 3 * errs.std() / np.sqrt(errs.size)

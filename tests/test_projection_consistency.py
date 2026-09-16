@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from asterism import NotBuiltYet
 from asterism.estimator.whiten import from_clutter_basis, null_cost_db
+from asterism.units import Q_
 
 
 def _whitener(seed, shape=(16, 16), n_clutter=5):
@@ -34,8 +34,19 @@ def test_null_cost_reproduces_appendix_d1_table(nc, ns, cost):
     assert null_cost_db(nc, ns) == pytest.approx(cost, abs=0.002)
 
 
-@pytest.mark.xfail(raises=NotBuiltYet, strict=True, reason="build step 2: one correct peel")
 def test_single_source_peel_leaves_a_noise_limited_residual():
-    """At high SNR, one peel through the whitener leaves ||r|| within a small factor of ||noise||."""
-    from asterism.estimator.whiten import clutter_basis
-    clutter_basis(None, None, None)
+    """spec 4.2: at 66 dB through a screen, one peel leaves ||r|| within 10 % of the nulled
+    noise norm -- and subtracting the UN-nulled model from the nulled data leaves the
+    source's clutter-span component behind, orders of magnitude above the noise."""
+    from asterism.forward.primitives import Centroid
+    from helpers import assemble, make_operator, make_whitener, one_fit
+    op = make_operator()
+    W = make_whitener(op)
+    Y, sigma, noise, _ = assemble(op, W, [Centroid(Q_(1234.5, "um"), 12.0 * np.exp(0.7j), 0)], 66.0,
+                                  np.random.default_rng(1))
+    r, _, f = one_fit(op, W, Y, sigma)
+    n_null = np.linalg.norm(W.apply(noise))
+    good = np.linalg.norm(r - W.apply_model(op.K(f.theta))) / n_null
+    bad = np.linalg.norm(r - op.K(f.theta)) / n_null
+    assert 0.9 < good < 1.1
+    assert bad > 10.0
