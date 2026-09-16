@@ -1,8 +1,9 @@
 # asterism-sim
 
 A falsification harness for the **Asterism** recursive p=1 estimator and the
-**Aster** claim structure in `ASTER_Appendix_C.pdf`. Design document:
-[`asterism_sim_spec.md`](asterism_sim_spec.md).
+**Aster** claim structure in [`docs/ASTER_Appendix_C.pdf`](docs/ASTER_Appendix_C.pdf).
+Design document: [`docs/asterism_sim_spec.md`](docs/asterism_sim_spec.md).
+Implementation roadmap and state of evidence: [`docs/PLAN.md`](docs/PLAN.md).
 
 The repository exists to test one equation, on which every quoted discovery
 floor rests:
@@ -17,8 +18,9 @@ never emits a number called "resolution" (spec §0).
 
 ## Layout
 
+    docs/           spec, appendix, PLAN.md (per-stub checklist + what has been measured so far)
     src/asterism/   package: geometry -> forward -> calibration -> estimator -> validate -> metrics -> report
-    configs/        base.yaml + operating points + experiments/E0..E7
+    configs/        base.yaml + operating points + experiments/E0..E8
     experiments/    run.py (single entry point), sweep.py, registry.py (write-once results)
     tests/          the §6 invariants; xfail(strict) until the module they test exists
     notebooks/      01 geometry, 02 one-peel anatomy (the explanatory artefact), 03 depth law
@@ -26,6 +28,8 @@ never emits a number called "resolution" (spec §0).
     results/        <config-hash>/ config.yaml seeds.json raw.npz metrics.json figures/ env.txt
 
 ## Build order (spec §8) and status
+
+Per-stub checklist and measured findings: [`docs/PLAN.md`](docs/PLAN.md).
 
 1. `units`, `constants`, `geometry`, `forward/steering`, `forward/psf`, E0, E1 -- **mostly done**: units, constants, na, array, steering, psf are real; isoplanatic tiling and the two optimised/helmet aperture layouts are stubs.
 2. `forward/{clutter,skull,noise}`, `estimator/{whiten,detect,fit}` -- one correct peel -- stubs.

@@ -29,21 +29,39 @@ acoustics:
 
 array:
   kind: random_sparse             # filled | random_sparse | optimised_sparse | helmet_shell
-  n_elements: 128                 # 1-D harness: elements along one lateral line
+  n_elements: 128                 # 1-D harness: elements along one lateral line. NOTE: 128 over
+                                  # 25 mm is lambda/4 pitch -- dense. Sidelobe floor measures -30 dB,
+                                  # not the spec's -12 dB; a truly sparse layout is an E5 axis.
   layout_seed: 0                  # part of the hash: the sidelobe floor depends on it
+  optimise_draws: 64              # optimised_sparse: best sidelobe floor of this many random layouts
 
 isoplanatic:
   n_patches: 100                  # C.2: the measured limiter in transcranial matrix imaging
+  lateral_patches: 1              # steps 2-3: ONE screen over the whole scene. A per-patch screen
+                                  # makes K(x) jump at patch boundaries and breaks the 1-D profile
+                                  # likelihood; the smooth spatially varying screen returns at step 4.
+
+operator:
+  quadrature_um: 50               # lateral quadrature step for edge/blob/clutter responses.
+                                  # Must be <= scene.boundary_sigma_um: erf lattice ripple is
+                                  # 1.4e-2 at 100 um and 5e-9 at 50 um (asserted in Operator).
 
 scene:
   kinds: [centroid, boundary, blob]
-  n_levels: 8
+  n_levels: 6                     # 6 fit a 60 mm ROI under the local-w separation rule; 8 do not
+  roi_mm: 60                      # lateral extent through the focus. w grows 1084 -> 2020 um at
+                                  # +-30 mm (E1 off-axis); sensitivity falls -6.3 dB. Recorded.
+  margin_w: 2                     # primitives stay >= margin_w * w(x) from the ROI ends
   amplitude_model: ladder         # ladder: gamma**ell | physical: neuron density x active fraction
   gamma: 0.5                      # ASSUMED (appendix). Provenance: data/derived/gamma_estimate.json
   physical: { active_fraction: 0.05, coherent: false }
-  min_separation_w: 6             # invariant 2 -- asserted, not tunable
+  min_separation_w: 6             # invariant 2 -- asserted with LOCAL w, not tunable
   boundary_sigma_um: 50.0
+  boundary_dc: 0.0                # the B term. Nulled exactly by the k=0 clutter mode; knob for
+                                  # the C.3.1 "only DC couples" test
   blob_width_um: 300.0
+  allow_violation: false          # E8 ONLY. assert_separation is untouched; Scene records the
+                                  # flag and report/claims.py refuses any such run.
 
 clutter:
   k_c_cycles_per_mm: 0.18
@@ -58,6 +76,7 @@ skull:
 motion:
   drift_um_per_s: 0.0             # E.8 floor 2 -- claimed irrelevant to p=1; checked, not assumed
   nonrigid_um: [0.7, 7.0]         # E.8 floor 3
+  n_samples: 32                   # Monte-Carlo blocks for the block-averaged motion model
 
 noise:
   rho_agg_db: 48.3                # patch, 600 s: 3.5 dB + 20*log10(sqrt(30000))
@@ -66,13 +85,15 @@ noise:
 
 calibration:
   arfi: { push_us: 10, rate_per_s: 72, displacement_nm: 330 }
-  epsilon_cal: 0.0
+  pilot_enabled: false            # E2 axis
+  epsilon_cal: 0.0                # steps 2-3: realised as a perturbed ESTIMATOR screen (op_est)
 
 estimator:
-  gate_z_db: 14.0                 # 5 sigma, amplitude dB. Placeholder until E6 measures the rate.
+  gate_z_db: 14.0                 # 5x the complex-noise std, amplitude dB. Placeholder until E6.
   ell_max: 12
   refit: false                    # spec 4.3 amendment; E5 reports both branches
-  split_guard: true
+  split_guard: true               # not built until step 4; the peel records "not built" when off
+  variant: greedy                 # greedy | refit | oracle_position (E5)
 
 metrics:
   correct_peel_tolerance_w: 0.1   # ell_realised: within w/10 of an unclaimed truth
@@ -80,3 +101,6 @@ metrics:
 run:
   seeds: 24
   seed_base: 1000
+  save_raw_matrices: false        # raw.npz keeps small per-seed arrays + sha256 of Y and the final
+                                  # residual; set true to keep the full matrices (~0.5 MB/seed)
+  n_workers: 4                    # sweep cells in parallel; BLAS threads are pinned to 1 per worker

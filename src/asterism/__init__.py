@@ -1,7 +1,7 @@
 """asterism -- falsification harness for the Asterism recursive p=1 estimator.
 
-Design document: asterism_sim_spec.md (repository root).
-Claims under test: ASTER_Appendix_C.pdf, sections C.3-C.4, D.2, E.3-E.8.
+Design document: docs/asterism_sim_spec.md. Roadmap and evidence: docs/PLAN.md.
+Claims under test: docs/ASTER_Appendix_C.pdf, sections C.3-C.4, D.2, E.3-E.8.
 
 Public APIs take and return pint quantities (invariant 8). Import ``ureg`` and
 ``Q_`` from :mod:`asterism.units`; never build a second registry.

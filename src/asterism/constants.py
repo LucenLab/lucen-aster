@@ -1,6 +1,6 @@
 """Physical constants and appendix design points.
 
-Every number here has a source line in ASTER_Appendix_C.pdf or in
+Every number here has a source line in docs/ASTER_Appendix_C.pdf or in
 data/derived/gamma_estimate.json. Nothing here is tunable; tunable things
 live in configs/. If a number needs changing, the source needs citing.
 """
