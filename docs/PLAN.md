@@ -7,7 +7,7 @@ commit. The evidence section records what the harness has measured, whatever it 
 Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 [`ASTER_Appendix_C.pdf`](ASTER_Appendix_C.pdf) (claims under test).
 
-## State of evidence (updated 2026-09-16)
+## State of evidence (updated 2026-09-17; first pass — steps 1–3 — complete)
 
 ### Measured by the harness
 
@@ -77,6 +77,17 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
   at 1e-2 it is ≈ 0.2. A 0.19 % gain error leaks the 2,400×-stronger clutter through the
   estimator's null at ~4× the level-0 source. The appendix derives ε_cal from the signal
   model alone; the null needs ~100× more. E2 (step 4) asks whether the ARFI loop can get it.
+- **E4, γ sensitivity (`62a902982caf`: γ ∈ [0.10, 0.80] step 0.05, ρ ∈ {48.3, 62.8} dB,
+  centroids, 24 seeds).** Mean depth at 48.3 dB: 2.0 (γ = 0.10), 3.0 (0.20), 4.0 (0.30),
+  4.2 (0.35), 5.9 (0.50), then the 6-level ladder cap. Measured instrument floors
+  (w = 1084 µm / 2^ℓ): **271 / 139 / 70 / 60 µm at γ = 0.10 / 0.20 / 0.30 / 0.35**, and
+  *< 17 µm, unresolved by a 60 mm ROI* for γ ≥ 0.5 (at 62.8 dB the cap is reached from
+  γ = 0.5). Across the volume-scaling range 0.125–0.354 the patch floor is ~240–60 µm —
+  below the 450 µm biological cap in every case, with 15 dB of margin even at γ = 0.10 (by
+  the appendix's own conservative rate; more by the measured one). The appendix's 41 µm
+  is neither the floor at its assumed γ (deeper: the ladder saturates) nor at the
+  physically derived γ (shallower: 60–240 µm). To measure floors below 17 µm the ladder
+  must be deeper than 6 levels: a helmet ROI (flat w) holds ~20.
 - **Mixed-kind ladders are inconclusive until the joint refit exists** (E3, mixed axis):
   ℓ_realised plateaus at 2.2–2.5 at every ρ. At ρ ≥ 60 dB, 99 % of seeds end in the residue
   stop after 4–5 peels of which only ~2.3 are correct: blob and edge fits land more than
@@ -180,7 +191,8 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 - [x] `report/claims.py` — `refuted (<hash>)` state; E8 runs ignored; metrics `claims{}` format
 - [x] `tests/test_sweep.py` — expansion, a real 2-cell run, resume, bitwise reproducibility,
       synthetic-slope recovery (replaces the step-3 xfail)
-- [ ] Full E3 and E4 runs recorded in the evidence section
+- [x] Full E3 (`d75fc1a3963c`) and E4 (`62a902982caf`) runs recorded in the evidence section;
+      `45d13ed8d43c` is the mixed-kind E4 kept as evidence of the mixed-kind plateau
 
 ### Step 4 — calibration, refit, split guard (planned)
 

@@ -1,0 +1,1954 @@
+{
+  "passed": true,
+  "groups": [
+    {
+      "axes": {
+        "scene.gamma": 0.1
+      },
+      "gamma": 0.1,
+      "predicted_db_per_octave": {
+        "appendix": 26.02059991327963,
+        "srf_independent": 20.000000000000004
+      },
+      "ell_sd": [
+        0.0,
+        0.0
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        7.511569439489179,
+        14.33265473006454
+      ],
+      "cells": [
+        "c833d34c91de",
+        "f6dd444c5b33"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "mean_ell": [
+        2.0,
+        3.0
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        55.55,
+        NaN,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          55.55,
+          55.55
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 1,
+      "inconclusive": true,
+      "db_per_level_secondary": 14.5,
+      "db_per_level_secondary_ci95": [
+        14.5,
+        14.5
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        270.9544444532612,
+        135.4772222266306
+      ],
+      "instrument_floor_um_formula": [
+        299.3490509918005,
+        203.43640896692915
+      ],
+      "margin_to_l_indep_db": [
+        15.302618659844363,
+        29.802618659844363
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.15000000000000002
+      },
+      "gamma": 0.15000000000000002,
+      "predicted_db_per_octave": {
+        "appendix": 22.498774732166,
+        "srf_independent": 16.478174818886377
+      },
+      "ell_sd": [
+        0.48154341234307685,
+        0.4423258684646914
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        22.283222418429265,
+        9.532490297410385
+      ],
+      "cells": [
+        "ac80af3aa153",
+        "8cf197d16492"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.3333333333333333,
+          1.0
+        ],
+        [
+          0.0,
+          0.25
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "mean_ell": [
+        2.3333333333333335,
+        3.25
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        51.925,
+        NaN,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          49.41538461538461,
+          54.099999999999994
+        ],
+        [
+          61.684615384615384,
+          62.8
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 1,
+      "inconclusive": true,
+      "db_per_level_secondary": 15.81818181818182,
+      "db_per_level_secondary_ci95": [
+        12.888888888888884,
+        21.749999999999975
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        215.05668508028296,
+        113.92231051890454
+      ],
+      "instrument_floor_um_formula": [
+        244.74285441950659,
+        156.56776338939488
+      ],
+      "margin_to_l_indep_db": [
+        19.768734310593086,
+        34.26873431059309
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.20000000000000004
+      },
+      "gamma": 0.20000000000000004,
+      "predicted_db_per_octave": {
+        "appendix": 20.0,
+        "srf_independent": 13.979400086720375
+      },
+      "ell_sd": [
+        0.2041241452319315,
+        0.20412414523193148
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        20.33417143765233,
+        8.916828437679653
+      ],
+      "cells": [
+        "1610731466e1",
+        "15cac13747cd"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.9583333333333334,
+          1.0
+        ],
+        [
+          0.0,
+          0.9583333333333334
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "mean_ell": [
+        2.9583333333333335,
+        3.9583333333333335
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        55.86521739130434,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          55.55,
+          56.58571428571428
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 1,
+      "inconclusive": true,
+      "db_per_level_secondary": 14.500000000000004,
+      "db_per_level_secondary_ci95": [
+        12.88888888888889,
+        16.571428571428577
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        139.44700785211828,
+        69.72350392605914
+      ],
+      "instrument_floor_um_formula": [
+        203.22111550008512,
+        122.94817427982713
+      ],
+      "margin_to_l_indep_db": [
+        22.93749379328076,
+        37.43749379328076
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.25000000000000006
+      },
+      "gamma": 0.25000000000000006,
+      "predicted_db_per_octave": {
+        "appendix": 18.06179973983887,
+        "srf_independent": 12.041199826559247
+      },
+      "ell_sd": [
+        0.3806934938134405,
+        0.4423258684646914
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        15.762474137884505,
+        10.384630488644804
+      ],
+      "cells": [
+        "b9b950382855",
+        "35c4c676827c"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.16666666666666666,
+          1.0
+        ],
+        [
+          0.0,
+          0.25
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "mean_ell": [
+        3.1666666666666665,
+        4.25
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        54.099999999999994,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          51.925,
+          55.234782608695646
+        ],
+        [
+          61.11098901098901,
+          62.8
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 1,
+      "inconclusive": true,
+      "db_per_level_secondary": 13.384615384615389,
+      "db_per_level_secondary_ci95": [
+        11.225806451612906,
+        16.571428571428545
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        120.6964836189191,
+        56.96115525945227
+      ],
+      "instrument_floor_um_formula": [
+        169.80726631908243,
+        97.33961042806251
+      ],
+      "margin_to_l_indep_db": [
+        25.39537459969083,
+        39.895374599690825
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.30000000000000004
+      },
+      "gamma": 0.30000000000000004,
+      "predicted_db_per_octave": {
+        "appendix": 16.478174818886377,
+        "srf_independent": 10.457574905606752
+      },
+      "ell_sd": [
+        0.20412414523193148,
+        0.5089773777040516
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        16.96080728161698,
+        76.48284767162794
+      ],
+      "cells": [
+        "905e8901f549",
+        "a5e2df4673d7"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.9583333333333334,
+          1.0
+        ],
+        [
+          0.0,
+          0.75
+        ],
+        [
+          0.0,
+          0.041666666666666664
+        ]
+      ],
+      "mean_ell": [
+        3.9583333333333335,
+        4.791666666666667
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        57.96666666666666,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          56.209090909090904,
+          60.72857142857143
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 1,
+      "inconclusive": true,
+      "db_per_level_secondary": 17.4,
+      "db_per_level_secondary_ci95": [
+        13.919999999999993,
+        23.20000000000002
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        69.72350392605914,
+        39.13099351607547
+      ],
+      "instrument_floor_um_formula": [
+        142.0993977831681,
+        77.21476311277246
+      ],
+      "margin_to_l_indep_db": [
+        27.403609444029478,
+        41.90360944402948
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.3500000000000001
+      },
+      "gamma": 0.3500000000000001,
+      "predicted_db_per_octave": {
+        "appendix": 15.13923902627411,
+        "srf_independent": 9.118639112994485
+      },
+      "ell_sd": [
+        0.38069349381344053,
+        0.6370220572706061
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        17.682474596294227,
+        46.67573250624208
+      ],
+      "cells": [
+        "4dfdfeef84f2",
+        "6bfdac9c00d3"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.16666666666666666,
+          0.875
+        ],
+        [
+          0.0,
+          0.2916666666666667
+        ]
+      ],
+      "mean_ell": [
+        4.166666666666667,
+        5.166666666666667
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        55.12352941176471,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          52.56470588235294,
+          57.3625
+        ],
+        [
+          60.72857142857143,
+          62.8
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 1,
+      "inconclusive": true,
+      "db_per_level_secondary": 14.499999999999991,
+      "db_per_level_secondary_ci95": [
+        11.999999999999998,
+        18.315789473684227
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        60.34824180945953,
+        30.174120904729765
+      ],
+      "instrument_floor_um_formula": [
+        118.72842580424044,
+        61.127326333581046
+      ],
+      "margin_to_l_indep_db": [
+        29.101547811555836,
+        43.60154781155583
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.40000000000000013
+      },
+      "gamma": 0.40000000000000013,
+      "predicted_db_per_octave": {
+        "appendix": 13.979400086720373,
+        "srf_independent": 7.958800173440749
+      },
+      "ell_sd": [
+        0.48154341234307685,
+        0.4643056214875365
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        19.685985456245774,
+        42.541163574169474
+      ],
+      "cells": [
+        "d9d578459b04",
+        "b9725eb97635"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.6666666666666666,
+          1.0
+        ],
+        [
+          0.0,
+          0.7083333333333334
+        ]
+      ],
+      "mean_ell": [
+        4.666666666666667,
+        5.708333333333333
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        58.535294117647055
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          49.41538461538461,
+          52.068933823529406
+        ],
+        [
+          56.58571428571428,
+          61.684615384615384
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 1,
+      "inconclusive": true,
+      "db_per_level_secondary": NaN,
+      "db_per_level_secondary_ci95": [
+        15.130434782608683,
+        21.750000000000014
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        42.67265101615436,
+        20.728921737947427
+      ],
+      "instrument_floor_um_formula": [
+        98.8262651309216,
+        48.15394563322176
+      ],
+      "margin_to_l_indep_db": [
+        30.57236892671715,
+        45.07236892671715
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.45000000000000007
+      },
+      "gamma": 0.45000000000000007,
+      "predicted_db_per_octave": {
+        "appendix": 12.956349637772748,
+        "srf_independent": 6.9357497244931245
+      },
+      "ell_sd": [
+        0.48154341234307685,
+        0.3378319623460881
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        21.311470534777516,
+        40.42036107783979
+      ],
+      "cells": [
+        "41d165dd2a23",
+        "193c70e69433"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.3333333333333333,
+          0.875
+        ]
+      ],
+      "mean_ell": [
+        5.333333333333333,
+        5.875
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        52.76153846153846
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          49.61818181818182,
+          56.107692307692304
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 1,
+      "inconclusive": true,
+      "db_per_level_secondary": NaN,
+      "db_per_level_secondary_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        26.882085635035374,
+        18.467369804768772
+      ],
+      "instrument_floor_um_formula": [
+        81.79862203489837,
+        37.657419916562745
+      ],
+      "margin_to_l_indep_db": [
+        31.869725094778204,
+        46.369725094778204
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.5000000000000001
+      },
+      "gamma": 0.5000000000000001,
+      "predicted_db_per_octave": {
+        "appendix": 12.041199826559247,
+        "srf_independent": 6.0205999132796215
+      },
+      "ell_sd": [
+        0.28232985128663995,
+        0.0
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        20.327205409282996,
+        7.702122155833231
+      ],
+      "cells": [
+        "dc84115a5422",
+        "78427c68c102"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.9166666666666666,
+          1.0
+        ]
+      ],
+      "mean_ell": [
+        5.916666666666667,
+        6.0
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 0,
+      "inconclusive": true,
+      "db_per_level_secondary": NaN,
+      "db_per_level_secondary_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        17.94163963442849,
+        16.934652778328825
+      ],
+      "instrument_floor_um_formula": [
+        67.21346277852864,
+        29.17133270098538
+      ],
+      "margin_to_l_indep_db": [
+        33.03024973312722,
+        47.53024973312722
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.5500000000000002
+      },
+      "gamma": 0.5500000000000002,
+      "predicted_db_per_octave": {
+        "appendix": 11.213346123394746,
+        "srf_independent": 5.1927462101151205
+      },
+      "ell_sd": [
+        0.2041241452319315,
+        0.0
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        15.214275934946663,
+        6.953792570748092
+      ],
+      "cells": [
+        "30b8dfd93127",
+        "122b4616cfd2"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.9583333333333334,
+          1.0
+        ]
+      ],
+      "mean_ell": [
+        5.958333333333333,
+        6.0
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 0,
+      "inconclusive": true,
+      "db_per_level_secondary": NaN,
+      "db_per_level_secondary_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        17.43087598151479,
+        16.934652778328825
+      ],
+      "instrument_floor_um_formula": [
+        54.74059604850702,
+        22.33814164908515
+      ],
+      "margin_to_l_indep_db": [
+        34.08007196736548,
+        48.58007196736548
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.6000000000000002
+      },
+      "gamma": 0.6000000000000002,
+      "predicted_db_per_octave": {
+        "appendix": 10.457574905606746,
+        "srf_independent": 4.436974992327124
+      },
+      "ell_sd": [
+        0.2041241452319315,
+        0.0
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        12.252356148917883,
+        6.733392140864107
+      ],
+      "cells": [
+        "e2f486a3c5a0",
+        "699236495437"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.9583333333333334,
+          1.0
+        ]
+      ],
+      "mean_ell": [
+        5.958333333333333,
+        6.0
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 0,
+      "inconclusive": true,
+      "db_per_level_secondary": NaN,
+      "db_per_level_secondary_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        17.43087598151479,
+        16.934652778328825
+      ],
+      "instrument_floor_um_formula": [
+        44.1164521158368,
+        16.873532526882638
+      ],
+      "margin_to_l_indep_db": [
+        35.03848457746587,
+        49.53848457746587
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.6500000000000001
+      },
+      "gamma": 0.6500000000000001,
+      "predicted_db_per_octave": {
+        "appendix": 9.76233278042251,
+        "srf_independent": 3.741732867142886
+      },
+      "ell_sd": [
+        0.0,
+        0.0
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        10.58411458006313,
+        6.853253210649074
+      ],
+      "cells": [
+        "45e8b3caf062",
+        "c8a6e4dcdfe4"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "mean_ell": [
+        6.0,
+        6.0
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 0,
+      "inconclusive": true,
+      "db_per_level_secondary": NaN,
+      "db_per_level_secondary_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        16.934652778328825,
+        16.934652778328825
+      ],
+      "instrument_floor_um_formula": [
+        35.1223763469563,
+        12.544802259588646
+      ],
+      "margin_to_l_indep_db": [
+        35.920138713223764,
+        50.420138713223764
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.7000000000000002
+      },
+      "gamma": 0.7000000000000002,
+      "predicted_db_per_octave": {
+        "appendix": 9.118639112994485,
+        "srf_independent": 3.098039199714861
+      },
+      "ell_sd": [
+        0.0,
+        0.0
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        9.61753410576882,
+        53.403572378274966
+      ],
+      "cells": [
+        "4720db92d49b",
+        "82403f65e314"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "mean_ell": [
+        6.0,
+        6.0
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 0,
+      "inconclusive": true,
+      "db_per_level_secondary": NaN,
+      "db_per_level_secondary_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        16.934652778328825,
+        16.934652778328825
+      ],
+      "instrument_floor_um_formula": [
+        27.57069012039464,
+        9.157246839025207
+      ],
+      "margin_to_l_indep_db": [
+        36.73642294499223,
+        51.23642294499223
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.7500000000000002
+      },
+      "gamma": 0.7500000000000002,
+      "predicted_db_per_octave": {
+        "appendix": 8.519374645445621,
+        "srf_independent": 2.4987747321659968
+      },
+      "ell_sd": [
+        0.0,
+        0.0
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        9.27614547435534,
+        53.83400560593085
+      ],
+      "cells": [
+        "2887d827c7a7",
+        "fa85965730d3"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "mean_ell": [
+        6.0,
+        6.0
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 0,
+      "inconclusive": true,
+      "db_per_level_secondary": NaN,
+      "db_per_level_secondary_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        16.934652778328825,
+        16.934652778328825
+      ],
+      "instrument_floor_um_formula": [
+        21.295493968766188,
+        6.545364026467177
+      ],
+      "margin_to_l_indep_db": [
+        37.49636538387594,
+        51.99636538387594
+      ]
+    },
+    {
+      "axes": {
+        "scene.gamma": 0.8000000000000002
+      },
+      "gamma": 0.8000000000000002,
+      "predicted_db_per_octave": {
+        "appendix": 7.958800173440751,
+        "srf_independent": 1.9382002601611268
+      },
+      "ell_sd": [
+        0.0,
+        0.0
+      ],
+      "ceiling_hit_fraction": [
+        0.0,
+        0.0
+      ],
+      "mean_abs_error_um": [
+        55.7095061585867,
+        102.093820720225
+      ],
+      "cells": [
+        "a8b10222588a",
+        "3267c81d64bb"
+      ],
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rho_db": [
+        48.3,
+        62.8
+      ],
+      "p_discovery": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "mean_ell": [
+        6.0,
+        6.0
+      ],
+      "rho50_db": [
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN,
+        NaN
+      ],
+      "rho50_ci95": [
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ],
+        [
+          NaN,
+          NaN
+        ]
+      ],
+      "db_per_level": NaN,
+      "db_per_level_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_crossings": 0,
+      "inconclusive": true,
+      "db_per_level_secondary": NaN,
+      "db_per_level_secondary_ci95": [
+        NaN,
+        NaN
+      ],
+      "n_seeds": 24,
+      "n_boot": 2000,
+      "instrument_floor_um_measured": [
+        16.934652778328825,
+        16.934652778328825
+      ],
+      "instrument_floor_um_formula": [
+        16.14653338235016,
+        4.5670731398781745
+      ],
+      "margin_to_l_indep_db": [
+        38.207244060153535,
+        52.707244060153535
+      ]
+    }
+  ],
+  "claims": {
+    "C3-octave-rate": {
+      "quoted": 12.041199826559248,
+      "measured": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ],
+      "agrees": false,
+      "note": "srf-independent branch 6.02 dB; secondary estimate nan dB"
+    }
+  },
+  "supports": [],
+  "refutes": [],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [
+      "scene.gamma",
+      "noise.rho_agg_db"
+    ],
+    "n_cells": 30,
+    "n_resumed": 0,
+    "n_workers": 8,
+    "blas_threads": 1
+  },
+  "split_guard": "not built (step 4)",
+  "experiment": "E4",
+  "name": "E4_gamma_sensitivity",
+  "hash": "62a902982caf"
+}
