@@ -1,0 +1,86 @@
+acoustics:
+  focal_depth_mm: 40.0
+  frequency_mhz: 2.0
+  na: 0.3
+  sound_speed_m_s: 1540.0
+  w_paraxial_um: 654
+appendix:
+  boundary_nm: 274
+  centroid_nm: 1513
+  discovery_floor_um: 40.6
+array:
+  kind: random_sparse
+  layout_seed: 0
+  n_elements: 128
+  optimise_draws: 64
+calibration:
+  arfi:
+    displacement_nm: 330
+    push_us: 10
+    rate_per_s: 72
+  epsilon_cal: 0.0
+  pilot_enabled: false
+clutter:
+  above_band_floor_db: -40
+  amplitude_nm: 8.0
+  coherence_time_s: null
+  k_c_cycles_per_mm: 0.18
+db_convention: amplitude
+estimator:
+  ell_max: 12
+  gate_z_db: 14.0
+  refit: false
+  split_guard: true
+  variant: greedy
+experiment: E4
+isoplanatic:
+  lateral_patches: 1
+  n_patches: 100
+metrics:
+  correct_peel_tolerance_w: 0.1
+motion:
+  drift_um_per_s: 0.0
+  n_samples: 32
+  nonrigid_um:
+  - 0.7
+  - 7.0
+name: E4_gamma_sensitivity
+noise:
+  block_ms: 20
+  integration_s: 600
+  rho_agg_db: 48.3
+operator:
+  quadrature_um: 50
+outputs:
+- ell_realised_vs_gamma
+- db_per_octave_vs_gamma
+- instrument_floor_um_vs_gamma
+- margin_to_l_indep_db
+pass_condition: sensitivity curve published alongside every discovery-floor claim
+question: How do ell_max and the implied instrument floor vary with gamma?
+run:
+  save_raw_matrices: false
+  seed_base: 1000
+  seeds: 24
+scene:
+  allow_violation: false
+  amplitude_model: ladder
+  blob_width_um: 300.0
+  boundary_dc: 0.0
+  boundary_sigma_um: 50.0
+  gamma: 0.45000000000000007
+  kinds:
+  - centroid
+  - boundary
+  - blob
+  margin_w: 2
+  min_separation_w: 6
+  n_levels: 6
+  physical:
+    active_fraction: 0.05
+    coherent: false
+  roi_mm: 60
+skull:
+  gain_lognormal_sigma: 0.3
+  phase: uniform
+supports: []

@@ -6,6 +6,10 @@ extends: ../patch_2mhz_na030.yaml
 name: E4_gamma_sensitivity
 experiment: E4
 question: How do ell_max and the implied instrument floor vary with gamma?
+# Centroids only, like E3's primary cells: with the split guard unbuilt, mixed-kind
+# ladders plateau at ~2 levels at every SNR (E3, run d75fc1a3963c; E4 run 45d13ed8d43c
+# inherited the mixed default and is inconclusive for that reason).
+scene: { kinds: [centroid] }
 sweep:
   scene.gamma: { start: 0.10, stop: 0.80, step: 0.05 }
   noise.rho_agg_db: [48.3, 62.8]

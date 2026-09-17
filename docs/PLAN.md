@@ -64,18 +64,26 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 - The 6-level ladder saturates above ~44 dB at γ = 0.5 (the ROI holds 6–7 levels under
   the local-w rule), and at high ρ every seed ends in the residue stop (the spec 4.3
   ceiling). The rho50-per-level estimator is immune to both; the mean-ℓ slope is not.
-- **PRELIMINARY (first full E3 attempt, 152/198 cells under 0.0.2, aborted by the
-  degenerate-template bug; centroid-only, ε = 0 groups were unaffected):** γ = 0.5 →
-  **6.02 dB/level (CI 5.65–6.35)**; γ = 0.35 → **9.09 (8.55–12.76)**; γ = 0.7 inconclusive
-  (two crossings; bootstrap 2.5–4.0). Predicted without the conditioning term: 6.02, 9.12,
-  3.10; appendix: 12.04, 15.14, 9.12. **The cost per level is exactly the contrast step,
-  20·log₁₀(1/γ); the (2p−1)·ln 2 term is absent.**
-- **PRELIMINARY — ε_cal binds through the null, not the model:** at ε_cal = 1.9e-3 (the
-  appendix's C.3.3 requirement for 5 µm at p = 1) the centroid-only depth plateaus at
-  ℓ ≈ 1.9 at every ρ (vs 6 at ε = 0); at 1e-2 it is ≈ 0.2. A 0.19 % gain error leaks the
-  2,400×-stronger clutter through the estimator's null at ~4× the level-0 source. The
-  appendix derives its ε_cal from the signal model alone; here the clutter null needs
-  ~100× more.
+- **E3, full run (`d75fc1a3963c`: 198 cells, 24 seeds each, version 0.0.3).** Centroid-only,
+  ε = 0: γ = 0.5 → **6.02 dB per level (CI 5.66–6.36)**, secondary 6.08; γ = 0.35 →
+  **9.09 (8.51–11.97)**; γ = 0.7 → inconclusive by the ≥3-crossings rule (the 6-level ladder
+  spans 15.5 dB and the sweep starts at 24 dB), bootstrap 2.34–4.06. Predicted with no
+  conditioning term: 6.02, 9.12, 3.10. Appendix: 12.04, 15.14, 9.12 — each outside its CI.
+  **The cost per level is exactly the contrast step, 20·log₁₀(1/γ); the (2p−1)·ln 2 term
+  is absent.** The ledger marks C3-octave-rate *refuted at the assumed γ*.
+- **ε_cal binds through the null, not the model** (E3): at ε_cal = 1.9e-3 — the appendix's
+  C.3.3 requirement for 5 µm at p = 1 — the centroid-only depth plateaus at ℓ ≈ 1.5 / 1.9 /
+  3.1 (γ = 0.35 / 0.5 / 0.7) at *every* ρ from 24 to 84 dB, against 5.2 / 6 / 6 at ε = 0;
+  at 1e-2 it is ≈ 0.2. A 0.19 % gain error leaks the 2,400×-stronger clutter through the
+  estimator's null at ~4× the level-0 source. The appendix derives ε_cal from the signal
+  model alone; the null needs ~100× more. E2 (step 4) asks whether the ARFI loop can get it.
+- **Mixed-kind ladders are inconclusive until the joint refit exists** (E3, mixed axis):
+  ℓ_realised plateaus at 2.2–2.5 at every ρ. At ρ ≥ 60 dB, 99 % of seeds end in the residue
+  stop after 4–5 peels of which only ~2.3 are correct: blob and edge fits land more than
+  w/10 from any truth. The first miss is a blob 48 % of the time (33 % expected), an edge
+  27 %, a centroid 25 %. Same ghost bias as for centroids, but an edge keeps only 0.3–2 %
+  of its energy after the null, so the ghost that shifts a centroid by 5 µm shifts an edge
+  by hundreds. The step-4 refit models all sources jointly and is the direct fix.
 - Two detector defects found by the full run, fixed in 0.0.3: an edge template near the
   ROI boundary is the k = 0 mode and keeps 1e-15 of its energy after the null (fitted with
   amplitude 1.6e12, it poisoned the nulled space) — such nodes are now masked; and a

@@ -129,7 +129,12 @@ def e_ladder_sweep(cfg, outdir: Path, rng, *, floors: bool = False) -> dict:
                                              f"secondary estimate {curve['db_per_level_secondary']:.2f} dB")
             if floors:
                 pass
-    passed = any(np.isfinite(g["db_per_level"]) for g in groups)
+    if floors:
+        # E4's deliverable is the floor-vs-gamma curve at the operating points, not a rate
+        # (two rho values cannot give three crossings).
+        passed = bool(groups) and all(np.all(np.isfinite(g["instrument_floor_um_measured"])) for g in groups)
+    else:
+        passed = any(np.isfinite(g["db_per_level"]) for g in groups)
     return {
         "passed": passed,
         "groups": groups,
