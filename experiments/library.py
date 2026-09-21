@@ -315,6 +315,9 @@ def e2_calibration(cfg, outdir: Path, rng) -> dict:
                                    "note": f"eps_cal {rec0['eps_cal_config']:g} screen, no pilot, {g['integration_s'][-1]:g} s: "
                                            "measured = clutter leak through the null relative to the level-0 signal (dB); "
                                            "supported only if the leak sits below the source"}
+    # a run judges only the claims its config lists (E2_harmonic has no no_pilot arm and its
+    # pilot cells carry a harmonic: they must not resolve C2-residue-removed)
+    claims = {k: v for k, v in claims.items() if k in set(cfg.get("supports", []))}
     return {"passed": bool(out), "groups": out, "claims": claims,
             "supports": [k for k, c in claims.items() if c["agrees"]],
             "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
