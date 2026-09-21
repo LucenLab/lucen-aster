@@ -103,6 +103,7 @@ def env_dump() -> str:
     lines.append(_git_line())
     lines.append("blas_threads " + ",".join(f"{k}={os.environ.get(k, 'unset')}" for k in
                                            ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS")))
+    lines.append(f"affinity {os.environ.get('ASTERISM_AFFINITY', 'unset')}")
     return "\n".join(lines) + "\n"
 
 

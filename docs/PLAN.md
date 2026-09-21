@@ -202,7 +202,10 @@ leak directions took the ε = 1.9e-3 leak from 59 dB to 1.4 dB at 0.08 dB signal
 so the signal-side GLS weighting was dropped (weights ≈ 0.45 at 72 dB for level 0 only,
 below the ghost bias). A dx-wide blob is −45 dB from a centroid after the null, so the
 guard's single-source model must include the exact centroid. Rank-1 SVD of a pilot block
-gives ε ≈ 0.65·√(2M)/ρ_pilot: 1e-5 needs ~120 dB per patch vs 58.8 dB at the design point.
+gives ε_K = √(M+Q)/ρ_pilot per patch (the one-draw review said 0.65·√(2M); the first-order LS
+law with constant 1.0 is confirmed to 3 % at 64 and 128 elements, `test_calibration`): 1e-5 needs
+~124 dB per patch vs 58.8 dB at the design point, where the solve leaves ε ≈ 1.4e-2 (2.1e-2 with
+the differenced pilot's doubled noise and a log-normal screen).
 
 - [x] `whiten.extend_with_leak` — 2 iterations: leak 65 → 9 → −9 dB at ε = 1.9e-3 (noise-only
       map peak 7 dB), 79 → 37 → 20 dB at 1e-2; signal cost 0.14 / 0.25 dB; a third buys
@@ -220,10 +223,28 @@ gives ε ≈ 0.65·√(2M)/ρ_pilot: 1e-5 needs ~120 dB per patch vs 58.8 dB at 
 - [ ] One-seed smoke at 72 dB, guard on: greedy finds all 6 levels then accepts 6 false features from
       its own residue (12 peels, ell_max); refit: 6 peels, stop at the gate, every error ≤ 2.9 CRB,
       numerically identical to the oracle. To be confirmed by E5.
-- [ ] Calibration: `arfi.schedule` / `inject`, pair-level block model, `solve_operator` (SVD),
-      `residual.*`, `GainField.from_samples` in `forward_data`, E2 body
+- [x] Calibration: `arfi.schedule` (C.2 table within 0.7 dB from the 8 nm floor; the optimum
+      emerges) / `inject`; `blocks.PairModel` — N blocks in closed form (no bundling: a block
+      mean is the static matrix times the mean screen factor, one (M,n)@(n,Q) product; AR(1)
+      drift, cardiac harmonic, pilot visits at rate/n_patches with jitter; on−off differencing
+      at block level); `solve.solve_gains` / `solve_operator` (rank-1 SVD of D/(d·K_raw), gauge-
+      invariant, exact on a clean block); `residual.model_residue` / `per_patch_residue` /
+      `achieved_eps_cal` (‖K̂−K‖/‖K‖ on a reference primitive: gauge-invariant); E2 body with four
+      arms sharing each seed's data (no_pilot ε = 1.9e-3 | pilot | pilot+leak | leak only) ×
+      T ∈ {3…600 s} × drift {0, 1e-3, 1e-2}, and `E2_harmonic` (0.72 / 1.0 Hz × jitter 0 / 0.1 / 0.5).
+      Block noise is fixed by ρ_agg at 600 s through the *true* null, so √N is a prediction.
+      Tests: `test_calibration`, `test_blocks`; 144 passed. One-seed smoke at 600 s, drift 0:
+      pilot alone ε = 2.1e-2 → leak 50 dB (above the 48 dB level-0 signal); pilot + leak
+      projection −7 dB; no_pilot 33 dB; leak only −37 dB.
+- [x] A 10 % push-train jitter is no cure for a commensurate harmonic: ±10 % of the 1.39 s
+      visit spacing is ±36° of a 0.72 Hz cycle and scales the differencing residue by only
+      sin(0.63)/0.63 = 0.94; ±50 % spans the cycle and the residue averages as 1/√n (test).
+      `calibration.arfi.jitter` stays 0.1 in `base.yaml`; E2_harmonic sweeps it.
 - [ ] Runs: E3_leak (18/33 cells in staging, resumes), E5 patch (48 cells), E5 helmet-deep (15),
-      E5 schur (12), E8 (16), E2
+      E5 schur (12), E8 (16), E2 (72), E2_harmonic (12) — chained on this laptop with
+      `--affinity 0-7` (the four P-cores; workers inherit the mask, recorded in env.txt) and
+      five workers: the machine has 8 GB of RAM and a leak-projection worker peaks near
+      0.8 GB (eight workers plus E2 on the E-cores ran out of memory)
 - [ ] Findings recorded here; ledger rows C2-*, C3-eps-cal-p1, S4-refit-gain resolved
 
 ### Step 5 — validation, decode (planned)

@@ -115,4 +115,4 @@ run:
   save_raw_matrices: false        # raw.npz keeps small per-seed arrays + sha256 of Y and the final
                                   # residual; set true to keep the full matrices (~0.5 MB/seed)
   n_workers: 4                    # sweep cells in parallel; BLAS threads are pinned to 1 per worker
-  max_sim_blocks: 300             # E2: simulated pilot pairs per seed; real pairs are bundled beyond
+  max_sim_blocks: 300             # unused since experiments/blocks.py sums all N blocks in closed form

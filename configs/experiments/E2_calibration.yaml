@@ -1,13 +1,25 @@
 # E2 -- Does the ARFI loop remove the non-averaging residue?
+#
+# Four arms see identical data per seed (experiments/e2_seed.py): the estimator's screen
+# is the truth off by eps_cal (no_pilot; the appendix's 1.9e-3 requirement), or solved
+# from the differenced pilot pairs (pilot), each with and without the data-driven leak
+# projection. Block-level noise is fixed by rho_agg_db at 600 s through the true null, so
+# sqrt(N) is a prediction. skull.drift_rms adds a slowly wandering screen (AR(1), 10 s)
+# that no fixed estimate can track -- the candidate non-averaging residue.
+# 1 s is not swept: the pilot visits this patch every 1.39 s (72/s over 100 patches).
 extends: ../patch_2mhz_na030.yaml
 name: E2_calibration
 experiment: E2
 question: Does the ARFI pilot loop restore sqrt(N) averaging, and is eps_cal binding?
+scene: { kinds: [centroid], n_levels: 3, gamma: 0.5 }
+calibration: { epsilon_cal: 1.9e-3, arm: no_pilot }
+estimator: { leak_projection: 2 }
+noise: { rho_agg_at_s: 600 }
 sweep:
-  noise.integration_s: [1, 3, 10, 30, 100, 300, 600]
-  calibration.pilot_enabled: [false, true]
-  calibration.epsilon_cal: [0.0, 1.9e-3, 1.0e-2]
-run: { seeds: 24 }
-outputs: [rho_agg_db_vs_T, sqrt_N_deviation_db, per_patch_residue, d_floor_um]
+  noise.integration_s: [3, 10, 30, 100, 300, 600]
+  calibration.arm: [no_pilot, pilot, pilot_leak, leak_only]
+  skull.drift_rms: [0.0, 1.0e-3, 1.0e-2]
+run: { seeds: 16 }
+outputs: [rho_agg_db_vs_T, sqrt_N_deviation_db, eps_cal_vs_T, leak_ratio_vs_T, pilot_rho_db]
 pass_condition: "sqrt(N) scaling restored, or the deviation quantified with CI"
-supports: [C2-arfi-rho-pilot, C2-residue-removed, C3-eps-cal-p1, D1-null-cost-patch]
+supports: [C2-arfi-rho-pilot, C2-residue-removed, C3-eps-cal-p1]

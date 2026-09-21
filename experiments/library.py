@@ -1,6 +1,6 @@
 """Experiment bodies E0-E7. Each takes (cfg, outdir, rng) and returns a metrics dict.
 
-E0 and E1 are real (build step 1). E2-E7 raise NotBuiltYet until their step.
+E0-E5 and E8 are real (build steps 1-4). E6 and E7 raise NotBuiltYet until step 5.
 A failed pass condition is a RESULT (spec 5): it goes into metrics.json as
 ``passed: false`` and the run still counts.
 """
@@ -261,6 +261,66 @@ def e8_separation_violation(cfg, outdir: Path, rng) -> dict:
             "violation_allowed": True, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
 
 
+T_AXIS = "noise.integration_s"
+ARM_AXIS = "calibration.arm"
+
+
+def e2_calibration(cfg, outdir: Path, rng) -> dict:
+    """Four arms x integration time x drift: is the residue removed, and by what?"""
+    from experiments.e2_seed import NUMERIC
+    from experiments.sweep import run_sweep
+
+    if ARM_AXIS not in cfg.get("sweep", {}):
+        raise ValueError("E2 needs calibration.arm in the sweep")
+    sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))),
+                      body="experiments.e2_seed")
+    groups: dict = {}
+    for c in sweep["cells"]:
+        key = tuple(sorted((k, _freeze(v)) for k, v in c["cell"].items() if k != T_AXIS))
+        groups.setdefault(key, []).append((float(c["cell"].get(T_AXIS, cfg["noise"]["integration_s"])), c))
+    out = []
+    for key, items in groups.items():
+        items.sort(key=lambda t: t[0])
+        g = {"axes": {k: (list(v) if isinstance(v, tuple) else v) for k, v in key},
+             "integration_s": [t for t, _ in items], "cells": [c["hash"] for _, c in items],
+             "n_pilot_visits": [c["summary"]["n_pilot_visits"] for _, c in items],
+             "null_dims": [c["summary"]["null_dims"] for _, c in items]}
+        for k in NUMERIC:
+            g[k] = {"mean": [c["summary"][k]["mean"] for _, c in items],
+                    "ci95": [c["summary"][k]["ci95"] for _, c in items]}
+        out.append(g)
+
+    def at_longest(arm, drift=0.0):
+        for g in out:
+            if g["axes"].get(ARM_AXIS) == arm and float(g["axes"].get("skull.drift_rms", 0.0)) == drift:
+                return g
+        return None
+
+    claims = {}
+    rec0 = sweep["cells"][0]["records"][0]
+    claims["C2-arfi-rho-pilot"] = _claim(78.8, rec0["schedule_rho_pilot_db"], [rec0["schedule_rho_pilot_db"] - 1, rec0["schedule_rho_pilot_db"] + 1],
+                                         "schedule() from the 8 nm floor with kappa pinned to the design row; the simulated "
+                                         "differenced pilot at this patch is reported per group as pilot_rho_agg_db (3 dB lower: "
+                                         "on-minus-off doubles the noise)")
+    g = at_longest("pilot")
+    if g is not None:
+        dev, ci = g["sqrt_n_deviation_db"]["mean"][-1], g["sqrt_n_deviation_db"]["ci95"][-1]
+        claims["C2-residue-removed"] = _claim(0.0, dev, ci, f"pilot arm, drift 0, {g['integration_s'][-1]:g} s: peak residue above the "
+                                              f"noise-only map; leak / level-0 = {g['leak_ratio_db']['mean'][-1]:.1f} dB")
+    g = at_longest("no_pilot")
+    if g is not None:
+        ratio, ci = g["leak_ratio_db"]["mean"][-1], g["leak_ratio_db"]["ci95"][-1]
+        claims["C3-eps-cal-p1"] = {"quoted": 1.9e-3, "measured": float(ratio), "ci95": [float(v) for v in ci],
+                                   "agrees": bool(np.isfinite(ratio) and ci[1] < 0.0),
+                                   "note": f"eps_cal {rec0['eps_cal_config']:g} screen, no pilot, {g['integration_s'][-1]:g} s: "
+                                           "measured = clutter leak through the null relative to the level-0 signal (dB); "
+                                           "supported only if the leak sits below the source"}
+    return {"passed": bool(out), "groups": out, "claims": claims,
+            "supports": [k for k, c in claims.items() if c["agrees"]],
+            "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
+            "violation_allowed": False, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
 def _not_built(step):
     def f(cfg, outdir, rng):
         raise NotBuiltYet(f"experiment {cfg['experiment']}", step=step)
@@ -270,7 +330,7 @@ def _not_built(step):
 EXPERIMENTS = {
     "E0": e0_invariants,
     "E1": e1_psf_metrology,
-    "E2": _not_built(4),
+    "E2": e2_calibration,
     "E3": e3_depth_vs_snr,
     "E4": e4_gamma_sensitivity,
     "E5": e5_algorithm_variants,

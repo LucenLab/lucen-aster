@@ -1,0 +1,17 @@
+# E2, differencing pitfall: a pulsatile clutter component commensurate with the pilot's
+# visit rate (72/s over 100 patches = one visit per 1.389 s -> 0.72 Hz, cardiac) does not
+# average down under pilot-on / pilot-off differencing unless the push train's jitter spans
+# the harmonic's cycle.
+extends: E2_calibration.yaml
+name: E2_harmonic
+question: Does a cardiac-rate clutter harmonic survive pilot differencing, and does jitter fix it?
+clutter: { harmonic_rms_nm: 8.0 }
+noise: { integration_s: 600 }
+sweep:
+  calibration.arm: [pilot, pilot_leak]
+  clutter.harmonic_hz: [0.72, 1.0]
+  calibration.arfi.jitter: [0.0, 0.1, 0.5]   # +-10 % of the spacing is +-36 deg of phase: no cure; +-50 % is
+run: { seeds: 16 }
+outputs: [eps_cal_by_jitter, leak_ratio_by_jitter]
+pass_condition: "harmonic residue measured with and without jitter"
+supports: []

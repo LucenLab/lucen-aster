@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -29,6 +30,26 @@ from experiments.registry import (ResultExists, allocate, config_hash,  # noqa: 
                                   resolve_config, result_dir, seeds)
 
 
+def pin_cpus(spec: str) -> None:
+    """Restrict this process (and, by inheritance, its pool workers) to the given CPUs."""
+    cpus = set()
+    for part in spec.split(","):
+        lo, _, hi = part.partition("-")
+        cpus.update(range(int(lo), int(hi or lo) + 1))
+    if hasattr(os, "sched_setaffinity"):
+        os.sched_setaffinity(0, cpus)
+    else:
+        import ctypes
+        mask = sum(1 << c for c in cpus)
+        k32 = ctypes.windll.kernel32
+        k32.GetCurrentProcess.restype = ctypes.c_void_p
+        k32.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+        k32.SetProcessAffinityMask.restype = ctypes.c_int
+        if not k32.SetProcessAffinityMask(k32.GetCurrentProcess(), mask):
+            raise OSError(f"SetProcessAffinityMask failed (error {ctypes.get_last_error() or k32.GetLastError()})")
+    os.environ["ASTERISM_AFFINITY"] = spec
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("config")
@@ -38,7 +59,12 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=None,
                     help="parallel sweep cells (default run.n_workers); never changes a result or a hash")
     ap.add_argument("--dry-run", action="store_true", help="print the resolved config and hash only")
+    ap.add_argument("--affinity", default=None,
+                    help="pin this process and every worker to these logical CPUs, e.g. 0-7 or 0,2,4,6 "
+                         "(hybrid CPUs: keep sweeps on the performance cores); recorded in env.txt")
     a = ap.parse_args(argv)
+    if a.affinity:
+        pin_cpus(a.affinity)
 
     cfg = resolve_config(a.config)
     cfg["_workers"] = int(a.workers) if a.workers else int(cfg.get("run", {}).get("n_workers", 1))

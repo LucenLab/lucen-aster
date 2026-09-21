@@ -67,10 +67,15 @@ def pin_blas_threads() -> None:
         os.environ[k] = "1"
 
 
-def run_cell(cell_cfg: dict, cell_dir: str) -> dict:
-    """Run every seed of one cell and write its directory. Top-level so the pool can pickle it."""
-    from experiments.ladder import run_seed, summarise
+def run_cell(cell_cfg: dict, cell_dir: str, body: str = "experiments.ladder") -> dict:
+    """Run every seed of one cell and write its directory. Top-level so the pool can pickle it.
+    ``body`` names the module providing ``run_seed(cfg, seed)`` and ``summarise(records)``."""
+    import importlib
+
     from experiments.registry import _hashable, seeds
+
+    mod = importlib.import_module(body)
+    run_seed, summarise = mod.run_seed, mod.summarise
 
     d = Path(cell_dir)
     d.mkdir(parents=True, exist_ok=True)
@@ -89,7 +94,7 @@ def run_cell(cell_cfg: dict, cell_dir: str) -> dict:
     return metrics["summary"]
 
 
-def run_sweep(cfg: dict, outdir, n_workers: int = 1) -> dict:
+def run_sweep(cfg: dict, outdir, n_workers: int = 1, body: str = "experiments.ladder") -> dict:
     from experiments.registry import config_hash
 
     outdir = Path(outdir)
@@ -99,12 +104,12 @@ def run_sweep(cfg: dict, outdir, n_workers: int = 1) -> dict:
     pin_blas_threads()                     # before the pool: spawned workers inherit the environment
     if n_workers > 1 and len(todo) > 1:
         with ProcessPoolExecutor(max_workers=int(n_workers)) as ex:
-            futures = [ex.submit(run_cell, cc, str(d)) for cc, d in todo]
+            futures = [ex.submit(run_cell, cc, str(d), body) for cc, d in todo]
             for f in as_completed(futures):
                 f.result()                 # re-raise worker exceptions here
     else:
         for cc, d in todo:
-            run_cell(cc, str(d))
+            run_cell(cc, str(d), body)
     out = []
     for cell, cc, d in cells:
         m = json.loads((d / "metrics.json").read_text(encoding="utf-8"))
