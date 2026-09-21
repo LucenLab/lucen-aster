@@ -16,6 +16,7 @@ a 40 cm**2 helmet ROI).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 
@@ -34,9 +35,20 @@ class Whitener:
     def n_clutter_modes(self) -> int:
         return int(self.basis.shape[1])
 
+    @cached_property
+    def _basis_conj(self) -> np.ndarray:
+        # conj() of a 16384 x 529 basis is a 138 MB copy; taken once, not per projection
+        # (it was 35 % of a peel). Same layout as the per-call copy: results are bitwise equal.
+        return self.basis.conj()
+
+    @property
+    def basis_H(self) -> np.ndarray:
+        """B^H as a view of the cached conjugate: use this, never ``basis.conj().T``."""
+        return self._basis_conj.T
+
     def _project(self, A: np.ndarray) -> np.ndarray:
         v = A.reshape(-1)
-        v = v - self.basis @ (self.basis.conj().T @ v)
+        v = v - self.basis @ (self.basis_H @ v)
         return v.reshape(self.shape)
 
     def apply(self, Y: np.ndarray) -> np.ndarray:
@@ -99,8 +111,9 @@ def _orthonormal_increment(B: np.ndarray, cols: np.ndarray) -> np.ndarray:
     from scipy.linalg import qr
 
     C = np.asarray(cols, dtype=complex)
-    C = C - B @ (B.conj().T @ C)
-    C = C - B @ (B.conj().T @ C)
+    BH = B.conj().T
+    C = C - B @ (BH @ C)
+    C = C - B @ (BH @ C)
     if C.shape[1] == 0:
         return np.zeros((B.shape[0], 0), dtype=complex)
     Q, R, _ = qr(C, mode="economic", pivoting=True)
@@ -109,7 +122,7 @@ def _orthonormal_increment(B: np.ndarray, cols: np.ndarray) -> np.ndarray:
         return np.zeros((B.shape[0], 0), dtype=complex)
     r = int(np.sum(d > RANK_TOL * d[0]))
     U = Q[:, :r]
-    U = U - B @ (B.conj().T @ U)                       # restore orthogonality to B after truncation
+    U = U - B @ (BH @ U)                               # restore orthogonality to B after truncation
     U /= np.linalg.norm(U, axis=0)[None, :]
     return U
 
@@ -137,7 +150,7 @@ def extend_with_leak(W: Whitener, Y: np.ndarray, iterations: int = 1) -> Whitene
     """
     for _ in range(int(iterations)):
         v = np.asarray(Y).reshape(-1)
-        Yc = (W.basis @ (W.basis.conj().T @ v)).reshape(W.shape)
+        Yc = (W.basis @ (W.basis_H @ v)).reshape(W.shape)
         W = extend_with_directions(W, gain_directions(Yc))
     return W
 

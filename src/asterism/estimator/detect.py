@@ -75,7 +75,7 @@ def _check_grid(operator, grid: Quantity) -> None:
 def _check_nulled(whitener, r: np.ndarray) -> None:
     v = r.reshape(-1)
     nr = np.linalg.norm(v)
-    if nr > 0 and np.linalg.norm(whitener.basis.conj().T @ v) > NULLED_TOL * nr:
+    if nr > 0 and np.linalg.norm(whitener.basis_H @ v) > NULLED_TOL * nr:
         raise ValueError("detect: residual is not in the nulled space -- pass Pi_perp r (projection consistency)")
 
 
@@ -90,7 +90,7 @@ def _basis_coefficients(operator, whitener) -> np.ndarray:
     as an (M, Q) matrix -- one einsum, no (M, Q, N) intermediate."""
     M, Q = operator.shape
     N = operator.n_nodes
-    Bk = whitener.basis.conj().T.reshape(-1, M, Q)                              # (Nc, M, Q)
+    Bk = whitener.basis_H.reshape(-1, M, Q)                                     # (Nc, M, Q)
     Nc = Bk.shape[0]
     C = np.empty((N, Nc), dtype=complex)
     chunk = max(1, int(8e6 // (Q * N)))          # keep the (c, Q, N) intermediate near 128 MB
