@@ -194,14 +194,37 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 - [x] Full E3 (`d75fc1a3963c`) and E4 (`62a902982caf`) runs recorded in the evidence section;
       `45d13ed8d43c` is the mixed-kind E4 kept as evidence of the mixed-kind plateau
 
-### Step 4 — calibration, refit, split guard (planned)
+### Step 4 — refit, split guard, leak projection, smooth screen, calibration (in progress; commit `8bf2ccf`)
 
-- [ ] `calibration/arfi.py::schedule`, `inject`
-- [ ] `calibration/solve.py::solve_operator` (per-patch bilinear LS; drift per block)
-- [ ] `calibration/residual.py::perturb_operator`, `per_patch_residue`; Schur nuisance term in fit
-- [ ] `estimator/refit.py::joint_refit` (amplitudes via `decode.decode`)
-- [ ] `estimator/split_guard.py::check`
-- [ ] E2, E5 bodies (`variant`, `split_guard`, `n_elements ∈ {32, 128}` axes)
+Design review (measured, 128 elements, level 0 at 72 dB): the "Schur complement on the
+operator nuisance" belongs on the clutter side — extending the null with the data's own
+leak directions took the ε = 1.9e-3 leak from 59 dB to 1.4 dB at 0.08 dB signal cost —
+so the signal-side GLS weighting was dropped (weights ≈ 0.45 at 72 dB for level 0 only,
+below the ghost bias). A dx-wide blob is −45 dB from a centroid after the null, so the
+guard's single-source model must include the exact centroid. Rank-1 SVD of a pilot block
+gives ε ≈ 0.65·√(2M)/ρ_pilot: 1e-5 needs ~120 dB per patch vs 58.8 dB at the design point.
+
+- [x] `whiten.extend_with_leak` — 2 iterations: leak 65 → 9 → −9 dB at ε = 1.9e-3 (noise-only
+      map peak 7 dB), 79 → 37 → 20 dB at 1e-2; signal cost 0.14 / 0.25 dB; a third buys
+      nothing. Rank-safe increment orthonormalisation (pivoted QR); chunked coefficient product.
+- [x] `skull.GainField`, `sample_smooth_screen`; operator gains as fields (flat screen bitwise unchanged)
+- [x] `refit.joint_refit` — evidence-map search within ±w, joint LS amplitudes, joint concentrated
+      CRB. 3-level ladder at 72 dB: greedy errors 6.5 / −4.4 / 1.2 µm → −0.03 / −0.03 / 0.58,
+      amplitudes 12.00 / 6.00 / 3.00, residual/noise 0.9999 — identical to the oracle branch.
+- [x] `split_guard.check` — nested A ⊂ B, Δd = 3, penalty 1.5·ln(2(MQ−N_c)) ≈ 15.6; residue /
+      split / second source / unresolved rival; `on_reject` stop | suppress | absorb; false-split
+      rate on lone sources 0/40 after fixing the exact-branch search.
+- [x] Peel wiring: rejection policies, rival trigger, `project_accepted_gains` hook
+- [x] E5 (patch, helmet-deep, schur) and E8 bodies + configs; oracle variant = `joint_refit` from truth
+- [x] Tests: `test_leak_projection`, `test_smooth_screen`, `test_refit`, `test_split_guard`; 129 passed
+- [ ] One-seed smoke at 72 dB, guard on: greedy finds all 6 levels then accepts 6 false features from
+      its own residue (12 peels, ell_max); refit: 6 peels, stop at the gate, every error ≤ 2.9 CRB,
+      numerically identical to the oracle. To be confirmed by E5.
+- [ ] Calibration: `arfi.schedule` / `inject`, pair-level block model, `solve_operator` (SVD),
+      `residual.*`, `GainField.from_samples` in `forward_data`, E2 body
+- [ ] Runs: E3_leak (18/33 cells in staging, resumes), E5 patch (48 cells), E5 helmet-deep (15),
+      E5 schur (12), E8 (16), E2
+- [ ] Findings recorded here; ledger rows C2-*, C3-eps-cal-p1, S4-refit-gain resolved
 
 ### Step 5 — validation, decode (planned)
 
