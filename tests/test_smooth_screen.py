@@ -86,3 +86,31 @@ def test_perturbed_field_scales_the_base_gains():
     g, _ = f.on_grid([0.0, 5000.0])
     gp, _ = p.on_grid([0.0, 5000.0])
     assert np.allclose(gp, g * 1.01)
+
+
+def test_assemble_with_spatial_modes_keeps_rank_one_and_leaves_the_flat_path_bitwise_unchanged():
+    """forward_data.assemble: skull.spatial_modes > 0 builds op_true from a smooth field; 0 is
+    the steps-2-3 flat screen, bitwise."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from experiments.forward_data import assemble
+    from experiments.registry import resolve_config
+
+    cfg = resolve_config(Path(__file__).resolve().parents[1] / "configs" / "experiments" / "E3_smoke.yaml")
+    cfg["array"]["n_elements"] = 32
+    cfg["scene"].update({"kinds": ["centroid"], "n_levels": 2})
+    cfg["run"]["save_raw_matrices"] = False
+    flat = assemble(cfg, 3)
+    again = assemble(cfg, 3)
+    assert np.array_equal(flat.Y, again.Y) and flat.op_true.gains.n_modes == 0
+    cfg["skull"].update({"spatial_modes": 3, "spatial_rms": 0.1})
+    cfg["calibration"]["epsilon_cal"] = 1e-3
+    smooth = assemble(cfg, 3)
+    assert smooth.op_true.gains.n_modes == 3 and smooth.op_est.gains.n_modes == 3
+    K = smooth.op_true.K(smooth.reference)
+    s = np.linalg.svd(K, compute_uv=False)
+    assert s[1] / s[0] < 1e-12                                       # E.7: still rank-1 through the field
+    Kh = smooth.op_est.K(smooth.reference)
+    assert 0.5e-3 < np.linalg.norm(Kh - K) / np.linalg.norm(K) < 3e-3   # eps applied to the field's base gains
+    assert not np.array_equal(smooth.Y, flat.Y)

@@ -84,3 +84,18 @@ def test_perturbed_operator_residue_is_eps_and_gauge_invariant():
     op_g = op_true.with_gains(op_true.gain_tx * (2 + 1j), op_true.gain_rx / (2 + 1j))
     tiling = tile(Q_(60.0, "mm"), 4)
     assert achieved_eps_cal(op_g, op_true, tiling) < 1e-12
+
+
+def test_inject_adds_the_pilot_to_alternate_blocks_and_jitter_drops_visits():
+    from asterism.calibration.arfi import inject
+
+    op = make_operator(n=16)
+    s = schedule(Q_(10, "us"), Q_(72, "1/s"), Q_(600, "s"), ISPTA_CAP, n_patches=100, jitter=0.0)
+    blocks = np.zeros((6, 16, 16), dtype=complex)
+    out, on, which = inject(blocks, s, [-5000.0, 5000.0], op, np.random.default_rng(0))
+    assert on.tolist() == [False, True, False, True, False, True] and which.tolist() == [-1, 0, -1, 1, -1, 0]
+    assert np.allclose(out[1], op.K(Centroid(Q_(-5000.0, "um"), complex(s.displacement.magnitude), -1)))
+    assert np.all(out[0] == 0) and np.allclose(out[3], op.K(Centroid(Q_(5000.0, "um"), complex(s.displacement.magnitude), -1)))
+    s_j = schedule(Q_(10, "us"), Q_(72, "1/s"), Q_(600, "s"), ISPTA_CAP, n_patches=100, jitter=1.0)
+    _, on_j, _ = inject(blocks, s_j, [0.0], op, np.random.default_rng(0))
+    assert not on_j.any()                                   # every push jittered out of its block

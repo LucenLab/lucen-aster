@@ -1,0 +1,18 @@
+# E5, mixed kinds: E3's mixed-kind ladders plateaued at ~2.3 levels at every SNR (run
+# d75fc1a3963c) because a greedy edge or blob fit lands hundreds of um from the truth (the
+# ghost of the sources not yet peeled, amplified by an edge keeping 0.3-2 % of its energy
+# after the null). Does the joint refit -- every source's ghost is part of its own nulled
+# template -- recover the depth, and how far is it from the oracle?
+extends: ../patch_2mhz_na030.yaml
+name: E5_mixed
+experiment: E5
+question: Does the joint refit lift the mixed-kind plateau, and what remains to the oracle?
+scene: { kinds: [centroid, boundary, blob], gamma: 0.5 }
+estimator: { split_guard: true, on_reject: suppress }
+sweep:
+  estimator.variant: [greedy, refit, oracle_position]
+  noise.rho_agg_db: [48, 60, 72]
+run: { seeds: 24 }
+outputs: [ell_realised_by_variant, gap_to_oracle, position_error_by_kind, residue_redetection_rate]
+pass_condition: "refit's share of the greedy-to-oracle gap on mixed kinds, with the first-miss kind"
+supports: [S4-refit-gain]

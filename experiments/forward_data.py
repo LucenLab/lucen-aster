@@ -27,7 +27,7 @@ from asterism.forward.noise import measured_rho_agg_db, sample, sigma_for_rho_ag
 from asterism.forward.operator import Operator
 from asterism.forward.primitives import Centroid, Scene, WProfile, generate_scene
 from asterism.forward.psf import measure_psf
-from asterism.forward.skull import sample_screen
+from asterism.forward.skull import sample_screen, sample_smooth_screen
 from asterism.forward.steering import point_source_matrix
 from asterism.geometry.array import Aperture, filled, optimised_sparse, random_sparse
 from asterism.geometry.na import aperture_from_na, k_max, w_paraxial, wavelength
@@ -149,16 +149,28 @@ def assemble(cfg: dict, seed: int) -> ForwardData:
 
     # 1. scene
     scene = generate_scene(cfg, w, rng, w_profile=w_prof)
-    # 2. screen (one lateral patch in steps 2-3)
+    # 2. screen: one flat lateral patch (steps 2-3; bitwise unchanged), or a smooth field of
+    #    skull.spatial_modes Fourier modes across the ROI (step 4). The estimator sees the field
+    #    through the same eps_cal perturbation of its base gains.
     M, Q = op0.shape
-    screen = sample_screen(1, M, Q, float(cfg["skull"]["gain_lognormal_sigma"]), rng)
-    op_true = op0.with_gains(screen.gain_tx[0], screen.gain_rx[0])
+    sk = cfg["skull"]
+    n_modes = int(sk.get("spatial_modes", 0) or 0)
+    if n_modes > 0:
+        field = sample_smooth_screen(M, Q, float(sk["gain_lognormal_sigma"]), n_modes, float(sk.get("spatial_rms", 0.1)),
+                                     tuple(op0.roi.to("um").magnitude), rng)
+        op_true = op0.with_gains(field)
+    else:
+        screen = sample_screen(1, M, Q, float(sk["gain_lognormal_sigma"]), rng)
+        op_true = op0.with_gains(screen.gain_tx[0], screen.gain_rx[0])
     # 3. eps_cal: the estimator's screen is a perturbed copy of the truth
     eps = float(cfg["calibration"].get("epsilon_cal", 0.0))
     if eps > 0:
         e_tx = (rng.normal(size=M) + 1j * rng.normal(size=M)) / np.sqrt(2.0)
         e_rx = (rng.normal(size=Q) + 1j * rng.normal(size=Q)) / np.sqrt(2.0)
-        op_est = op0.with_gains(screen.gain_tx[0] * (1 + eps * e_tx), screen.gain_rx[0] * (1 + eps * e_rx))
+        if n_modes > 0:
+            op_est = op0.with_gains(field.perturbed(eps, e_tx, e_rx))
+        else:
+            op_est = op0.with_gains(screen.gain_tx[0] * (1 + eps * e_tx), screen.gain_rx[0] * (1 + eps * e_rx))
     else:
         op_est = op_true
     whitener = build_whitener(op_est, Q_(float(cfg["clutter"]["k_c_cycles_per_mm"]), "cycle_per_mm"), k_max(lam, na))

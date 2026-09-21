@@ -210,7 +210,9 @@ the differenced pilot's doubled noise and a log-normal screen).
 - [x] `whiten.extend_with_leak` — 2 iterations: leak 65 → 9 → −9 dB at ε = 1.9e-3 (noise-only
       map peak 7 dB), 79 → 37 → 20 dB at 1e-2; signal cost 0.14 / 0.25 dB; a third buys
       nothing. Rank-safe increment orthonormalisation (pivoted QR); chunked coefficient product.
-- [x] `skull.GainField`, `sample_smooth_screen`; operator gains as fields (flat screen bitwise unchanged)
+- [x] `skull.GainField`, `sample_smooth_screen`; operator gains as fields (flat screen bitwise unchanged);
+      `forward_data.assemble` builds `op_true` from the field when `skull.spatial_modes > 0` and the
+      estimator's copy from the same field with ε on its base gains (rank-1 preserved; test)
 - [x] `refit.joint_refit` — evidence-map search within ±w, joint LS amplitudes, joint concentrated
       CRB. 3-level ladder at 72 dB: greedy errors 6.5 / −4.4 / 1.2 µm → −0.03 / −0.03 / 0.58,
       amplitudes 12.00 / 6.00 / 3.00, residual/noise 0.9999 — identical to the oracle branch.
@@ -241,7 +243,7 @@ the differenced pilot's doubled noise and a log-normal screen).
       sin(0.63)/0.63 = 0.94; ±50 % spans the cycle and the residue averages as 1/√n (test).
       `calibration.arfi.jitter` stays 0.1 in `base.yaml`; E2_harmonic sweeps it.
 - [ ] Runs: E3_leak (18/33 cells in staging, resumes), E5 patch (48 cells), E5 helmet-deep (15),
-      E5 schur (12), E8 (16), E2 (72), E2_harmonic (12) — chained on this laptop with
+      E5 schur (12), E8 (16), E2 (72), E2_harmonic (12), then E5_mixed (9) — chained on this laptop with
       `--affinity 0-7` (the four P-cores; workers inherit the mask, recorded in env.txt) and
       five workers: the machine has 8 GB of RAM and a leak-projection worker peaks near
       0.8 GB (eight workers plus E2 on the E-cores ran out of memory)
