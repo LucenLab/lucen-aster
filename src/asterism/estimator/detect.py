@@ -55,6 +55,7 @@ class Candidate:
     width: Quantity | None = None   # blob width / edge sigma used for the template
     isolated: bool = True
     node: int = -1
+    rival: "Candidate | None" = None   # when not isolated: the strongest same-kind rival peak
 
 
 @dataclass(frozen=True)
@@ -88,9 +89,16 @@ def _basis_coefficients(operator, whitener) -> np.ndarray:
     """C (N, Nc): C[j, k] = <B_k, E_j> = a_j^T conj(B_k) b_j with B_k the k-th basis column
     as an (M, Q) matrix -- one einsum, no (M, Q, N) intermediate."""
     M, Q = operator.shape
+    N = operator.n_nodes
     Bk = whitener.basis.conj().T.reshape(-1, M, Q)                              # (Nc, M, Q)
-    T = np.matmul(Bk.transpose(0, 2, 1), operator.A_tx)                         # (Nc, Q, N): sum over m
-    return np.einsum("kqj,qj->jk", T, operator.A_rx)                            # sum over q
+    Nc = Bk.shape[0]
+    C = np.empty((N, Nc), dtype=complex)
+    chunk = max(1, int(8e6 // (Q * N)))          # keep the (c, Q, N) intermediate near 128 MB
+    for s in range(0, Nc, chunk):
+        e = min(Nc, s + chunk)
+        T = np.matmul(Bk[s:e].transpose(0, 2, 1), operator.A_tx)               # (c, Q, N): sum over m
+        C[:, s:e] = np.einsum("kqj,qj->jk", T, operator.A_rx)                   # sum over q
+    return C
 
 
 def _profile_matrix(operator, kind: str, width_um: float) -> np.ndarray:
@@ -180,18 +188,20 @@ def _local_maxima(v: np.ndarray) -> np.ndarray:
     return np.flatnonzero(m)
 
 
-def strongest_isolated(evidence: dict, grid: Quantity, w: Quantity, kinds) -> Candidate:
+def strongest_isolated(evidence: dict, grid: Quantity, w: Quantity, kinds, exclude=None) -> Candidate:
     """Highest local maximum over ``kinds`` with no comparable peak OF THE SAME KIND in the
     1.5-3 w annulus. Cross-kind peaks are not rivals: one source shows up in every kind's map,
     and an edge template answers a point source with two offset peaks. The search falls
     through only to peaks within 6 dB of the best; otherwise the best is returned flagged
-    ``isolated=False`` for the split guard (or, without one, the peel stops)."""
+    ``isolated=False`` with its strongest rival attached, for the split guard (or, without
+    one, the peel stops). ``exclude`` = [(x_um, radius_um)] masks suppressed neighbourhoods."""
     peaks = []
     for k in kinds:
         em = evidence[k]
         for j in _local_maxima(em.values):
-            if em.values[j] > 0:
-                peaks.append((float(em.values[j]), int(j), k, em.width, em.grid_um[j]))
+            x = em.grid_um[j]
+            if em.values[j] > 0 and not any(abs(x - xs) <= rad for xs, rad in (exclude or [])):
+                peaks.append((float(em.values[j]), int(j), k, em.width, x))
     if not peaks:
         raise ValueError("no local maxima in the evidence maps")
     peaks.sort(key=lambda p: -p[0])
@@ -199,14 +209,19 @@ def strongest_isolated(evidence: dict, grid: Quantity, w: Quantity, kinds) -> Ca
     outer, inner = ISOLATION_W * w_um, ISOLATION_INNER_W * w_um
     thresh = 10 ** (ISOLATION_DB / 20.0)
     best = peaks[0][0]
+
+    def rivals_of(val, k, x):
+        return [p for p in peaks if p[2] == k and inner < abs(p[4] - x) <= outer and p[0] > thresh * val]
+
     for val, j, k, width, x in peaks:
         if val < thresh * best:
             break
-        rivals = [p for p in peaks if p[2] == k and inner < abs(p[4] - x) <= outer and p[0] > thresh * val]
-        if not rivals:
+        if not rivals_of(val, k, x):
             return Candidate(Q_(x, "um"), val, k, width, True, j)
     val, j, k, width, x = peaks[0]
-    return Candidate(Q_(x, "um"), val, k, width, False, j)
+    rv = max(rivals_of(val, k, x), key=lambda p: p[0])
+    rival = Candidate(Q_(rv[4], "um"), rv[0], rv[2], rv[3], False, rv[1])
+    return Candidate(Q_(x, "um"), val, k, width, False, j, rival)
 
 
 def residual_snr_db(r: np.ndarray, operator, whitener, grid: Quantity, sigma: float, *,

@@ -27,6 +27,8 @@ class Whitener:
     basis: np.ndarray            # (N, Nc) orthonormal columns spanning clutter, N = M*Q
     shape: tuple                 # (M, Q) of the matrices it acts on
     null_cost_db: float
+    n_signal_modes: float = 0.0  # 1-D mode count used for the null-cost formula
+    n_base_modes: int = -1       # clutter modes before any extension (-1: unextended)
 
     @property
     def n_clutter_modes(self) -> int:
@@ -53,10 +55,91 @@ def null_cost_db(n_clutter: float, n_signal: float) -> float:
     return float(-10.0 * np.log10(1.0 - n_clutter / n_signal))
 
 
-def from_clutter_basis(basis: np.ndarray, shape: tuple, n_signal_modes: int) -> Whitener:
-    """Orthonormalise a (possibly non-orthogonal) clutter basis and wrap it."""
-    q, _ = np.linalg.qr(np.asarray(basis, dtype=complex))
-    return Whitener(basis=q, shape=tuple(shape), null_cost_db=null_cost_db(q.shape[1], n_signal_modes))
+RANK_TOL = 1e-10
+
+
+def orthonormal_span(cols: np.ndarray) -> np.ndarray:
+    """Orthonormal basis of span(cols) by SVD with rank truncation.
+
+    QR is NOT safe here: a rank-deficient input (the leak directions below are
+    dependent on the clutter span) would hand back arbitrary completion
+    directions and null random parts of the signal.
+    """
+    u, s, _ = np.linalg.svd(np.asarray(cols, dtype=complex), full_matrices=False)
+    keep = s > RANK_TOL * s[0] if s.size else np.zeros(0, dtype=bool)
+    return u[:, keep]
+
+
+def from_clutter_basis(basis: np.ndarray, shape: tuple, n_signal_modes: float) -> Whitener:
+    """Orthonormalise a (possibly non-orthogonal, possibly rank-deficient) clutter basis."""
+    q = orthonormal_span(basis)
+    return Whitener(basis=q, shape=tuple(shape), null_cost_db=null_cost_db(q.shape[1], n_signal_modes),
+                    n_signal_modes=float(n_signal_modes), n_base_modes=int(q.shape[1]))
+
+
+def gain_directions(K: np.ndarray) -> np.ndarray:
+    """(M*Q, M+Q) columns: row i of K in its own row (e_i e_i^T K) and column j of K in
+    its own column (K e_j e_j^T). They span the first-order effect of ANY per-element gain
+    error on K: diag(e) K + K diag(e') = sum_i e_i (e_i e_i^T K) + sum_j e'_j (K e_j e_j^T).
+    """
+    M, Q = K.shape
+    cols = np.zeros((M * Q, M + Q), dtype=complex)
+    for i in range(M):
+        cols[i * Q:(i + 1) * Q, i] = K[i, :]
+    for j in range(Q):
+        cols[j::Q, M + j] = K[:, j]
+    return cols
+
+
+def _orthonormal_increment(B: np.ndarray, cols: np.ndarray) -> np.ndarray:
+    """Orthonormal basis of the part of span(cols) outside span(B): project the new columns
+    off B (twice, for exact re-orthogonalisation), then a rank-revealing pivoted QR keeps
+    the independent directions (a full SVD of [B, cols] costs 10-40 s at N = 16384; a Gram
+    eigenproblem is not numerically safe when the singular values span many orders)."""
+    from scipy.linalg import qr
+
+    C = np.asarray(cols, dtype=complex)
+    C = C - B @ (B.conj().T @ C)
+    C = C - B @ (B.conj().T @ C)
+    if C.shape[1] == 0:
+        return np.zeros((B.shape[0], 0), dtype=complex)
+    Q, R, _ = qr(C, mode="economic", pivoting=True)
+    d = np.abs(np.diag(R))
+    if d.size == 0 or d[0] == 0:
+        return np.zeros((B.shape[0], 0), dtype=complex)
+    r = int(np.sum(d > RANK_TOL * d[0]))
+    U = Q[:, :r]
+    U = U - B @ (B.conj().T @ U)                       # restore orthogonality to B after truncation
+    U /= np.linalg.norm(U, axis=0)[None, :]
+    return U
+
+
+def extend_with_directions(W: Whitener, cols: np.ndarray) -> Whitener:
+    """A whitener whose null also contains span(cols). The base mode count is kept."""
+    U = _orthonormal_increment(W.basis, cols)
+    basis = np.concatenate([W.basis, U], axis=1)
+    return Whitener(basis=basis, shape=W.shape, null_cost_db=null_cost_db(basis.shape[1], W.n_signal_modes),
+                    n_signal_modes=W.n_signal_modes,
+                    n_base_modes=W.n_base_modes if W.n_base_modes >= 0 else W.n_clutter_modes)
+
+
+def extend_with_leak(W: Whitener, Y: np.ndarray, iterations: int = 1) -> Whitener:
+    """Null the leak of the clutter through a mis-calibrated screen, order by order.
+
+    Y_c_hat = B (B^H Y) is the data's own clutter estimate. With the estimator's gains
+    off by (1 + eps e), the clutter that survives its null is
+    -eps Pi_perp [diag(e) Y_c + Y_c diag(e')] + O(eps^2), which lies in
+    span(gain_directions(Y_c_hat)) for ANY e, e' -- no eps, no pilots. A second
+    iteration (Y_c_hat re-estimated with the extended basis) removes the O(eps^2)
+    term; a third buys nothing and starts to cost signal. Measured on a 72 dB source
+    at eps = 1.9e-3: leak 65 -> 9 -> -9 dB (noise-only map peak 7 dB), signal cost
+    0.14 / 0.25 dB; at eps = 1e-2: 79 -> 37 -> 20 dB.
+    """
+    for _ in range(int(iterations)):
+        v = np.asarray(Y).reshape(-1)
+        Yc = (W.basis @ (W.basis.conj().T @ v)).reshape(W.shape)
+        W = extend_with_directions(W, gain_directions(Yc))
+    return W
 
 
 def clutter_basis(grid, k_c, operator) -> np.ndarray:

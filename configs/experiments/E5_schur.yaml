@@ -1,0 +1,21 @@
+# E5, operator nuisance: the clutter-side treatment of the appendix's "Schur complement on
+# eta". With the leak projection (2 iterations) on, does nulling each accepted source's own
+# gain directions after its fit remove the O(eps) model-mismatch residue that a mis-
+# calibrated screen leaves (17.6 dB above the gate for a 72 dB source at eps 1.9e-3)?
+# The signal-side GLS weighting was dropped with a measured reason (docs/PLAN.md).
+# Heavy: the null grows by M+Q per accepted source, so few seeds at one high SNR.
+extends: ../patch_2mhz_na030.yaml
+name: E5_schur
+experiment: E5
+question: Does projecting accepted sources' gain directions remove the model-mismatch residue?
+scene: { kinds: [centroid], gamma: 0.5 }
+estimator: { leak_projection: 2, refit: true, split_guard: true, on_reject: suppress }
+sweep:
+  estimator.variant: [greedy, refit, oracle_position]
+  estimator.project_accepted_gains: [false, true]
+  calibration.epsilon_cal: [1.9e-3, 1.0e-2]
+  noise.rho_agg_db: [84]
+run: { seeds: 8 }
+outputs: [ell_realised_by_variant, residue_redetection_rate, null_dims]
+pass_condition: "second-order leak vs eps measured with and without the projection"
+supports: []

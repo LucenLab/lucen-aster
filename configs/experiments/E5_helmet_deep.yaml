@@ -1,0 +1,17 @@
+# E5, deep ladder: the helmet 2 MHz operating point has w flat across the ROI (435-454 um),
+# so a 60 mm ROI holds a 12-level ladder (66 dB span at gamma 0.5) instead of the patch's 6.
+# ell_max 14 > n_levels so ceiling_hit means the cap, not the ladder; the last level needs
+# >= 80 dB at a 14 dB gate, hence rho up to 96. Centroids only; guard on, rejections suppressed.
+extends: ../helmet_2mhz_na085.yaml
+name: E5_helmet_deep
+experiment: E5
+question: With refit, does depth continue beyond the patch ladder, or where is the ceiling?
+scene: { kinds: [centroid], gamma: 0.5, n_levels: 12 }
+estimator: { ell_max: 14, split_guard: true, on_reject: suppress }
+sweep:
+  estimator.variant: [greedy, refit, oracle_position]
+  noise.rho_agg_db: [60, 72, 84, 90, 96]
+run: { seeds: 24 }
+outputs: [ell_realised_by_variant, gap_to_oracle, per_level_error_over_crb, named_cause]
+pass_condition: "depth beyond 6 levels, or the measured ceiling, attributed to a named cause"
+supports: []

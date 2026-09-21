@@ -23,7 +23,9 @@ import numpy as np
 from ..forward.primitives import position
 from ..units import Q_, Quantity
 from . import detect, fit, refit, split_guard
-from .whiten import Whitener
+from .whiten import Whitener, extend_with_directions, gain_directions
+
+MAX_REJECTIONS = 5        # consecutive guard rejections before the peel stops (suppress / absorb)
 
 
 @dataclass(frozen=True)
@@ -31,7 +33,10 @@ class PeelConfig:
     gate_z_db: float
     ell_max: int
     refit: bool = False
+    refit_max_passes: int = 5
     split_guard: bool = True
+    on_reject: str = "stop"           # stop (Algorithm 1) | suppress (mask 1.5 w, continue) | absorb
+    project_accepted_gains: bool = False   # after acceptance, null the source's own gain directions
     kinds: tuple = ("centroid", "boundary", "blob")
     widths: dict = field(default_factory=lambda: {"boundary": Q_(50.0, "um"), "blob": Q_(300.0, "um")})
     residue_radius_w: float = 3.0     # with the split guard off: stop if a candidate lands this close to an accepted feature
@@ -43,6 +48,10 @@ class PeelTrace:
     residual_snr_db: list = field(default_factory=list)
     orthogonality: list = field(default_factory=list)   # (|<K,r>|, |<dK,r>|, score) normalised
     guard: list = field(default_factory=list)
+    refit_passes: list = field(default_factory=list)      # passes used by each joint refit
+    refit_shifts_um: list = field(default_factory=list)   # max shift per pass, per refit
+    suppressed: list = field(default_factory=list)        # (x_um, radius_um) masked after guard rejections
+    null_dims: list = field(default_factory=list)         # whitener dimension after each accepted-gain projection
     stop_reason: str = ""
 
     @property
@@ -65,6 +74,7 @@ def peel(
     tr = PeelTrace()
     r = whitener.apply(Y)
     w_um = float(w.to("um").magnitude)
+    rejections = 0
     while True:
         snr = detect.residual_snr_db(r, operator, whitener, grid, sigma, kinds=cfg.kinds, widths=cfg.widths)
         tr.residual_snr_db.append(snr)
@@ -77,11 +87,15 @@ def peel(
 
         evidence = {k: detect.evidence_map(r, operator, whitener, grid, sigma, k, cfg.widths.get(k))
                     for k in cfg.kinds}
-        cand = detect.strongest_isolated(evidence, grid, w, cfg.kinds)
+        try:
+            cand = detect.strongest_isolated(evidence, grid, w, cfg.kinds, exclude=tr.suppressed or None)
+        except ValueError:
+            tr.stop_reason = "all peaks suppressed"
+            break
         if not cand.isolated and not cfg.split_guard:
-            # Without a split guard (step 4) an unresolved neighbourhood is not fitted:
-            # CLEAN's failure mode is fitting a weaker peak while a stronger one is ambiguous.
-            tr.stop_reason = "not isolated: comparable same-kind peak within 3w (split guard not built)"
+            # Without a split guard an unresolved neighbourhood is not fitted: CLEAN's failure
+            # mode is fitting a weaker peak while a stronger one is ambiguous.
+            tr.stop_reason = "not isolated: comparable same-kind peak within 3w (split guard off)"
             break
         f = fit.profile_likelihood(r, cand, operator, whitener, sigma)
         if f.degenerate or not np.isfinite(f.score):
@@ -89,15 +103,29 @@ def peel(
             break
 
         if cfg.split_guard:
-            verdict = split_guard.check(r, f, operator, whitener, sigma, w)
+            verdict = split_guard.check(r, f, [g.theta for g in tr.fits], cand.rival,
+                                        operator, whitener, sigma, w)
             tr.guard.append(verdict)
             if not verdict.accept:
-                tr.stop_reason = f"split_guard: {verdict.reason}"
-                break
+                rejections += 1
+                x_new = float(position(f.theta).to("um").magnitude)
+                if cfg.on_reject == "stop" or rejections >= MAX_REJECTIONS:
+                    tr.stop_reason = (f"split_guard: {verdict.reason}" if cfg.on_reject == "stop"
+                                      else f"guard: {MAX_REJECTIONS} consecutive rejections")
+                    break
+                if cfg.on_reject == "absorb" and verdict.broadened is not None and tr.fits:
+                    # replace the neighbour by the broadened single source (a partial refit)
+                    k = int(np.argmin(np.abs(tr.positions().to("um").magnitude - verdict.neighbour_x_um)))
+                    r = r + whitener.apply_model(operator.K(tr.fits[k].theta))
+                    r = r - whitener.apply_model(operator.K(verdict.broadened.theta))
+                    tr.fits[k] = verdict.broadened
+                tr.suppressed.append((x_new, 1.5 * w_um))
+                continue
+            rejections = 0
         elif tr.ell and np.min(np.abs(tr.positions().to("um").magnitude - float(position(f.theta).to("um").magnitude))) < cfg.residue_radius_w * w_um:
-            # No split guard yet (step 4): a candidate this close to an accepted feature is
-            # its residue, not a new primitive. Recorded, not counted -- the spec 4.3 ceiling.
-            tr.stop_reason = "residue: candidate within 3w of an accepted feature (split guard not built)"
+            # Split guard off: a candidate this close to an accepted feature is its residue,
+            # not a new primitive. Recorded, not counted -- the spec 4.3 ceiling.
+            tr.stop_reason = "residue: candidate within 3w of an accepted feature (split guard off)"
             break
 
         K = whitener.apply_model(operator.K(f.theta))         # invariant 3: same projector as data
@@ -108,10 +136,17 @@ def peel(
         tr.fits.append(f)
 
         if cfg.refit:
-            thetas, r = refit.joint_refit(Y, [g.theta for g in tr.fits], operator, whitener, sigma)
-            tr.fits = [
-                fit.Fit(theta=t, position_std=g.position_std, loglik=g.loglik,
-                        converged=g.converged, n_evaluations=g.n_evaluations)
-                for t, g in zip(thetas, tr.fits)
-            ]
+            res = refit.joint_refit(Y, tr.fits, operator, whitener, sigma, w,
+                                    max_passes=cfg.refit_max_passes, grid=grid)
+            tr.fits, r = res.fits, res.residual
+            tr.refit_passes.append(res.passes)
+            tr.refit_shifts_um.append(res.shifts_um)
+
+        if cfg.project_accepted_gains:
+            # Null the accepted source's own gain directions AFTER its fit and refit (before
+            # would annihilate dK/dx): its model-mismatch residue becomes O(eps^2). The source
+            # is thereby frozen: later refits skip it (its template is degenerate in the new null).
+            whitener = extend_with_directions(whitener, gain_directions(operator.K(tr.fits[-1].theta)))
+            r = whitener.apply(r)
+            tr.null_dims.append(whitener.n_clutter_modes)
     return tr

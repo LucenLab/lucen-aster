@@ -78,6 +78,16 @@ def amplitude(p: Primitive) -> complex:
     return p.A if isinstance(p, Boundary) else p.amplitude
 
 
+def with_amplitude(p: Primitive, A: complex) -> Primitive:
+    import dataclasses
+    return dataclasses.replace(p, A=complex(A)) if isinstance(p, Boundary) else dataclasses.replace(p, amplitude=complex(A))
+
+
+def width_of(p: Primitive):
+    """The template width Quantity for blob / boundary, None for a centroid."""
+    return p.sigma if isinstance(p, Boundary) else (p.width if isinstance(p, Blob) else None)
+
+
 class SeparationViolation(AssertionError):
     """A generated scene contains two primitives closer than 6 w (local)."""
 

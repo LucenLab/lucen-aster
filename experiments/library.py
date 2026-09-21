@@ -155,6 +155,112 @@ def e4_gamma_sensitivity(cfg, outdir: Path, rng) -> dict:
     return e_ladder_sweep(cfg, outdir, rng, floors=True)
 
 
+VARIANT_AXIS = "estimator.variant"
+
+
+def _per_level_errors(records: list) -> dict:
+    """Mean |error| and mean |error| / CRB per ground-truth level over a cell's records."""
+    err, ratio = {}, {}
+    for r in records:
+        truth = np.asarray(r["truth_x_um"])
+        for x, e, s in zip(r["peel_x_um"], r["position_error_um"], r["position_std_um"]):
+            if not truth.size:
+                continue
+            lv = int(r["truth_level"][int(np.argmin(np.abs(truth - x)))])
+            err.setdefault(lv, []).append(abs(e))
+            if s and np.isfinite(s) and s > 0:
+                ratio.setdefault(lv, []).append(abs(e) / s)
+    return {"abs_error_um": {lv: float(np.mean(v)) for lv, v in sorted(err.items())},
+            "error_over_crb": {lv: float(np.mean(v)) for lv, v in sorted(ratio.items())}}
+
+
+def e5_algorithm_variants(cfg, outdir: Path, rng) -> dict:
+    """Greedy vs refit vs oracle-position: is the ceiling algorithmic or physical?"""
+    from experiments.sweep import run_sweep
+
+    if VARIANT_AXIS not in cfg.get("sweep", {}):
+        raise ValueError("E5 needs estimator.variant in the sweep")
+    sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))))
+    groups: dict = {}
+    for c in sweep["cells"]:
+        key = tuple(sorted((k, _freeze(v)) for k, v in c["cell"].items() if k != VARIANT_AXIS))
+        groups.setdefault(key, {})[c["cell"][VARIANT_AXIS]] = c
+    out, claims = [], {}
+    for key, by_variant in groups.items():
+        axes = {k: (list(v) if isinstance(v, tuple) else v) for k, v in key}
+        g = {"axes": axes, "variants": {}}
+        for variant, c in by_variant.items():
+            recs = c["records"]
+            stops = [r["stop_reason"] for r in recs]
+            g["variants"][variant] = {
+                "hash": c["hash"],
+                "ell_mean": c["summary"]["ell_realised_mean"],
+                "ell_sd": c["summary"]["ell_realised_sd"],
+                "residue_redetection_rate": float(np.mean([s.startswith(("residue", "split_guard: residue", "not isolated")) for s in stops])),
+                "stop_reasons": {s: stops.count(s) for s in set(stops)},
+                "per_level": _per_level_errors(recs),
+                "llr": [v["llr"] for r in recs for v in r.get("guard_verdicts", []) if v["llr"] is not None],
+            }
+        v = g["variants"]
+        if "oracle_position" in v:
+            for name, item in v.items():
+                item["gap_to_oracle"] = float(v["oracle_position"]["ell_mean"] - item["ell_mean"])
+        if all(k in v for k in ("greedy", "refit", "oracle_position")):
+            gap = v["oracle_position"]["ell_mean"] - v["greedy"]["ell_mean"]
+            closed = (v["refit"]["ell_mean"] - v["greedy"]["ell_mean"]) / gap if gap > 1e-9 else float("nan")
+            ratios = v["refit"]["per_level"]["error_over_crb"]
+            worst = max(ratios.values()) if ratios else float("nan")
+            g["share_of_gap_closed_by_refit"] = float(closed)
+            g["named_cause"] = (
+                "no gap between greedy and oracle: noise / gate limited" if gap <= 0.05 else
+                f"bias ceiling: refit closes {100 * closed:.0f} % of the greedy-to-oracle gap ({gap:.2f} levels); "
+                + ("the remainder shows |error| > 3 CRB at the deepest levels: undiscovered-source ghosts"
+                   if np.isfinite(worst) and worst > 3 else "the remainder sits at the CRB: noise / gate limited"))
+        out.append(g)
+    # S4: "refit recovers most of the gap" judged at the cell nearest 72 dB, 128 elements, guard on
+    cands = [g for g in out if abs(float(g["axes"].get("noise.rho_agg_db", 0)) - 72) < 3
+             and int(g["axes"].get("array.n_elements", 128)) == 128 and "share_of_gap_closed_by_refit" in g]
+    if cands:
+        g = sorted(cands, key=lambda g: not bool(g["axes"].get("estimator.split_guard", False)))[0]
+        share = g["share_of_gap_closed_by_refit"]
+        claims["S4-refit-gain"] = {"quoted": 9.0, "measured": float(share), "ci95": [float("nan")] * 2,
+                                  "agrees": bool(np.isfinite(share) and share >= 0.5),
+                                  "note": "measured value is the share of the greedy-to-oracle gap closed by refit at 72 dB; "
+                                          f"cause: {g.get('named_cause', '')}"}
+    return {"passed": bool(out), "groups": out, "claims": claims,
+            "supports": [k for k, c in claims.items() if c["agrees"]],
+            "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
+            "violation_allowed": False, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
+def e8_separation_violation(cfg, outdir: Path, rng) -> dict:
+    """FENCED: what the peel does when primitives are closer than 6 w. Supports nothing."""
+    from experiments.sweep import run_sweep
+
+    if not cfg["scene"].get("allow_violation"):
+        raise ValueError("E8 requires scene.allow_violation: true")
+    sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))))
+    rows = []
+    for c in sweep["cells"]:
+        recs = c["records"]
+        false_feat, bias, ell = [], [], []
+        for r in recs:
+            n = r["n_levels"]
+            errs = np.asarray(r["position_error_um"], dtype=float)
+            tol = r["w_um"] / 10
+            false_feat.append(float(np.sum(np.abs(errs) > tol)) / max(n, 1))
+            good = errs[np.abs(errs) <= tol]
+            if good.size:
+                bias.append(float(np.mean(good)))
+            ell.append(r["ell_realised"])
+        rows.append({"cell": c["cell"], "hash": c["hash"], "separation_w": c["cell"].get("scene.separation_w"),
+                     "false_feature_rate": float(np.mean(false_feat)), "position_bias_um": float(np.mean(bias)) if bias else float("nan"),
+                     "ell_mean": float(np.mean(ell)), "ell_sd": float(np.std(ell, ddof=1)) if len(ell) > 1 else float("nan"),
+                     "stop_reasons": {s: [r["stop_reason"] for r in recs].count(s) for s in {r["stop_reason"] for r in recs}}})
+    return {"passed": bool(rows), "rows": rows, "claims": {}, "supports": [], "refutes": [],
+            "violation_allowed": True, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
 def _not_built(step):
     def f(cfg, outdir, rng):
         raise NotBuiltYet(f"experiment {cfg['experiment']}", step=step)
@@ -167,8 +273,8 @@ EXPERIMENTS = {
     "E2": _not_built(4),
     "E3": e3_depth_vs_snr,
     "E4": e4_gamma_sensitivity,
-    "E5": _not_built(4),
+    "E5": e5_algorithm_variants,
     "E6": _not_built(5),
     "E7": _not_built(5),
-    "E8": _not_built(4),          # separation violation needs the split guard to mean anything
+    "E8": e8_separation_violation,
 }

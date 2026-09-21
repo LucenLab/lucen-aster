@@ -108,8 +108,10 @@ def _score(model: _Model, r: np.ndarray, x_um: float) -> tuple:
     return s, A, t, tp, r_after, n2
 
 
-def profile_likelihood(r: np.ndarray, candidate, operator, whitener, sigma: float) -> Fit:
-    """Maximise J(x) near ``candidate``; return the fit with amplitude filled in."""
+def profile_likelihood(r: np.ndarray, candidate, operator, whitener, sigma: float,
+                       *, bracket_um: float | None = None) -> Fit:
+    """Maximise J(x) near ``candidate``; return the fit with amplitude filled in.
+    ``bracket_um`` widens the search half-width (default 2 dx around the candidate node)."""
     kind, width = candidate.kind, candidate.width
     x_c = float(candidate.x.to("um").magnitude)
     rv = np.asarray(r).reshape(-1)
@@ -128,11 +130,11 @@ def profile_likelihood(r: np.ndarray, candidate, operator, whitener, sigma: floa
         t, _ = model.at(x)
         return -abs(np.vdot(t, rv)) ** 2 / float(np.real(np.vdot(t, t)))
 
-    half = BRACKET_NODES * operator.dx
+    half = BRACKET_NODES * operator.dx if bracket_um is None else float(bracket_um)
     res = minimize_scalar(neg_J, bounds=(x_c - half, x_c + half), method="bounded",
                           options={"xatol": XATOL_UM})
     x = float(res.x)
-    if min(x - (x_c - half), (x_c + half) - x) < 10 * XATOL_UM:       # on a bound: widen once
+    if bracket_um is None and min(x - (x_c - half), (x_c + half) - x) < 10 * XATOL_UM:   # on a bound: widen once
         half *= 2
         res = minimize_scalar(neg_J, bounds=(x_c - half, x_c + half), method="bounded",
                               options={"xatol": XATOL_UM})
@@ -180,6 +182,45 @@ def profile_likelihood(r: np.ndarray, candidate, operator, whitener, sigma: floa
         score=score,
         evidence=evidence,
     )
+
+
+def profile_likelihood_width(r: np.ndarray, kind: str, x0_um: float, width0: Quantity, operator, whitener,
+                             sigma: float, *, x_bounds_um: tuple, width_bounds_um: tuple) -> Fit:
+    """Maximise J over (x, log width) for a blob or edge with the amplitude profiled --
+    the "one broadened source" model of the split guard. Width is optimised, not projected.
+    Nelder-Mead with bounds; returns a Fit whose theta carries the fitted width."""
+    from scipy.optimize import minimize
+
+    if kind not in ("blob", "boundary"):
+        raise ValueError("profile_likelihood_width is for blob / boundary kinds")
+    rv = np.asarray(r).reshape(-1)
+    lo_w, hi_w = float(width_bounds_um[0]), float(width_bounds_um[1])
+    n_eval = [0]
+
+    def template(x, logw):
+        n_eval[0] += 1
+        theta = _make_theta(kind, x, Q_(float(np.exp(logw)), "um"))
+        return whitener.apply_model(operator.K(theta)).reshape(-1)
+
+    def neg_J(p):
+        t = template(p[0], p[1])
+        n2 = float(np.real(np.vdot(t, t)))
+        return 0.0 if n2 == 0 else -abs(np.vdot(t, rv)) ** 2 / n2
+
+    x0 = float(np.clip(x0_um, *x_bounds_um))
+    w0 = float(np.clip(width0.to("um").magnitude, lo_w, hi_w))
+    res = minimize(neg_J, x0=[x0, np.log(w0)], method="Nelder-Mead",
+                   bounds=[tuple(x_bounds_um), (np.log(lo_w), np.log(hi_w))],
+                   options={"xatol": 1e-3, "fatol": 1e-12, "maxiter": 400})
+    x, logw = float(res.x[0]), float(res.x[1])
+    t = template(x, logw)
+    n2 = float(np.real(np.vdot(t, t)))
+    A = np.vdot(t, rv) / n2 if n2 > 0 else 0j
+    theta = _make_theta(kind, x, Q_(float(np.exp(logw)), "um"), complex(A))
+    J = abs(np.vdot(t, rv)) ** 2 / n2 if n2 > 0 else 0.0
+    return Fit(theta=theta, position_std=Q_(float("nan"), "um"), loglik=float(J / sigma**2),
+               converged=bool(res.success), n_evaluations=n_eval[0], score=0.0,
+               evidence=float(np.sqrt(J) / sigma))
 
 
 def score_orthogonality(r_after: np.ndarray, dK_dx: np.ndarray) -> float:

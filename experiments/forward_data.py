@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from asterism.estimator import detect
-from asterism.estimator.whiten import build_whitener
+from asterism.estimator.whiten import build_whitener, extend_with_leak
 from asterism.forward.clutter import sample_field
 from asterism.forward.noise import measured_rho_agg_db, sample, sigma_for_rho_agg
 from asterism.forward.operator import Operator
@@ -187,6 +187,15 @@ def assemble(cfg: dict, seed: int) -> ForwardData:
 
     Y_signal = sum((op_true.K(p) for p in prims), np.zeros(Y0.shape, dtype=complex))
     Y = Y_signal + Y_clutter + noise
+
+    # Step 4: null the first-order clutter leak of a mis-calibrated screen using the data's
+    # own clutter estimate (no eps knowledge). sigma above was solved on the base null;
+    # the level-0 cost of the extension (~0.08 dB) is recorded, not re-solved.
+    leak_iters = int(cfg.get("estimator", {}).get("leak_projection", 0) or 0)
+    if leak_iters > 0:
+        whitener = extend_with_leak(whitener, Y, iterations=leak_iters)
+        u_ext = whitener.apply_model(op_est.K(op_est.unit_amplitude(ref))).reshape(-1)
+        measured = measured_rho_agg_db(u_ext / np.linalg.norm(u_ext), Y0, sigma)
 
     # diagnostics
     null_loss, mf_snr, sens = [], [], []

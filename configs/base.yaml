@@ -68,10 +68,16 @@ clutter:
   amplitude_nm: 8.0               # C.1 physiological floor
   coherence_time_s: null          # null = stationary (spec). Finite enables drift (amendment)
   above_band_floor_db: -40        # invariant 7
+  harmonic_hz: null               # E2: a pulsatile component (cardiac) that pilot differencing
+  harmonic_rms_nm: 0.0            # cannot average down when commensurate with the push rate
 
 skull:
   phase: uniform
   gain_lognormal_sigma: 0.3
+  spatial_modes: 0                # 0 = one flat screen (steps 2-3). K > 0: per-element gains vary
+  spatial_rms: 0.1                # smoothly across the ROI as K Fourier modes of this rms (step 4)
+  drift_rms: 0.0                  # E2: slowly drifting per-element gain error, AR(1) across blocks
+  drift_time_s: 10.0
 
 motion:
   drift_um_per_s: 0.0             # E.8 floor 2 -- claimed irrelevant to p=1; checked, not assumed
@@ -84,16 +90,21 @@ noise:
   block_ms: 20
 
 calibration:
-  arfi: { push_us: 10, rate_per_s: 72, displacement_nm: 330 }
-  pilot_enabled: false            # E2 axis
-  epsilon_cal: 0.0                # steps 2-3: realised as a perturbed ESTIMATOR screen (op_est)
+  arfi: { push_us: 10, rate_per_s: 72, displacement_nm: 330, jitter: 0.1 }
+  pilot_enabled: false            # E2 axis: solve the estimator's screen from ARFI pilot pairs
+  epsilon_cal: 0.0                # realised as a perturbed ESTIMATOR screen (op_est)
 
 estimator:
   gate_z_db: 14.0                 # 5x the complex-noise std, amplitude dB. Placeholder until E6.
   ell_max: 12
   refit: false                    # spec 4.3 amendment; E5 reports both branches
-  split_guard: true               # not built until step 4; the peel records "not built" when off
+  refit_max_passes: 5
+  split_guard: false              # step 4: one-broadened-source vs two-source test (E5 axis)
+  on_reject: stop                 # stop (Algorithm 1) | suppress (mask 1.5w, continue) | absorb
   variant: greedy                 # greedy | refit | oracle_position (E5)
+  leak_projection: 0              # step 4: iterations of the data-driven leak extension of the null
+                                  # (0 off; 1 removes the O(eps) leak, 2 also the O(eps^2); 3+ buys nothing)
+  project_accepted_gains: false   # step 4: after acceptance, null the source's own gain directions
 
 metrics:
   correct_peel_tolerance_w: 0.1   # ell_realised: within w/10 of an unclaimed truth
@@ -104,3 +115,4 @@ run:
   save_raw_matrices: false        # raw.npz keeps small per-seed arrays + sha256 of Y and the final
                                   # residual; set true to keep the full matrices (~0.5 MB/seed)
   n_workers: 4                    # sweep cells in parallel; BLAS threads are pinned to 1 per worker
+  max_sim_blocks: 300             # E2: simulated pilot pairs per seed; real pairs are bundled beyond

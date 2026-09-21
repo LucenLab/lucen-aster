@@ -1,0 +1,14 @@
+# E3's calibration-error cells with the leak projection on: does the null's eps_cal
+# requirement disappear without pilots? (E3 run d75fc1a3963c: eps 1.9e-3 flattens the
+# depth to ~2 levels at every SNR; the design review measured the projection taking the
+# leak from 59 dB to 1.4 dB at 0.08 dB signal cost.) eps 0 is the control.
+extends: E3_depth_vs_snr.yaml
+name: E3_leak
+sweep:
+  noise.rho_agg_db: { start: 24, stop: 84, step: 6 }
+  scene.gamma: [0.5]
+  calibration.epsilon_cal: [0.0, 1.9e-3, 1.0e-2]
+  scene.kinds: [[centroid]]
+estimator: { leak_projection: 2 }
+run: { seeds: 24 }
+supports: [C3-eps-cal-p1]

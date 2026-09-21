@@ -1,14 +1,20 @@
 # E5 -- Is the ceiling algorithmic or physical?  Greedy vs re-fit vs oracle-position.
+# The measured ghost bias (docs/PLAN.md) is what refit removes; the oracle (true positions,
+# jointly refined, gate applied) is the depth bound with positions known. With the guard on,
+# rejections are suppressed (masked) rather than stopping the peel. 32 vs 128 elements
+# spans the sparse (-17 dB floor) vs dense (-30 dB) sidelobe regimes.
 extends: ../patch_2mhz_na030.yaml
 name: E5_algorithm_variants
 experiment: E5
 question: Is the depth ceiling a bias ceiling (algorithm) or a noise ceiling (physics)?
+scene: { kinds: [centroid], gamma: 0.5 }
+estimator: { on_reject: suppress }
 sweep:
   estimator.variant: [greedy, refit, oracle_position]
   estimator.split_guard: [true, false]
   noise.rho_agg_db: [48, 60, 72, 84]
-scene: { gamma: 0.5 }
+  array.n_elements: [32, 128]
 run: { seeds: 24 }
-outputs: [ell_realised_by_variant, gap_to_oracle, residue_redetection_rate, named_cause]
+outputs: [ell_realised_by_variant, gap_to_oracle, residue_redetection_rate, per_level_error_over_crb, named_cause]
 pass_condition: "gap to oracle attributed to a named cause"
 supports: [S4-refit-gain]

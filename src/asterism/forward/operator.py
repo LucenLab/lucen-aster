@@ -52,8 +52,9 @@ class Operator:
     focal_depth: Quantity
     roi: Quantity                            # (2,) lateral extent [length]
     spacing: Quantity = Q_(50.0, "um")       # quadrature step; must be <= edge sigma
-    gain_tx: np.ndarray | None = None        # screen, or the eps_cal-perturbed screen, (M,)
+    gain_tx: np.ndarray | None = None        # constant screen (M,), or None when ``gains`` is a field
     gain_rx: np.ndarray | None = None        # (Q,)
+    gains: object = None                     # skull.GainField: per-element gains varying with x (step 4)
 
     def __post_init__(self):
         for name, dim in (("lam", "[length]"), ("focal_depth", "[length]"),
@@ -61,6 +62,11 @@ class Operator:
             require_quantity(getattr(self, name), dim, name)
         if np.asarray(self.roi.magnitude).size != 2:
             raise ValueError("roi must be a (2,) [length] Quantity")
+        if self.gains is None and (self.gain_tx is not None or self.gain_rx is not None):
+            from .skull import GainField
+            g_tx = np.ones(self.aperture_tx.n_elements) if self.gain_tx is None else self.gain_tx
+            g_rx = np.ones(self.aperture_rx.n_elements) if self.gain_rx is None else self.gain_rx
+            object.__setattr__(self, "gains", GainField.constant(g_tx, g_rx))
         object.__setattr__(self, "_scale_cache", {})
 
     # -- geometry ---------------------------------------------------------------
@@ -107,25 +113,40 @@ class Operator:
         return steering_matrix(self.aperture_rx, Q_(self._points(self.grid), "um"), self.lam)
 
     @cached_property
+    def _gains_on_grid(self) -> tuple:
+        return self.gains.on_grid(self.grid) if self.gains is not None else (None, None)
+
+    @cached_property
     def A_tx(self) -> np.ndarray:
-        """(M, N) gained transmit steering over the grid."""
-        return self._A_tx_raw if self.gain_tx is None else self.gain_tx[:, None] * self._A_tx_raw
+        """(M, N) gained transmit steering over the grid (gains may vary with the node)."""
+        g = self._gains_on_grid[0]
+        return self._A_tx_raw if g is None else g * self._A_tx_raw
 
     @cached_property
     def A_rx(self) -> np.ndarray:
         """(Q, N) gained receive steering over the grid."""
-        return self._A_rx_raw if self.gain_rx is None else self.gain_rx[:, None] * self._A_rx_raw
+        g = self._gains_on_grid[1]
+        return self._A_rx_raw if g is None else g * self._A_rx_raw
 
     @cached_property
     def gram(self) -> np.ndarray:
         """(N, N) G_jk = <E_j, E_k>: inner products of any two grid-profile templates."""
         return (self.A_tx.conj().T @ self.A_tx) * (self.A_rx.conj().T @ self.A_rx)
 
-    def with_gains(self, gain_tx, gain_rx) -> "Operator":
-        """A copy with a (different) screen applied. Caches are rebuilt lazily."""
-        g_tx = None if gain_tx is None else np.asarray(gain_tx, dtype=complex)
-        g_rx = None if gain_rx is None else np.asarray(gain_rx, dtype=complex)
-        return dataclasses.replace(self, gain_tx=g_tx, gain_rx=g_rx)
+    def with_gains(self, gain_tx, gain_rx=None) -> "Operator":
+        """A copy with a (different) screen: constant vectors, or a single skull.GainField.
+        Caches are rebuilt lazily."""
+        from .skull import GainField
+        if isinstance(gain_tx, GainField):
+            f = gain_tx
+            const = f.n_modes == 0 and f.samples is None
+            return dataclasses.replace(self, gains=f, gain_tx=f.base_tx if const else None,
+                                       gain_rx=f.base_rx if const else None)
+        if gain_tx is None and gain_rx is None:
+            return dataclasses.replace(self, gains=None, gain_tx=None, gain_rx=None)
+        g_tx = np.ones(self.aperture_tx.n_elements, dtype=complex) if gain_tx is None else np.asarray(gain_tx, dtype=complex)
+        g_rx = np.ones(self.aperture_rx.n_elements, dtype=complex) if gain_rx is None else np.asarray(gain_rx, dtype=complex)
+        return dataclasses.replace(self, gains=GainField.constant(g_tx, g_rx), gain_tx=g_tx, gain_rx=g_rx)
 
     # -- the quadrature primitive ------------------------------------------------
     def response(self, field: np.ndarray, *, raw: bool = False) -> np.ndarray:
@@ -146,11 +167,9 @@ class Operator:
         p = Q_([float(x_um), 0.0, self.z], "um")
         a = steering_vector(self.aperture_tx, p, self.lam)
         b = steering_vector(self.aperture_rx, p, self.lam)
-        if not raw:
-            if self.gain_tx is not None:
-                a = self.gain_tx * a
-            if self.gain_rx is not None:
-                b = self.gain_rx * b
+        if not raw and self.gains is not None:
+            g_tx, g_rx = self.gains.at(x_um)
+            a, b = g_tx * a, g_rx * b
         return a, b
 
     def _dlog_dx(self, aperture: Aperture, x_um: float) -> np.ndarray:
@@ -175,9 +194,15 @@ class Operator:
 
     def point_response_dx(self, x_um: float) -> np.ndarray:
         a, b = self.point_vectors(x_um)
-        da = a * self._dlog_dx(self.aperture_tx, x_um)
-        db = b * self._dlog_dx(self.aperture_rx, x_um)
-        return np.outer(da, b) + np.outer(a, db)
+        dla = self._dlog_dx(self.aperture_tx, x_um)
+        dlb = self._dlog_dx(self.aperture_rx, x_um)
+        if self.gains is not None and (self.gains.n_modes > 0 or self.gains.samples is not None):
+            g_tx, g_rx = self.gains.at(x_um)
+            dg_tx, dg_rx = self.gains.d_dx(x_um)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                dla = dla + np.where(g_tx != 0, dg_tx / g_tx, 0.0)      # d ln g / dx
+                dlb = dlb + np.where(g_rx != 0, dg_rx / g_rx, 0.0)
+        return np.outer(a * dla, b) + np.outer(a, b * dlb)
 
     # -- profiles on the fixed grid ----------------------------------------------
     @staticmethod
