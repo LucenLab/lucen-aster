@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -410,7 +411,8 @@ def tolerances_markdown(metrics: dict) -> str:
     if not metrics.get("channel_rows"):
         out.append("| per-element delay, pulse bandwidth, range gate | need the time-domain path (`synth.fmc`, the front "
                    "end): not run here | a delay is a phase 2 pi f0 tau at the carrier and differs across the band |")
-    return "\n".join(out) + "\n"
+    prose = [line if line.startswith(("|", "#")) else textwrap.fill(line, 100) for line in out]     # tables stay on one line
+    return "\n".join(prose) + "\n"
 
 
 BODIES = {"E21": e21_mismatch_cost, "E24": e24_tolerances}
