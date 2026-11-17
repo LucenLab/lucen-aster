@@ -747,8 +747,8 @@ EXPERIMENTS = {
     "E8": e8_separation_violation,
     "E9": e9_isolated,
     "E10": e10_calibrated_ladder,
-    "E14": e14_null_cost_2d,
     "E11": e11_channel_plumbing,
     "E12": e12_speckle,
+    "E14": e14_null_cost_2d,
     "S0": e_scorecard,
 }

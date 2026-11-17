@@ -58,7 +58,7 @@ def mode_indices(grid_x: Quantity, grid_y: Quantity, k_c: Quantity) -> list:
     x, _, Lx = _axis_um(grid_x)
     y, _, Ly = _axis_um(grid_y)
     kc = float(k_c.to("1/um").magnitude)
-    I, J = _wave_numbers(x.size, Lx, kc), _wave_numbers(y.size, Ly, kc)
+    I, J = _wave_numbers(x.size, Lx, kc), _wave_numbers(y.size, Ly, kc)   # noqa: E741 (lattice bounds beside i, j)
     if (I and 2 * I >= x.size) or (J and 2 * J >= y.size):
         raise ValueError(f"k_c {kc:g}/um exceeds the grid Nyquist for a {y.size} x {x.size} grid")
     out = []

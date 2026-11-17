@@ -19,4 +19,5 @@ results/.staging-*/
 # External maps are fetched, not committed.
 data/external/*
 !data/external/README.md
+!data/external/fetch.py
 !data/external/.gitkeep

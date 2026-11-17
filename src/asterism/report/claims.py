@@ -60,7 +60,7 @@ CLAIMS = (
     Claim("C4-boundary-precision", "C.4", "boundary position precision, 10 mm border", 0.32, "um", "E3"),
     Claim("C4-centroid-precision", "C.4", "isolated-source centroid precision", 1.57, "um", "E9"),
     Claim("C4-discovery-floor", "C.4", "recursion discovery floor, ell=4, patch", 41, "um", "E3", True),
-    Claim("D1-null-cost-patch", "D.1", "clutter null cost, 20x20 mm patch", 0.238, "dB", "E2"),
+    Claim("D1-null-cost-patch", "D.1", "clutter null cost, 20x20 mm patch", 0.238, "dB", "E14"),
     Claim("D2-helmet-2mhz-w", "D.2", "w at 2 MHz, NA 0.85", 231, "um", "E1"),
     Claim("D2-helmet-2mhz-floor", "D.2", "discovery floor, helmet 2 MHz", 6.2, "um", "E3", True),
     Claim("D2-helmet-3mhz-floor", "D.2", "discovery floor, helmet 3 MHz", 4.1, "um", "E3", True),

@@ -20,13 +20,12 @@
     "caveat": "Volume scaling is not the same thing as contrast decay per level of a dyadic hierarchy, and a scale-free power-law field is exactly the non-sparse case the peel cannot exploit. This entry sets a RANGE, not a value; claims.py treats measured_from_spectrum=null as unfilled."
   },
   "spectrum_sources_to_fill": [
-    "Lefebvre 2024 (rat, Sprague-Dawley) spatial power spectrum",
-    "Blodgett maps"
+    "Lefebvre ... Blodgett, Sci. Rep. 14, 24756 (2024), doi:10.1038/s41598-024-70876-8 (one paper; its deposited maps are 0.5 mm sliding-disc averages over a 2.7 mm field and cannot give gamma: docs/gamma_data_search.md)"
   ],
   "implied_db_per_octave": {
     "0.125": 24.1,
     "0.354": 15.0,
     "0.5": 12.04
   },
-  "updated": "2026-09-15"
+  "updated": "2026-11-17"
 }
