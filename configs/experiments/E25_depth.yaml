@@ -1,0 +1,69 @@
+# E25 -- What does a source off the focal plane do to an estimator that assumes the focal
+# plane, and what does a fit with depth as a coordinate deliver?
+#
+# Every source of the harness has sat at the focal depth; tissue is a volume. Three arms, all
+# on the 1-D harness's aperture (it shares the x-z plane with the wave solver), all with one
+# lone point source at (depth.x_mm +- jitter, focal depth + depth.dz_mm) behind a fresh screen
+# per seed (forward/operator_xz.py, experiments/depth_seed.py):
+#
+#   focal_plane  the 1-D estimator as it is (focal-line operator, its 21-mode null, one peel)
+#                on that source. sigma is set by the SAME source in the focal plane at
+#                noise.rho_agg_db, so the loss with dz is part of what is measured. Per cell:
+#                position bias, loss of matched-filter output, and the residue the peel leaves
+#                against the 14 dB gate.
+#   xz_fit       the unchanged 2-D detection, fit and bound on an x-z grid whose depth axis is
+#                stretched by depth.stretch; sigma from the source's own SNR where it is. Per
+#                cell: rms / CRB on x and z, sigma_z, the correlation of x and z.
+#   channel      an off-plane scatterer through the time-domain synthesiser and the gated front
+#                end against OperatorXZ.K.
+#
+# FIXED BEFORE THE RUN (the track's brief):
+#   xz_fit   attains its bound: rms / CRB <= 1.10 on x and on z in every cell.
+#   channel  equals OperatorXZ.K to 1e-6 (relative, gated) at every point.
+#   focal_plane is a FINDING, not a mark: the dz at which the residue crosses the 14 dB gate at
+#   each SNR is reported beside the design pass's first-order 0.22 mm, the bias in x beside its
+#   0.21 dz at 10 mm, the template mismatch beside its 0.17 per mm.
+# Not in scope, and not modelled: clutter in depth (the lead's learned null). No data here
+# carry clutter; the focal-line null is applied because the estimator has it.
+extends: ../patch_2mhz_na030.yaml
+name: E25_depth
+experiment: E25
+question: How far off the focal plane may a source sit before the focal-plane estimator fails, and how well does a fit in x and z locate it?
+scene: { kinds: [centroid], n_levels: 1 }
+depth:
+  stretch: 11.5                    # depth axis of the x-z grid, in lateral units: axial / lateral two-way width
+                                   # (first-order 12.5 mm / 1.084 mm; the measured ratio is reported)
+  x_mm: 0.0                        # lateral position of the source (swept)
+  dz_mm: 0.0                       # its depth behind the focal plane (swept)
+  jitter_um: 500.0                 # the source is uniform within this of x_mm, so it sits on no node
+  draws: 10                        # noise draws per screen: run.seeds x draws = 400 per cell
+  clutter_null: none               # xz_fit only: none | focal_sheet (the 1-D harness's null) (swept there)
+  focal_plane:
+    sweep:
+      depth.dz_mm: [0, 0.05, 0.1, 0.2, 0.5, 1, 2, 5]
+      noise.rho_agg_db: [48.3, 62.8]
+      depth.x_mm: [0, 10]
+  xz_fit:
+    half_x_mm: 5.0                 # the x-z grid: depth.x_mm +- this ...
+    half_depth_mm: 11.5            # ... by the focal depth +- this (1 mm of the stretched axis)
+    quadrature_um: 100.0
+    sweep:
+      depth.dz_mm: [0, 1, 5]
+      noise.rho_agg_db: [48.3, 62.8]
+      depth.x_mm: [0, 10]
+      depth.clutter_null: [none, focal_sheet]
+  channel:
+    points_mm: [[0, 0], [0, 1], [0, 5], [0, -3], [10, 2], [10, 5], [-20, 3], [25, -5]]     # (x, dz)
+acquisition:
+  fs_mhz: 8.0                      # D.5: 8 MS/s
+  record_us: [34.0, 94.0]          # after the transmit
+  gate_us: [34.0, 94.0]            # with taper 0.25 its flat part is 41.5-86.5 us: on the axis that
+  taper: 0.25                      # admits depths 33.4 to 63.9 mm (the focal depth is 40)
+synth:
+  bandwidth: 0.6
+estimator: { ell_max: 1, split_guard: false }      # focal_plane: one peel; what it leaves is the residue
+run: { seeds: 40, seed_base: 2500 }
+outputs: [focal_plane.gate_crossing_mm, focal_plane.bias_per_dz, xz_fit.rms_over_crb, xz_fit.sigma_z_um, channel.worst_gated_rel]
+pass_condition: "xz_fit: rms / CRB <= 1.10 on both axes in every cell; channel: 1e-6 at every point"
+supports: []
+refutes: []
