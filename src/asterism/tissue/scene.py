@@ -134,6 +134,14 @@ class Tissue:
         lm, rm = self._minus
         return ((lp * c[None, :]) @ rp.T - (lm * c[None, :]) @ rm.T) / (2.0 * self.h_nm)
 
+    def curvature(self, weight) -> np.ndarray:
+        """(M, Q) sum_s chi_s weight_s (1/2) d2E(r_s)/dz2: the term QUADRATIC in a displacement,
+        per unit of weight (nm^2). A field of nanometres never needs it (it is k u of the linear
+        term); one of a micrometre does."""
+        c = self.chi * np.asarray(weight)
+        (lp, rp), (l0, r0), (lm, rm) = self._plus, self._rest, self._minus
+        return ((lp * c[None, :]) @ rp.T - 2.0 * (l0 * c[None, :]) @ r0.T + (lm * c[None, :]) @ rm.T) / (2.0 * self.h_nm**2)
+
     def changes(self, weights) -> np.ndarray:
         """(n, M, Q): :meth:`change` for each row of ``weights`` (n, S)."""
         return np.stack([self.change(w) for w in np.atleast_2d(np.asarray(weights))], axis=0)
