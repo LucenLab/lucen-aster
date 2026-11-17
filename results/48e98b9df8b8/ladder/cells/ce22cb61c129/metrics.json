@@ -1,0 +1,1050 @@
+{
+ "cell": {
+  "fullwave.case": [
+   "slab",
+   4.0
+  ],
+  "fullwave.model": "M3_0.5mm",
+  "estimator.null": "model",
+  "noise.rho_agg_db": 48.3
+ },
+ "summary": {
+  "n_seeds": 16,
+  "kind": "slab",
+  "thickness_mm": 4.0,
+  "model": "M3_0.5mm",
+  "null": "model",
+  "n_model_unknowns": 7552,
+  "rho_agg_db": 48.3,
+  "n_levels": 4,
+  "ell_realised_mean": 4.0,
+  "ell_realised_sd": 0.0,
+  "false_features_per_seed": 0.0,
+  "false_registered_per_seed": 0.0,
+  "level0_located_fraction": 1.0,
+  "level0_mean_error_over_crb": -0.014258002407577033,
+  "level0_rms_error_over_crb": 0.8307097885190521,
+  "level0_error_over_crb": [
+   -0.08349415843327988,
+   -0.6309975420826822,
+   -1.0234966165637247,
+   0.3188956864764284,
+   -0.40185552436186783,
+   -0.17484318418817651,
+   0.4315110100008316,
+   0.5241747183868976,
+   1.7692742381477093,
+   -0.23555371229942812,
+   -1.1709411625812383,
+   1.4319066560526537,
+   0.681595892131888,
+   -1.0121787035552479,
+   0.18622754425098265,
+   -0.8383531799029784
+  ],
+  "residue_peak_db": 5.786493857187583,
+  "template_eps_r": 3.6882763907033372e-06,
+  "template_shift_over_crb": 7.678127894719777e-05,
+  "template_residue_peak_db": -80.46295573790209,
+  "model_error_level0": 3.0689697702062487e-06,
+  "clutter_leak_snr_db": -37.85907341844435,
+  "measured_rho_agg_db": 48.299999982829846,
+  "stop_reasons": {
+   "gate": 16
+  }
+ },
+ "records": [
+  {
+   "seed": 1000,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.29999999234758,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -10931.022888885425,
+    -2997.278113881778,
+    3667.6733637181324,
+    11093.2247160675
+   ],
+   "truth_level": [
+    1,
+    3,
+    0,
+    2
+   ],
+   "peel_x_um": [
+    3667.5753405908295,
+    -10930.076176708282,
+    11083.654892922545,
+    -3003.37436709614
+   ],
+   "position_error_um": [
+    -0.09802312730289486,
+    0.9467121771431266,
+    -9.56982314495508,
+    -6.096253214361695
+   ],
+   "position_std_um": [
+    1.1740118008522125,
+    4.907844912221239,
+    10.311199012534795,
+    10.37468215416148
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": -0.08349415843327988,
+   "residue_peak_db": 6.4084195468188385,
+   "model_error_level0": 2.517903763047292e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.6883136547555777e-10,
+   "template": {
+    "eps_r": 3.511060123587796e-06,
+    "shift_um": 9.043322643265128e-05,
+    "residue_peak_db": -82.31617273332114,
+    "crb_um": 1.177564850251093,
+    "amplitude_ratio": 1.000000317403973
+   },
+   "clutter_leak_snr_db": -37.95664195826506,
+   "n_clutter_modes": 11,
+   "sha256_Y": "7388ca7b9dcf22f7dd5a1ea2c339efdf16cfafb32d5beea9c9a0bdd7ebcadd96"
+  },
+  {
+   "seed": 1001,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.2999999989661,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11330.742817157996,
+    -3744.2280440197674,
+    2880.9439989480634,
+    11285.70872044876
+   ],
+   "truth_level": [
+    1,
+    0,
+    3,
+    2
+   ],
+   "peel_x_um": [
+    -3745.0773181559107,
+    -11330.076788317083,
+    11273.223398906997,
+    2874.8566022741184
+   ],
+   "position_error_um": [
+    -0.8492741361433218,
+    0.6660288409129862,
+    -12.48532154176246,
+    -6.0873966739450225
+   ],
+   "position_std_um": [
+    1.345923049621068,
+    5.184259559683277,
+    10.42744568453837,
+    9.154228975384024
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": -0.6309975420826822,
+   "residue_peak_db": 6.037575168567785,
+   "model_error_level0": 2.924372417297744e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.7280392880821828e-10,
+   "template": {
+    "eps_r": 3.6807464382298008e-06,
+    "shift_um": -0.00010453190225234721,
+    "residue_peak_db": -77.65832815093185,
+    "crb_um": 1.3422637715428667,
+    "amplitude_ratio": 1.0000010686805418
+   },
+   "clutter_leak_snr_db": -31.423574755635954,
+   "n_clutter_modes": 11,
+   "sha256_Y": "154988b569808492bee57ac3ec5e6a87ad179db287a950bc4b8a884aaef4752f"
+  },
+  {
+   "seed": 1002,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.29999999873423,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -10929.450068632894,
+    -3749.5512517719735,
+    4009.1426433426186,
+    11413.964493211113
+   ],
+   "truth_level": [
+    2,
+    0,
+    1,
+    3
+   ],
+   "peel_x_um": [
+    -3750.9317588709473,
+    4009.785925734105,
+    -10927.875577287612,
+    11407.089386544449
+   ],
+   "position_error_um": [
+    -1.3805070989737942,
+    0.6432823914865367,
+    1.5744913452817855,
+    -6.875106666664578
+   ],
+   "position_std_um": [
+    1.3488145213500482,
+    2.435886158943565,
+    10.074489612681635,
+    20.403768202883118
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": -1.0234966165637247,
+   "residue_peak_db": 3.9502884826885754,
+   "model_error_level0": 2.9080532157673356e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.7279875800306394e-10,
+   "template": {
+    "eps_r": 3.662328030693737e-06,
+    "shift_um": -0.00010338748506910633,
+    "residue_peak_db": -77.68832274734032,
+    "crb_um": 1.3426554741659071,
+    "amplitude_ratio": 1.0000010554406866
+   },
+   "clutter_leak_snr_db": -43.639547846896804,
+   "n_clutter_modes": 11,
+   "sha256_Y": "a0e91b5df99a11dc167d4056352a04ac2843c458a7ac2989abbe1e3a985976b9"
+  },
+  {
+   "seed": 1003,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.29999999551737,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11316.250178485976,
+    -3325.040704858585,
+    3336.3882843474726,
+    10827.408363655584
+   ],
+   "truth_level": [
+    3,
+    2,
+    1,
+    0
+   ],
+   "peel_x_um": [
+    10828.180905495614,
+    3337.2551326533903,
+    -3325.15828124764,
+    -11333.940359751328
+   ],
+   "position_error_um": [
+    0.7725418400295894,
+    0.8668483059177561,
+    -0.11757638905510248,
+    -17.690181265352294
+   ],
+   "position_std_um": [
+    2.422553432959943,
+    2.2005450125181154,
+    4.893161304156935,
+    19.585338024197966
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": 0.3188956864764284,
+   "residue_peak_db": 7.582805033369952,
+   "model_error_level0": 2.4060385414827684e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.601020511371921e-10,
+   "template": {
+    "eps_r": 2.838953684534472e-06,
+    "shift_um": 0.00030304166102723684,
+    "residue_peak_db": -88.08180899551368,
+    "crb_um": 2.4158738520343626,
+    "amplitude_ratio": 1.0000000668477373
+   },
+   "clutter_leak_snr_db": -36.22009258233148,
+   "n_clutter_modes": 11,
+   "sha256_Y": "f48c48eaaf27232b7ea9f02f190e0328c7530cd214bc07cbb42c883a054d254a"
+  },
+  {
+   "seed": 1004,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.29999999392064,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -10605.426208611756,
+    -2955.159480811846,
+    3774.776422242674,
+    11208.134479359775
+   ],
+   "truth_level": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "peel_x_um": [
+    -2955.6780601025625,
+    -10609.90181063921,
+    3771.0783791410654,
+    11180.306530619277
+   ],
+   "position_error_um": [
+    -0.5185792907163886,
+    -4.475602027454443,
+    -3.6980431016086186,
+    -27.82794874049796
+   ],
+   "position_std_um": [
+    1.2904620175120747,
+    5.019076441467946,
+    4.902061160315627,
+    20.45688704599126
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": -0.40185552436186783,
+   "residue_peak_db": 4.525249856857075,
+   "model_error_level0": 2.0085438869038905e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.7340149131172705e-10,
+   "template": {
+    "eps_r": 2.5772448114650263e-06,
+    "shift_um": 0.00016521064844710054,
+    "residue_peak_db": -82.34304885756589,
+    "crb_um": 1.282883163498789,
+    "amplitude_ratio": 0.999999681112146
+   },
+   "clutter_leak_snr_db": -37.92894202544501,
+   "n_clutter_modes": 11,
+   "sha256_Y": "0c62d92b7e0f2839a02c163c9c5067bf1818349c0e19f66e4319ceaf855a010a"
+  },
+  {
+   "seed": 1005,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.2999999968413,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11358.476877547917,
+    -3210.2970398208536,
+    3614.123560949082,
+    10897.735830609145
+   ],
+   "truth_level": [
+    2,
+    0,
+    1,
+    3
+   ],
+   "peel_x_um": [
+    -3210.5261382941394,
+    3613.689820972904,
+    -11362.106168298455,
+    10902.284161238933
+   ],
+   "position_error_um": [
+    -0.22909847328583055,
+    -0.4337399761780034,
+    -3.6292907505376206,
+    4.548330629788325
+   ],
+   "position_std_um": [
+    1.3103082876782963,
+    2.4157397642306857,
+    10.280723131074891,
+    20.73093961314089
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": -0.17484318418817651,
+   "residue_peak_db": 8.354930817631168,
+   "model_error_level0": 2.723823013982833e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.7327877009341622e-10,
+   "template": {
+    "eps_r": 3.5970678924076493e-06,
+    "shift_um": -6.509739705506945e-05,
+    "residue_peak_db": -82.43225606606038,
+    "crb_um": 1.303731507953446,
+    "amplitude_ratio": 1.0000004327665513
+   },
+   "clutter_leak_snr_db": -41.30093379027873,
+   "n_clutter_modes": 11,
+   "sha256_Y": "b4eb5019a53d9f6679db94688d4eb31ec0ec2de826cdc74cc1746dc50f51c7a4"
+  },
+  {
+   "seed": 1006,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.299999910617835,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11407.749199271604,
+    -4076.017598876051,
+    2950.766427182308,
+    10766.423666532959
+   ],
+   "truth_level": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "peel_x_um": [
+    -11406.807040778009,
+    -4074.1652406740095,
+    2950.8255198231054,
+    10769.609313457437
+   ],
+   "position_error_um": [
+    0.9421584935953433,
+    1.8523582020416143,
+    0.05909264079764398,
+    3.1856469244776235
+   ],
+   "position_std_um": [
+    2.1833938688923085,
+    2.360483648675324,
+    3.9756238956367835,
+    17.687733052417624
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": 0.4315110100008316,
+   "residue_peak_db": 5.679432189232669,
+   "model_error_level0": 4.824032747977074e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.4745038839740984e-10,
+   "template": {
+    "eps_r": 5.134289131944934e-06,
+    "shift_um": -3.1146957553573884e-05,
+    "residue_peak_db": -72.57357400254459,
+    "crb_um": 2.1823292905104315,
+    "amplitude_ratio": 0.9999986295581245
+   },
+   "clutter_leak_snr_db": -33.71304603380711,
+   "n_clutter_modes": 11,
+   "sha256_Y": "69fad3ec837b58d2014fb2080659de5a08c1045caa2f660571ec182aaa7ead49"
+  },
+  {
+   "seed": 1007,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.30000000212679,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11229.471573033854,
+    -3661.422331110284,
+    3044.003387671986,
+    10758.347294108435
+   ],
+   "truth_level": [
+    2,
+    0,
+    3,
+    1
+   ],
+   "peel_x_um": [
+    -3660.7233486473588,
+    10762.932172525105,
+    -11223.198690773568,
+    3027.418762501982
+   ],
+   "position_error_um": [
+    0.6989824629254144,
+    4.584878416670108,
+    6.272882260285769,
+    -16.58462517000362
+   ],
+   "position_std_um": [
+    1.3334913692069557,
+    5.269718330024145,
+    10.27858192243747,
+    9.476576788654096
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": 0.5241747183868976,
+   "residue_peak_db": 5.58383901876975,
+   "model_error_level0": 2.6470957853150296e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.7288424330069365e-10,
+   "template": {
+    "eps_r": 3.3808002772875172e-06,
+    "shift_um": -7.040065611363389e-05,
+    "residue_peak_db": -79.83928072043622,
+    "crb_um": 1.3362741840891346,
+    "amplitude_ratio": 1.0000008462241914
+   },
+   "clutter_leak_snr_db": -35.9694757529139,
+   "n_clutter_modes": 11,
+   "sha256_Y": "722f07d275f1839ade7de2fceceb954bb0b7c456fb6bb9cf77469f2c305581db"
+  },
+  {
+   "seed": 1008,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.30000004982271,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -10972.51726039523,
+    -2908.1281361459946,
+    4084.48359856766,
+    11386.6042455502
+   ],
+   "truth_level": [
+    0,
+    3,
+    1,
+    2
+   ],
+   "peel_x_um": [
+    -10968.618201041469,
+    4083.6434494543932,
+    11395.530619350515,
+    -2910.3145288715377
+   ],
+   "position_error_um": [
+    3.8990593537619134,
+    -0.8401491132667616,
+    8.92637380031556,
+    -2.186392725543101
+   ],
+   "position_std_um": [
+    2.2037620113905696,
+    2.1642205247361552,
+    8.788181495688807,
+    8.67567936330053
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": 1.7692742381477093,
+   "residue_peak_db": 6.5080598132208785,
+   "model_error_level0": 5.241647494435737e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.494529044352486e-10,
+   "template": {
+    "eps_r": 5.600183938962789e-06,
+    "shift_um": 0.0005391172780946363,
+    "residue_peak_db": -71.76132117160209,
+    "crb_um": 2.191267052468857,
+    "amplitude_ratio": 0.9999986295992312
+   },
+   "clutter_leak_snr_db": -43.50597409142816,
+   "n_clutter_modes": 11,
+   "sha256_Y": "3ceffce58af4480fd35c815d58d9ff63af7f765407a9a0c9c43d8a0c47d5e5d6"
+  },
+  {
+   "seed": 1009,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.299999996797034,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11230.530802244346,
+    -4029.9675786459184,
+    3378.296984340314,
+    10867.313827817698
+   ],
+   "truth_level": [
+    1,
+    3,
+    0,
+    2
+   ],
+   "peel_x_um": [
+    3378.02401339456,
+    -11228.63555669665,
+    10869.575008449416,
+    -4025.477595147474
+   ],
+   "position_error_um": [
+    -0.2729709457539684,
+    1.8952455476955947,
+    2.2611806317181617,
+    4.489983498444417
+   ],
+   "position_std_um": [
+    1.1588479888059533,
+    5.054348605102622,
+    10.342060399011002,
+    10.522398271407368
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": -0.23555371229942812,
+   "residue_peak_db": 4.286118225716232,
+   "model_error_level0": 2.0075882082552932e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.6876341775294337e-10,
+   "template": {
+    "eps_r": 2.824692343410516e-06,
+    "shift_um": -1.745971121636103e-05,
+    "residue_peak_db": -87.67905470361816,
+    "crb_um": 1.1568869156979382,
+    "amplitude_ratio": 0.9999998427069152
+   },
+   "clutter_leak_snr_db": -46.04698874866709,
+   "n_clutter_modes": 11,
+   "sha256_Y": "440d90c4683ea30322a89a4ae753d97e761bd9575030d4ce38bfb667346f9229"
+  },
+  {
+   "seed": 1010,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.300000001345545,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -10479.728861293781,
+    -3340.1728233674767,
+    3520.5180271282024,
+    11104.637068667644
+   ],
+   "truth_level": [
+    3,
+    0,
+    2,
+    1
+   ],
+   "peel_x_um": [
+    -3341.707936481155,
+    11105.868562075295,
+    3517.606018152401,
+    -10454.033218608267
+   ],
+   "position_error_um": [
+    -1.5351131136781078,
+    1.2314934076512145,
+    -2.9120089758016547,
+    25.69564268551403
+   ],
+   "position_std_um": [
+    1.3110078992304652,
+    5.174171216781731,
+    4.767216886957127,
+    19.793168495334267
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": -1.1709411625812383,
+   "residue_peak_db": 5.128211892559089,
+   "model_error_level0": 2.2943965872935825e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.7318029301767351e-10,
+   "template": {
+    "eps_r": 3.0183701760915283e-06,
+    "shift_um": -9.915940700011561e-05,
+    "residue_peak_db": -88.70994383752263,
+    "crb_um": 1.3134510830350703,
+    "amplitude_ratio": 0.9999997619641672
+   },
+   "clutter_leak_snr_db": -31.850047938619564,
+   "n_clutter_modes": 11,
+   "sha256_Y": "b54f226657e7e9d8ca2aa38b8ab20a3a22f6edfc1d57ac36a1600c936d48706a"
+  },
+  {
+   "seed": 1011,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.299999909837524,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11418.48135729063,
+    -3964.9562910331947,
+    4003.4511057072855,
+    11306.333098448862
+   ],
+   "truth_level": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "peel_x_um": [
+    -11415.329864471765,
+    -3964.296272291456,
+    3998.2761705108064,
+    11277.579149748084
+   ],
+   "position_error_um": [
+    3.1514928188644262,
+    0.6600187417388952,
+    -5.174935196479055,
+    -28.753948700777983
+   ],
+   "position_std_um": [
+    2.2009066062673157,
+    2.3212831407158285,
+    4.184559861027385,
+    18.507039871799506
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": 1.4319066560526537,
+   "residue_peak_db": 5.592914636108287,
+   "model_error_level0": 5.192981392647683e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.4739924262806065e-10,
+   "template": {
+    "eps_r": 5.519524252321314e-06,
+    "shift_um": 1.916051041916944e-05,
+    "residue_peak_db": -71.95706548158252,
+    "crb_um": 2.1822410415459443,
+    "amplitude_ratio": 0.9999985089685755
+   },
+   "clutter_leak_snr_db": -50.75093049038551,
+   "n_clutter_modes": 11,
+   "sha256_Y": "916e7ff2c69a3ddddc906e8d535387ae812480f55c9bf435456b70341b5031d5"
+  },
+  {
+   "seed": 1012,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.29999998831571,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11336.55384289328,
+    -4004.012567265542,
+    2843.915445335985,
+    10539.874378267687
+   ],
+   "truth_level": [
+    2,
+    0,
+    3,
+    1
+   ],
+   "peel_x_um": [
+    -4003.0816882246904,
+    10544.143239704257,
+    -11329.149853056999,
+    2834.194952108929
+   ],
+   "position_error_um": [
+    0.930879040851778,
+    4.26886143657066,
+    7.4039898362807435,
+    -9.720493227056068
+   ],
+   "position_std_um": [
+    1.3657345233407803,
+    5.280248543488422,
+    10.039588997209794,
+    9.156347706053676
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": 0.681595892131888,
+   "residue_peak_db": 8.506807647202267,
+   "model_error_level0": 2.3815372094240867e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.7254776433227524e-10,
+   "template": {
+    "eps_r": 2.8957777765227796e-06,
+    "shift_um": 0.00018087002172251232,
+    "residue_peak_db": -78.27984803267202,
+    "crb_um": 1.3629249327177106,
+    "amplitude_ratio": 0.9999990252669128
+   },
+   "clutter_leak_snr_db": -35.197434941106536,
+   "n_clutter_modes": 11,
+   "sha256_Y": "30a76d3badc7cd78ac6f44c2fe134d4f778277bf0971b9bb53f6ad49c555ba48"
+  },
+  {
+   "seed": 1013,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.29999999218873,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11362.533849052073,
+    -3939.7590780939945,
+    3863.104977023795,
+    11298.70898178123
+   ],
+   "truth_level": [
+    2,
+    3,
+    0,
+    1
+   ],
+   "peel_x_um": [
+    3861.903084624885,
+    11300.570688025093,
+    -11355.487796852654,
+    -3944.501572369155
+   ],
+   "position_error_um": [
+    -1.2018923989098766,
+    1.8617062438624998,
+    7.046052199419137,
+    -4.742494275160425
+   ],
+   "position_std_um": [
+    1.187431028422417,
+    5.03540422715468,
+    10.172024911876571,
+    10.673604269613804
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": -1.0121787035552479,
+   "residue_peak_db": 3.33153597633685,
+   "model_error_level0": 2.0868346810772583e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.685410343761111e-10,
+   "template": {
+    "eps_r": 2.9009428945519826e-06,
+    "shift_um": 8.263752079074038e-05,
+    "residue_peak_db": -84.85908488629165,
+    "crb_um": 1.1916875443067174,
+    "amplitude_ratio": 1.0000000457132487
+   },
+   "clutter_leak_snr_db": -33.48774447378371,
+   "n_clutter_modes": 11,
+   "sha256_Y": "18b4f0125c4b5c77980c1f62bbf9b3ec2c142c9de204865c74d5086f00e662fe"
+  },
+  {
+   "seed": 1014,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.29999991055084,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11408.51958649917,
+    -3240.318793247242,
+    3723.807092249427,
+    11091.067578448345
+   ],
+   "truth_level": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "peel_x_um": [
+    -11408.113896260442,
+    -3240.683556647936,
+    3716.8537032988083,
+    11080.734885502588
+   ],
+   "position_error_um": [
+    0.4056902387274022,
+    -0.36476340069384605,
+    -6.953388950618773,
+    -10.332692945756207
+   ],
+   "position_std_um": [
+    2.17846527676188,
+    2.2307065899453664,
+    4.149144855131463,
+    17.255883365789593
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": 0.18622754425098265,
+   "residue_peak_db": 6.320316681968816,
+   "model_error_level0": 4.852393101766062e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.4744672257004451e-10,
+   "template": {
+    "eps_r": 5.163885965640166e-06,
+    "shift_um": -2.7518046408658847e-05,
+    "residue_peak_db": -72.52207344605571,
+    "crb_um": 2.182322745272577,
+    "amplitude_ratio": 0.9999986200268144
+   },
+   "clutter_leak_snr_db": -31.144902932107,
+   "n_clutter_modes": 11,
+   "sha256_Y": "83ec5dce758fe021bc1661789f03162af1ac151999acaf3805da245c7a58e1b8"
+  },
+  {
+   "seed": 1015,
+   "kind": "slab",
+   "thickness_mm": 4.0,
+   "model": "M3_0.5mm",
+   "null": "model",
+   "n_model_unknowns": 7552,
+   "rho_agg_db": 48.3,
+   "measured_rho_agg_db": 48.29999998734762,
+   "ell_realised": 4,
+   "n_levels": 4,
+   "n_peeled": 4,
+   "n_false_features": 0,
+   "n_false_registered": 0,
+   "stop_reason": "gate",
+   "truth_x_um": [
+    -11347.207683052182,
+    -4103.90853427586,
+    2510.6584560335073,
+    9708.91268759705
+   ],
+   "truth_level": [
+    2,
+    0,
+    3,
+    1
+   ],
+   "peel_x_um": [
+    -4105.05577507351,
+    9708.04161744638,
+    -11337.097103256096,
+    2509.0235042451054
+   ],
+   "position_error_um": [
+    -1.147240797649829,
+    -0.871070150669766,
+    10.110579796086313,
+    -1.6349517884018496
+   ],
+   "position_std_um": [
+    1.368445692282813,
+    5.218258898625348,
+    10.18116638635346,
+    9.008253169640996
+   ],
+   "level0_located": true,
+   "level0_error_over_crb": -0.8383531799029784,
+   "residue_peak_db": 4.787396727953093,
+   "model_error_level0": 2.0862742766263073e-06,
+   "w_um": 1083.8177778130428,
+   "sigma": 1.724419150209857e-10,
+   "template": {
+    "eps_r": 2.706554513601391e-06,
+    "shift_um": 9.008220695250202e-05,
+    "residue_peak_db": -88.70610797337466,
+    "crb_um": 1.3719859378130235,
+    "amplitude_ratio": 0.9999997300515497
+   },
+   "clutter_leak_snr_db": -35.60889633343799,
+   "n_clutter_modes": 11,
+   "sha256_Y": "527bcadccf72b2199eb94a9caadf13b8c6a80ee8dcc68d899b77b17c7bdddbf5"
+  }
+ ]
+}
