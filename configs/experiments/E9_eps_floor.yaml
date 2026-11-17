@@ -1,0 +1,21 @@
+# E9_eps_floor -- What does a calibration error put under the position of one source?
+# (C.3.3: "reaching 5 um needs eps_cal = 1.9e-3 at p = 1".) One on-axis centroid at 84 dB, where
+# noise is out of the picture (CRB about 0.02 um), against eps_cal, with and without the 8 nm
+# clutter, with and without the leak projection. The no-clutter arms isolate the signal-model
+# error the appendix derives the requirement from; the clutter arms add what leaks through a
+# mis-calibrated null. Judged on the arm with clutter and the projection.
+extends: ../patch_2mhz_na030.yaml
+experiment: E9
+name: E9_eps_floor
+question: What position floor does a calibration error eps_cal leave for one isolated source?
+e9: { mode: eps_floor, x_mm: 0.0, jitter_um: 500.0 }
+scene: { kinds: [centroid], n_levels: 1 }
+noise: { rho_agg_db: 84.0 }
+sweep:
+  calibration.epsilon_cal: [0.0, 5.0e-4, 1.0e-3, 1.9e-3, 5.0e-3, 1.0e-2]
+  clutter.amplitude_nm: [0.0, 8.0]
+  estimator.leak_projection: [0, 2]
+run: { seeds: 48 }
+outputs: [rms_error_um, located_fraction]
+pass_condition: "position floor against eps_cal for the four arms; 1.9e-3 judged against 5 um"
+supports: [C3-eps-cal-p1]

@@ -1,0 +1,19 @@
+# E9_parity -- What do unknown contrast and unknown width cost the position of an edge?
+# (C.3.1: "exactly orthogonal to edge position and cost 0.00 dB".) No data: the position CRB
+# after the null at eleven positions across the ROI, with the nuisances known and unknown, for
+# eight screens per cell. The parity argument is about a symmetric situation; the cells show
+# what is left of it off axis, behind a screen, on a sparse random aperture and on a filled one.
+# Judged on the operating point (random sparse, gain sigma 0.3).
+extends: ../patch_2mhz_na030.yaml
+experiment: E9
+name: E9_parity
+question: What do unknown contrast and width cost the position of an edge or a blob after the null?
+e9: { mode: parity, x_mm_list: [-25, -20, -15, -10, -5, 0, 5, 10, 15, 20, 25], kinds: [boundary, blob] }
+scene: { kinds: [centroid], n_levels: 1 }
+sweep:
+  array.kind: [random_sparse, filled]
+  skull.gain_lognormal_sigma: [0.0, 0.3, 1.0]
+run: { seeds: 8 }
+outputs: [cost_db]
+pass_condition: "cost in dB per kind and position for every nuisance set; the edge judged against 0.0 dB"
+supports: [C3-parity-zero-cost]

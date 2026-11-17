@@ -1,0 +1,18 @@
+# E9_centroid -- How precisely is ONE isolated source located?  (C.4: 1.57 um at 48 dB)
+# A ladder cannot say: its level-0 error is the bias from the other sources' ghosts. Here the
+# scene holds one primitive, drawn within 0.5 mm of e9.x_mm, behind a fresh screen, clutter and
+# noise per seed. The claim is judged on the on-axis centroid cell; the edge and blob cells and
+# the off-axis ones are measured beside it (rho is the primitive's own nulled SNR in each).
+extends: ../patch_2mhz_na030.yaml
+experiment: E9
+name: E9_centroid
+question: How precisely is one isolated primitive located at the patch operating point?
+e9: { mode: precision, x_mm: 0.0, jitter_um: 500.0 }
+scene: { kinds: [centroid], n_levels: 1 }
+sweep:
+  e9.x_mm: [0.0, 10.0, 20.0]
+  scene.kinds: [[centroid], [boundary], [blob]]
+run: { seeds: 200 }
+outputs: [rms_error_um, rms_over_crb, located_fraction]
+pass_condition: "RMS error with a seed interval for every cell; the on-axis centroid judged against 1.57 um"
+supports: [C4-centroid-precision]

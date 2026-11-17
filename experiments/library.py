@@ -546,13 +546,24 @@ def e6_false_alarm(cfg, outdir: Path, rng) -> dict:
 
 
 def e7_end_to_end(cfg, outdir: Path, rng) -> dict:
-    """Map -> validate -> decode with remount, at each non-rigid deformation amplitude."""
+    """Map -> validate -> decode with remount, at each non-rigid deformation amplitude, for
+    every estimator variant in the sweep (greedy and refit side by side: without the refit the
+    map's own scatter hides the deformation it is asked to show).
+
+    Judges no claim: the deformation amplitude is an input (ledger kind ``input``), and what is
+    measured between mounts is what was put in. The top-level ``amplitudes`` / ``floors`` are
+    those of the reference variant: refit where it was run, else the first cell."""
     from experiments.sweep import run_sweep
 
     sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))),
                       body="experiments.e7_seed")
-    cell = sweep["cells"][0]                       # no sweep block: one cell, every seed in it
-    amps, floors = cell["summary"]["amplitudes"], cell["summary"]["floors"]
+    variants = {}
+    for c in sweep["cells"]:
+        name = str(c["cell"].get(VARIANT_AXIS, cfg["estimator"].get("variant", "greedy")))
+        variants[name] = {"cell": c["hash"], "axes": c["cell"], "amplitudes": c["summary"]["amplitudes"],
+                          "floors": c["summary"]["floors"]}
+    ref = "refit" if "refit" in variants else next(iter(variants))
+    amps, floors = variants[ref]["amplitudes"], variants[ref]["floors"]
     claims = {}
     top = max(floors, key=lambda f: f["deformation_um"]) if floors else None
     if top is not None and abs(top["deformation_um"] - 7.0) < 1e-9:
@@ -564,11 +575,96 @@ def e7_end_to_end(cfg, outdir: Path, rng) -> dict:
     claims = _listed(claims, cfg)
     base = amps[0] if amps else {}
     return {"passed": bool(amps) and bool(np.isfinite(base.get("decoder_accuracy_heldout_remount", float("nan")))),
-            "cell": cell["hash"], "amplitudes": amps, "floors": floors,
+            "reference_variant": ref, "cell": variants[ref]["cell"], "variants": variants,
+            "amplitudes": amps, "floors": floors,
             "features_surviving_all_three": [a["features_surviving_all_three_mean"] for a in amps],
             "decoder_accuracy_heldout_remount": [a["decoder_accuracy_heldout_remount"] for a in amps],
             "deformation_floor_um": [f["deformation_floor_um"] for f in floors],
             "claims": claims,
+            "supports": [k for k, c in claims.items() if c["agrees"]],
+            "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
+            "violation_allowed": False, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
+def _cell(cells: list, **want):
+    """The one cell whose swept axes (or, failing those, config defaults in ``want``) match."""
+    def ok(c):
+        return all((abs(float(c["axes"].get(k, v)) - float(v)) < 1e-9 * max(1.0, abs(float(v)))) if isinstance(v, (int, float))
+                   else _freeze(c["axes"].get(k, v)) == _freeze(v) for k, v in want.items())
+    hit = [c for c in cells if ok(c)]
+    return hit[0] if len(hit) == 1 else None
+
+
+PARITY_TOL_DB = 0.1          # "costs 0.00 dB": agrees if the worst cost across the ROI is under a tenth of a dB
+EPS_FLOOR_UM = 5.0           # C.3.3: "reaching 5 um needs eps_cal = 1.9e-3 at p = 1"
+EPS_P1 = 1.9e-3
+
+
+def e9_isolated(cfg, outdir: Path, rng) -> dict:
+    """One primitive alone: centroid precision, the calibration floor, the cost of unknown
+    contrast and width (experiments/e9_isolated.py). The rule each claim is judged by is fixed
+    here, before any run:
+
+    C4-centroid-precision   the quoted 1.57 um lies inside the 95 % seed interval of the RMS
+                            error of an on-axis centroid at 48.3 dB (two-sided).
+    C3-eps-cal-p1           at eps_cal = 1.9e-3, with the 8 nm clutter and the leak projection,
+                            at least 95 % of the seeds locate the source and the upper end of
+                            the RMS interval is under 5 um (one-sided: the claim is that this
+                            calibration is ENOUGH). The arm without the projection is in the note.
+    C3-parity-zero-cost     over edge positions across the ROI at the operating point, the cost
+                            of unknown real contrast and width on the position CRB, after the
+                            null, is under 0.1 dB at its worst (mean over screens)."""
+    from experiments.sweep import run_sweep
+
+    mode = str(cfg["e9"]["mode"])
+    sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))),
+                      body="experiments.e9_isolated")
+    cells = [{"axes": c["cell"], "hash": c["hash"], **c["summary"]} for c in sweep["cells"]]
+    claims = {}
+    if mode == "precision":
+        ref = _cell(cells, **{"e9.x_mm": 0.0, "scene.kinds": ["centroid"]})
+        if ref is not None and abs(float(cfg["noise"]["rho_agg_db"]) - 48.3) < 1.0:
+            claims["C4-centroid-precision"] = _claim(
+                QUOTED["C4-centroid-precision"], ref["rms_error_um"], ref["rms_error_ci95"],
+                f"RMS error of one centroid within 0.5 mm of the axis at {cfg['noise']['rho_agg_db']:g} dB over "
+                f"{ref['n_seeds']} seeds ({100 * ref['located_fraction']:.0f} % located; RMS / CRB {ref['rms_over_crb']:.2f}); "
+                "the quoted figure is 0.62 w / rho with the paraxial w = 654 um")
+    elif mode == "eps_floor":
+        top = max(int(c["axes"].get("estimator.leak_projection", 0)) for c in cells)
+        ref = _cell(cells, **{"calibration.epsilon_cal": EPS_P1, "clutter.amplitude_nm": 8.0, "estimator.leak_projection": top})
+        bare = _cell(cells, **{"calibration.epsilon_cal": EPS_P1, "clutter.amplitude_nm": 8.0, "estimator.leak_projection": 0})
+        if ref is not None and top > 0:
+            ok = bool(ref["located_fraction"] >= 0.95 and ref["rms_error_ci95"][1] <= EPS_FLOOR_UM)
+            claims["C3-eps-cal-p1"] = {
+                "quoted": QUOTED["C3-eps-cal-p1"], "measured": ref["rms_error_um"], "ci95": ref["rms_error_ci95"], "agrees": ok,
+                "note": f"measured = RMS position error (um) of one on-axis centroid at eps_cal {EPS_P1:g}, "
+                        f"{cfg['noise']['rho_agg_db']:g} dB, 8 nm clutter, leak projection {top} "
+                        f"({100 * ref['located_fraction']:.0f} % of {ref['n_seeds']} seeds located); agrees if >= 95 % are "
+                        f"located and the interval ends under {EPS_FLOOR_UM:g} um"
+                        + (f". Without the projection {100 * bare['located_fraction']:.0f} % are located"
+                           + (f" at {bare['rms_error_um']:.2f} um RMS" if np.isfinite(bare["rms_error_um"]) else "")
+                           if bare is not None else "")}
+    elif mode == "parity":
+        ref = _cell(cells, **{"array.kind": str(cfg["array"].get("kind", "random_sparse")),
+                              "skull.gain_lognormal_sigma": float(cfg["skull"]["gain_lognormal_sigma"])})
+        if ref is not None:
+            edge = [r for r in ref["rows"] if r["kind"] == "boundary"]
+            cost = np.array([r["cost_db"]["contrast_and_width"] for r in edge])
+            full = np.array([r["cost_db"]["complex_contrast_and_width"] for r in edge])
+            i = int(np.argmax(cost))
+            on_axis = min(edge, key=lambda r: abs(r["x_um"]))
+            claims["C3-parity-zero-cost"] = {
+                "quoted": QUOTED["C3-parity-zero-cost"], "measured": float(cost.max()),
+                "ci95": [float(cost.min()), float(cost.max())], "agrees": bool(cost.max() <= PARITY_TOL_DB),
+                "note": f"measured = worst cost (dB) of unknown real contrast and width on the position CRB of an edge after "
+                        f"the null, over {len(edge)} positions across the ROI (interval: least to worst; worst at "
+                        f"{edge[i]['x_um'] / 1000:g} mm; on axis {on_axis['cost_db']['contrast_and_width']:.2f} dB), mean over "
+                        f"{ref['n_seeds']} screens; agrees if <= {PARITY_TOL_DB:g} dB. With the complex amplitude the "
+                        f"harness fits (unknown carrier phase) the cost is {full.min():.1f} to {full.max():.1f} dB"}
+    else:
+        raise ValueError(f"unknown e9.mode {mode!r}")
+    claims = _listed(claims, cfg)
+    return {"passed": bool(cells), "mode": mode, "cells": cells, "claims": claims,
             "supports": [k for k, c in claims.items() if c["agrees"]],
             "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
             "violation_allowed": False, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
@@ -599,5 +695,6 @@ EXPERIMENTS = {
     "E6": e6_false_alarm,
     "E7": e7_end_to_end,
     "E8": e8_separation_violation,
+    "E9": e9_isolated,
     "S0": e_scorecard,
 }
