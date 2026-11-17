@@ -57,7 +57,8 @@ same phase (`greens(..., obliquity=True)`).
   continuity across a face that lies half-way between two nodes); the mass shared by two
   nodes is the mean of their `k^2 rho0 / rho`. In one dimension, of the symmetric variants
   tried (arithmetic, geometric or harmonic pair mass; a consistent-mass diagonal; harmonic
-  density) this one has the smallest interface error, by a factor of two or more.
+  density) this one has the smallest interface error, by a factor of two or more
+  (`experiments/probes/fullwave_interface_1d.py`, second table).
 * **PML.** Complex coordinate stretching `s = 1 - i beta (depth / thickness)^3` on every side,
   beta set by a continuum round-trip reflection of 1e-10 at normal incidence; it enters as the
   anisotropic coefficients `s_z / s_x`, `s_x / s_z` and the mass factor `s_x s_z`, which keep
@@ -104,11 +105,11 @@ by a web search, not checked against the papers). What the skulls of the develop
 actually produce is in section 7.
 
 **Voxelised, and why.** A node belongs to the layer its centre lies in, so every face sits
-half-way between two rows of nodes. A one-dimensional prototype of the scheme (normal
-incidence, 2.5 to 6.5 mm slabs, verified) gave a transmission error of 0.7 to 1.3 % with the
-faces there, and 3 to 13 % when a face was placed elsewhere in a cell by averaging the two
-materials on the node and edge grids (0.6 to 2.7 % at 50 um): at 7.7 points per wavelength a
-cut cell is not small. The price of voxelising: each interface is rounded to the 100 um
+half-way between two rows of nodes. A one-dimensional prototype of the scheme
+(`experiments/probes/fullwave_interface_1d.py`: normal incidence, 2.5 to 6.5 mm slabs,
+verified) gives a transmission error of 0.7 to 1.3 % with the faces there, and 3 to 13 % when
+a face is placed elsewhere in a cell by averaging the two materials on the node and edge
+grids (0.6 to 2.7 % at 50 um): at 7.7 points per wavelength a cut cell is not small. The price of voxelising: each interface is rounded to the 100 um
 lattice, which adds 29 um rms to its roughness (58 um instead of 50). A finer solver grid does
 not re-draw the skull: `skull.refine` copies each voxel onto 2 x 2 finer nodes, so both grids
 solve the same medium and the comparison measures the solver alone.
@@ -537,8 +538,15 @@ Read with the tables:
     PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p no:cacheprovider \
         tests/test_helmholtz.py tests/test_fullwave_skull.py tests/test_fullwave_screen.py tests/test_fullwave_experiment.py
     PYTHONPATH=src python experiments/probes/fullwave_checks.py          # the validation tables of section 6
+    PYTHONPATH=src python experiments/probes/fullwave_interface_1d.py    # the interface study of sections 3 and 4
     PYTHONPATH=src python experiments/run.py configs/experiments/E13_fullwave_screen.yaml --root <out> --workers 10
     PYTHONPATH=src python experiments/probes/fullwave_broadband.py --workers 12 --seeds 4     # section 7.5
+
+    # the standoff sensitivity of 7.3, one seed (seeds 1000 to 1003 were used):
+    PYTHONPATH=src python -c "from experiments import fullwave_seed as fs; from experiments.registry import resolve_config; \
+    c = {k: v for k, v in resolve_config('configs/experiments/E13_fullwave_screen.yaml').items() if k != 'sweep'}; \
+    c['fullwave']['skull']['standoff_mm'] = 1.0; r, _ = fs.run_seed(c, 1000); \
+    print(r['eps_centred'][r['patch_mm'].index(1.0)], r['crossing']['eps_centred'])"
 
 The E13 run takes about 5 minutes for its nine cells on 10 workers and another 25 for its four
 checks (three of them solve 1.45 million unknowns, 8.5 GB each, one after the other).
