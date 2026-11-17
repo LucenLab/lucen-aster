@@ -109,6 +109,10 @@ estimator:
   variant: greedy                 # greedy | refit | oracle_position (E5)
   leak_projection: 0              # step 4: iterations of the data-driven leak extension of the null
                                   # (0 off; 1 removes the O(eps) leak, 2 also the O(eps^2); 3+ buys nothing)
+  clutter_selfcal: 0              # > 0: that many Gauss-Newton steps of screen self-calibration on the clutter's
+                                  # own leak before the peel (calibration/selfcal.py); 3 converge from 10 %
+  selfcal_passes: 1               # 2: peel, subtract the bright features, self-calibrate again, peel again
+                                  # (the sources bias the solve: an image of them 40 dB under the brightest)
   project_accepted_gains: false   # step 4: after acceptance, null the source's own gain directions
                                   # (E5_schur: no benefit where the refit runs; not recommended)
   k_c_cycles_per_mm: null         # the band limit the NULL assumes; null = the truth (clutter.k_c_cycles_per_mm)

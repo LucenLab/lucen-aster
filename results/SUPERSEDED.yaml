@@ -8,3 +8,5 @@
 0a9926c4b66b: { by: 8b5fe9399ec3, why: "E5_mixed: pre-0.3.0 edge and blob fit" }
 f074681c0d3e: { by: c2cbebd53dc6, why: "E6: pre-0.3.0 edge and blob fit (empty scenes; the detector tries every kind)" }
 d75fc1a3963c: { by: 8fa6cf38e73d, why: "E3: pre-0.3.0 edge and blob fit in the mixed-kind cells; centroid cells are unchanged" }
+8b5fe9399ec3: { by: d1c4c8a834b6, why: "E5_mixed: 0.3.0, before a feature's kind became a coordinate of the joint refit" }
+f960d844ead8: { by: 3abee1cd90ea, why: "E7: pre-0.3.0 fit; held-out test on a map made from every channel; no pose" }

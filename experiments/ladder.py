@@ -68,15 +68,71 @@ def oracle_peel(fd, pc: PeelConfig):
     return tr
 
 
+SELFCAL_TRUST_DB = 30.0      # second self-calibration pass: features within this of the brightest are subtracted first
+
+
+def estimate(cfg: dict, fd, pc: PeelConfig) -> tuple:
+    """(trace, operator, whitener, info): the peel, behind the estimator switches that change
+    the OPERATOR before it runs.
+
+    ``estimator.clutter_selfcal`` = N > 0 solves the screen's per-element gain errors from the
+    clutter's own leak (calibration/selfcal.py, N Gauss-Newton steps), rebuilds the null from
+    the corrected screen and applies ``estimator.leak_projection`` on top if that is set too.
+    The sources in the data bias that solve: what is left of the leak is an image of them
+    about 40 dB under the brightest. ``estimator.selfcal_passes`` = 2 therefore peels once,
+    subtracts the features within SELFCAL_TRUST_DB of the brightest (their models through the
+    corrected operator), solves again on what is left and peels again; the features further
+    down stay in the data, and their image is under the noise.
+
+    With the switch off this is the plain peel on ``fd.op_est`` / ``fd.whitener``."""
+    est = cfg.get("estimator", {})
+    n_sc = int(est.get("clutter_selfcal", 0) or 0)
+    op, W = fd.op_est, fd.whitener
+    if not n_sc:
+        return peel(fd.Y, op, W, fd.grid, fd.sigma, fd.w, pc), op, W, {}
+    from asterism.calibration.selfcal import selfcal_on_clutter
+    from asterism.estimator.whiten import extend_with_leak
+    from asterism.geometry.na import k_max
+
+    from .forward_data import acoustics
+
+    lam, _, na = acoustics(cfg)
+    kc = est.get("k_c_cycles_per_mm")
+    kc = Q_(float(cfg["clutter"]["k_c_cycles_per_mm"] if kc is None else kc), "cycle_per_mm")
+    period = float(est.get("null_period_factor", 1.0) or 1.0)
+    leak_iters = int(est.get("leak_projection", 0) or 0)
+    info = {"selfcal_leak_rel": [], "selfcal_step_rms": [], "selfcal_subtracted": []}
+
+    def recalibrate(Y_cal, op_now):
+        sc = selfcal_on_clutter(Y_cal, op_now, kc, k_max(lam, na), iterations=n_sc, period_factor=period)
+        info["selfcal_leak_rel"].append(sc.leak_rel)
+        info["selfcal_step_rms"].append(sc.step_rms)
+        Wn = extend_with_leak(sc.whitener, fd.Y, iterations=leak_iters) if leak_iters > 0 else sc.whitener
+        return sc.operator, Wn
+
+    op, W = recalibrate(fd.Y, op)
+    tr = peel(fd.Y, op, W, fd.grid, fd.sigma, fd.w, pc)
+    for _ in range(int(est.get("selfcal_passes", 1) or 1) - 1):
+        if not tr.fits:
+            break
+        top = max(f.evidence for f in tr.fits)
+        trusted = [f for f in tr.fits if 20 * np.log10(max(f.evidence, 1e-300) / top) >= -SELFCAL_TRUST_DB]
+        info["selfcal_subtracted"].append(len(trusted))
+        op, W = recalibrate(fd.Y - sum(op.K(f.theta) for f in trusted), op)
+        tr = peel(fd.Y, op, W, fd.grid, fd.sigma, fd.w, pc)
+    return tr, op, W, info
+
+
 def run_seed(cfg: dict, seed: int) -> tuple:
     """(record, raw) for one seed. ``raw`` holds arrays for raw.npz."""
     fd = assemble(cfg, seed)
     pc = peel_config(cfg)
     variant = str(cfg["estimator"].get("variant", "greedy"))
+    op_est, whitener, cal = fd.op_est, fd.whitener, {}
     if variant == "oracle_position":
         tr = oracle_peel(fd, pc)
     else:
-        tr = peel(fd.Y, fd.op_est, fd.whitener, fd.grid, fd.sigma, fd.w, pc)
+        tr, op_est, whitener, cal = estimate(cfg, fd, pc)
 
     truth = fd.scene.positions()
     truth_um = truth.to("um").magnitude
@@ -92,9 +148,20 @@ def run_seed(cfg: dict, seed: int) -> tuple:
     wrong_kind = [bool(truth_um.size and abs(e) <= tol_um and k != truth_kinds[int(np.argmin(np.abs(truth_um - x)))])
                   for x, e, k in zip(peeled_um, errors, peel_kinds)]
 
-    r_final = fd.whitener.apply(fd.Y)
+    r_final = whitener.apply(fd.Y)
     for f in tr.fits:
-        r_final = r_final - nulled_model(f, fd.op_est, fd.whitener)
+        r_final = r_final - nulled_model(f, op_est, whitener)
+    if cal:
+        # what the corrected screen leaves of the clutter, and how far it is from the true one
+        from asterism.calibration.residual import model_residue
+        from asterism.estimator import detect
+
+        through = whitener.apply(fd.Y - fd.Y_signal - fd.noise)
+        cal["clutter_leak_snr_db_after"] = (float(detect.residual_snr_db(whitener.apply(through), op_est, whitener, fd.grid, fd.sigma))
+                                            if np.linalg.norm(through) > 0 else float("-inf"))
+        x_ref = float(position(fd.reference).to("um").magnitude)
+        cal["model_residue_before"] = float(model_residue(fd.op_est, fd.op_true, x_ref))
+        cal["model_residue_after"] = float(model_residue(op_est, fd.op_true, x_ref))
 
     record = {
         "seed": int(seed),
@@ -131,8 +198,9 @@ def run_seed(cfg: dict, seed: int) -> tuple:
         "mf_snr_db": fd.mf_snr_db,
         "sensitivity_db": fd.sensitivity_db,
         "clutter_leak_snr_db": fd.clutter_leak_snr_db,
-        "n_clutter_modes": int(fd.whitener.n_clutter_modes),
-        "null_cost_db": float(fd.whitener.null_cost_db),
+        "n_clutter_modes": int(whitener.n_clutter_modes),
+        "null_cost_db": float(whitener.null_cost_db),
+        "selfcal": cal,
         "variant": variant,
         "split_guard": bool(pc.split_guard),
         "on_reject": pc.on_reject,
