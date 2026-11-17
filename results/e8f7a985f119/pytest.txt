@@ -1,0 +1,23 @@
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+.........................................x......................xx...... [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+.................................s.....s....s..ssss.s.s..s.............. [ 83%]
+........................................................................ [ 97%]
+...........                                                              [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_run.py:80: E1_psf_metrology: its newest run is 0.3.0; base.yaml was tidied before (0, 4, 0)
+SKIPPED [1] tests/test_run.py:80: E3_depth_vs_snr: its newest run is 0.3.0; base.yaml was tidied before (0, 4, 0)
+SKIPPED [1] tests/test_run.py:80: E3_leak: its newest run is 0.1.1; base.yaml was tidied before (0, 4, 0)
+SKIPPED [1] tests/test_run.py:80: E3_smoke: its newest run is 0.1.0; base.yaml was tidied before (0, 4, 0)
+SKIPPED [1] tests/test_run.py:80: E4_gamma_sensitivity: its newest run is 0.0.3; base.yaml was tidied before (0, 4, 0)
+SKIPPED [1] tests/test_run.py:80: E5_algorithm_variants: its newest run is 0.1.1; base.yaml was tidied before (0, 4, 0)
+SKIPPED [1] tests/test_run.py:80: E5_helmet_deep: its newest run is 0.1.1; base.yaml was tidied before (0, 4, 0)
+SKIPPED [1] tests/test_run.py:80: E5_schur: its newest run is 0.1.1; base.yaml was tidied before (0, 4, 0)
+SKIPPED [1] tests/test_run.py:80: E6_false_alarm: its newest run is 0.3.0; base.yaml was tidied before (0, 4, 0)
+SKIPPED [1] tests/test_run.py:80: E8_separation_violation: its newest run is 0.1.1; base.yaml was tidied before (0, 4, 0)
+XFAIL tests/test_gamma.py::test_harness_ladder_stated_interval_holds_scene_gamma - Measured on the first run: the estimate is 0.500005 and the stated interval 0.5000049-0.5000056. The truth is 5e-6 outside an interval 7e-7 wide. Sixteen scenes of one ladder differ only in where the features sit on the pixel grid, so resampling scenes has nothing to resample: the interval is the spread over the map, not the error of the model (module docstring, Limits).
+XFAIL tests/test_helmholtz.py::test_slab_transmission_at_normal_incidence_matches_the_three_layer_formula[cortical 2.5 mm lossless] - 1.3 % and 1.1 % at 100 um: the interface error is second order and the transmitted amplitude comes out low; 0.3 % at 50 um (next test)
+XFAIL tests/test_helmholtz.py::test_slab_transmission_at_normal_incidence_matches_the_three_layer_formula[cortical 2.5 mm] - 1.3 % and 1.1 % at 100 um: the interface error is second order and the transmitted amplitude comes out low; 0.3 % at 50 um (next test)
+502 passed, 10 skipped, 3 xfailed in 144.61s (0:02:24)
