@@ -450,6 +450,21 @@ def e7_end_to_end(cfg, outdir: Path, rng) -> dict:
             "violation_allowed": False, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
 
 
+def e_scorecard(cfg, outdir: Path, rng) -> dict:
+    """S0: a fixed set of scenes, run before and after every estimator change. Judges nothing;
+    ``violation_allowed`` keeps it out of the ledger (one case breaks the separation rule on purpose)."""
+    from experiments.scorecard import CASE_AXIS
+    from experiments.sweep import run_sweep
+
+    if CASE_AXIS not in cfg.get("sweep", {}):
+        raise ValueError(f"S0 needs {CASE_AXIS} in the sweep")
+    sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))),
+                      body="experiments.scorecard")
+    rows = [{"hash": c["hash"], **c["summary"]} for c in sweep["cells"]]
+    return {"passed": bool(rows), "rows": rows, "claims": {}, "supports": [], "refutes": [],
+            "violation_allowed": True, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
 EXPERIMENTS = {
     "E0": e0_invariants,
     "E1": e1_psf_metrology,
@@ -460,4 +475,5 @@ EXPERIMENTS = {
     "E6": e6_false_alarm,
     "E7": e7_end_to_end,
     "E8": e8_separation_violation,
+    "S0": e_scorecard,
 }

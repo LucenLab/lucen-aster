@@ -1,0 +1,62 @@
+# S0 -- the scorecard: a fixed set of scenes run before and after every estimator change.
+# Not an appendix experiment and it judges no claim (the ledger ignores it): it exists so that
+# "this change made nothing worse" is a measurement. Each case is a set of dotted-key overrides
+# on this config; experiments/scorecard.py applies them and runs the ordinary ladder body.
+# Compare two runs with:  python experiments/compare.py results/<hash A> results/<hash B>
+extends: ../patch_2mhz_na030.yaml
+name: S0_scorecard
+experiment: S0
+question: Does an estimator change move depth, false features, precision or run time on a fixed set of scenes?
+scorecard:
+  case: null
+  cases:
+    # point sources: the ladder the octave law is measured on
+    centroid_greedy_48: { scene.kinds: [centroid], noise.rho_agg_db: 48.3 }
+    centroid_greedy_72: { scene.kinds: [centroid], noise.rho_agg_db: 72.0 }
+    centroid_refit_72:
+      { scene.kinds: [centroid], noise.rho_agg_db: 72.0,
+        estimator.variant: refit, estimator.split_guard: true, estimator.on_reject: suppress }
+    # mixed kinds (centroid, edge, blob): E5_mixed in small
+    mixed_greedy_48:
+      { noise.rho_agg_db: 48.3, estimator.split_guard: true, estimator.on_reject: suppress }
+    mixed_greedy_72:
+      { noise.rho_agg_db: 72.0, estimator.split_guard: true, estimator.on_reject: suppress }
+    mixed_refit_48:
+      { noise.rho_agg_db: 48.3, estimator.variant: refit, estimator.split_guard: true, estimator.on_reject: suppress }
+    mixed_refit_60:
+      { noise.rho_agg_db: 60.0, estimator.variant: refit, estimator.split_guard: true, estimator.on_reject: suppress }
+    mixed_refit_72:
+      { noise.rho_agg_db: 72.0, estimator.variant: refit, estimator.split_guard: true, estimator.on_reject: suppress }
+    mixed_oracle_72:
+      { noise.rho_agg_db: 72.0, estimator.variant: oracle_position, estimator.split_guard: true, estimator.on_reject: suppress }
+    # the 12-level helmet ladder (256 elements along the line, NA 0.85): E5_helmet_deep in small
+    helmet_refit_72:
+      { acoustics.na: 0.85, acoustics.w_paraxial_um: 231, array.n_elements: 256,
+        scene.kinds: [centroid], scene.n_levels: 12, estimator.ell_max: 14, noise.rho_agg_db: 72.0,
+        estimator.variant: refit, estimator.split_guard: true, estimator.on_reject: suppress }
+    helmet_refit_90:
+      { acoustics.na: 0.85, acoustics.w_paraxial_um: 231, array.n_elements: 256,
+        scene.kinds: [centroid], scene.n_levels: 12, estimator.ell_max: 14, noise.rho_agg_db: 90.0,
+        estimator.variant: refit, estimator.split_guard: true, estimator.on_reject: suppress }
+    # a mis-calibrated screen with the leak projection on: E3_leak / E5_schur in small
+    leak_eps_0p0019:
+      { scene.kinds: [centroid], noise.rho_agg_db: 72.0, calibration.epsilon_cal: 1.9e-3, estimator.leak_projection: 2,
+        estimator.variant: refit, estimator.split_guard: true, estimator.on_reject: suppress }
+    leak_eps_0p01:
+      { scene.kinds: [centroid], noise.rho_agg_db: 72.0, calibration.epsilon_cal: 1.0e-2, estimator.leak_projection: 2,
+        estimator.variant: refit, estimator.split_guard: true, estimator.on_reject: suppress }
+    # nothing to find: E6 at the operating gate
+    empty_14: { scene.n_levels: 0 }
+    # primitives 1 w apart: E8 in small
+    separation_1w:
+      { scene.kinds: [centroid], scene.allow_violation: true, scene.separation_w: 1, noise.rho_agg_db: 62.8,
+        estimator.variant: refit, estimator.split_guard: true, estimator.on_reject: suppress }
+sweep:
+  scorecard.case:
+    [centroid_greedy_48, centroid_greedy_72, centroid_refit_72,
+     mixed_greedy_48, mixed_greedy_72, mixed_refit_48, mixed_refit_60, mixed_refit_72, mixed_oracle_72,
+     helmet_refit_72, helmet_refit_90, leak_eps_0p0019, leak_eps_0p01, empty_14, separation_1w]
+run: { seeds: 12 }
+outputs: [ell_by_case, false_features_per_seed, located_by_kind, rms_over_crb, seconds_per_seed]
+pass_condition: "every case ran; the comparison against the previous scorecard is the result"
+supports: []
