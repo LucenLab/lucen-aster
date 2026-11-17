@@ -1,0 +1,37 @@
+# The patch operating point behind a wave-simulated skull (track skull: E20, E22, E23).
+# The 2-D Helmholtz solver of E13 (docs/fullwave_design.md) gives every element's response to
+# every ROI node through a synthetic skull; T = G_true / G_ref on the nodes is a sampled gain
+# field relative to the solver's own free-space field (asterism.fullwave.tabulate), and the
+# harness's steering times T is the true operator. What differs from the appendix's patch:
+#   scene.roi_mm 28          the fluid solver has no shear wave: beyond the critical angle of
+#                            cortical bone (33 degrees) it transmits almost nothing, so ROI points
+#                            beyond about 14 mm off axis describe the model, not a skull
+#   scene.n_levels 4         what 6 w separation and a 2 w margin leave room for on 28 mm
+#   operator.quadrature_um   100: the operator's nodes are the solver's ROI nodes, so the table
+#                            is used where it was computed (centroid scenes only: an edge needs 50)
+# The fullwave block is E13's (same skulls for the same seeds), without its patch sizes and checks.
+extends: patch_2mhz_na030.yaml
+name: patch_2mhz_na030_fullwave
+scene: { roi_mm: 28, n_levels: 4, kinds: [centroid] }
+operator: { quadrature_um: 100 }
+fullwave:
+  dx_um: 100                    # model lattice and solver grid: 7.7 points per wavelength in the fluid at 2 MHz
+  refine: 1                     # solver grid = lattice / refine; the skull's voxels are not re-drawn
+  stencil: nine_point           # the fourth-order compact scheme
+  pml_mm: 2.0
+  margin_mm: { lateral: 5.0, behind_array: 2.5, beyond_focus: 2.5 }
+  obliquity: true               # elements radiate with the cos(theta) of forward/steering.py (z-dipoles)
+  roi_point_um: 100             # the table's nodes (on solver nodes, and the operator's quadrature nodes)
+  fluid_rho_kg_m3: 1000.0
+  skull:
+    kind: layered               # layered (rough) | smooth (no interface roughness) | slab (flat cortical bone) | none
+    thickness_mm: 4.0
+    standoff_mm: 5.0
+    layer_fractions: [0.230769, 0.615385, 0.153846]      # outer table : diploe : inner table = 1.5 : 4 : 1
+    cortical: { c_m_s: 2800.0, rho_kg_m3: 1850.0, alpha_db_cm_500khz: 4.0 }      # Aubry et al. 2022, Table I
+    trabecular: { c_m_s: 2300.0, rho_kg_m3: 1700.0, alpha_db_cm_500khz: 8.0 }
+    absorption_exponent: 1.1
+    thickness_rms_fraction: 0.05
+    thickness_fwhm_mm: 3.3
+    roughness_rms_um: 50.0
+    roughness_fwhm_mm: 1.0
