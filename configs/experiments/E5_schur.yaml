@@ -4,13 +4,13 @@
 # calibrated screen leaves (17.6 dB above the gate for a 72 dB source at eps 1.9e-3)?
 # The signal-side GLS weighting was dropped with a measured reason (docs/PLAN.md).
 # Heavy: the null grows by M+Q per accepted source (up to ~2,000 columns at 128 elements,
-# ~2 GB per worker), so 64 elements, few seeds, one high SNR: the second-order leak and
-# the projection's effect do not need the full aperture.
+# ~2 GB per worker), so few seeds at one high SNR. Full 128-element aperture: run on a
+# machine with >= 2 GB per worker (12 cells), not the 8 GB laptop (64 elements there).
 extends: ../patch_2mhz_na030.yaml
 name: E5_schur
 experiment: E5
 question: Does projecting accepted sources' gain directions remove the model-mismatch residue?
-array: { n_elements: 64 }
+array: { n_elements: 128 }
 scene: { kinds: [centroid], gamma: 0.5 }
 estimator: { leak_projection: 2, refit: true, split_guard: true, on_reject: suppress }
 sweep:
