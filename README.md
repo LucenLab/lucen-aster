@@ -19,10 +19,14 @@ never emits a number called "resolution" (spec §0).
 ## Layout
 
     docs/           spec, appendix, PLAN.md (checklist + everything measured so far), SUMMARY_*.md (session summaries),
-                    measurement_chain.md, two_d_design.md, gamma_data_search.md, probes/
+                    measurement_chain.md, two_d_design.md, gamma_data_search.md, probes/,
+                    ASSUMPTIONS.md (the tissue reading), noise_budget.md, tolerances.md, public_recordings.md,
+                    rehearsal_analysis.md, protocols/ (bench and in vivo protocols, the blind rehearsal P08, marks.yaml)
     src/asterism/   package: geometry -> forward -> calibration -> estimator -> validate -> metrics -> report,
-                    plus synth + acquisition (time-domain channel data and its front end) and the 2-D siblings (*2d.py)
-    configs/        base.yaml + operating points + experiments/ (E0..E14, S0 scorecard)
+                    plus synth + acquisition (time-domain channel data, its front end, the stimulus schedule and the
+                    lock-in), tissue (speckle, displaced patches, frames over blocks), io (recordings), rehearsal
+                    (the blind generator) and the 2-D siblings (*2d.py)
+    configs/        base.yaml + operating points + experiments/ (E0..E26, E30..E36, S0 scorecard)
     experiments/    run.py (single entry point), sweep.py, registry.py (write-once results), one module per body,
                     scorecard.py + compare.py (a fixed regression bundle and its paired comparison), probes/
     tests/          the §6 invariants, the estimator contracts, property tests, one file per experiment body
@@ -52,6 +56,18 @@ After the build (0.3.0, 0.4.0; findings in `docs/PLAN.md`):
   speckle), E14 (two lateral dimensions, centroids), E3 at the helmet points, and a family of runs that change
   one idealisation each (drift, clutter coherence, band limit, periodicity, clutter level);
 - `python experiments/compare.py results/<A> results/<B>` sets two scorecard runs side by side.
+
+Third session (0.5.0, 0.5.1; findings in `docs/PLAN.md`, working assumptions in `docs/ASSUMPTIONS.md`):
+
+- the claim ledger has a second column, the tissue reading; `asterism.tissue` (speckle, patches displaced
+  by a height, frames over blocks), a clutter null learned from stimulus-off blocks (`estimator/learn.py`),
+  the lock-in as a regression (`acquisition/lockin.py`); E15-E19;
+- the true hardware as a transfer over the nominal steering, a skull as a wave-solved transfer table, a
+  gain field fitted to pilots; E20-E24 (operator errors, skull model order, the estimator on full-wave
+  data, field calibration, hardware tolerances); depth (E25) and a border in two dimensions (E26);
+- a loader for public channel recordings and five checks on them (E31-E35); a paper noise budget; bench
+  and in vivo protocols with pass marks traced to runs (`python -m asterism.report.protocols`);
+- a blind rehearsal (P08: E30 open, E36 sealed), its generator written without sight of the estimator.
 
 ## Reproduce
 
@@ -96,4 +112,9 @@ What the harness still takes on trust, and what it has measured about each:
 - **gamma** is unmeasured, and the public maps cannot give it (`docs/gamma_data_search.md`).
   The step `R_p = w / 2**ell` -- dynamic range into spatial scale -- is not tested: E3 measures
   only the dynamic-range half of the octave law.
-- **The skull** is a per-element screen; see `docs/PLAN.md` for what a full-wave model says.
+- **The skull** is a per-element screen in the main harness; a wave-solved 2-D fluid skull says a
+  random skull needs thousands of calibration unknowns (E20, E22) and five pilots do not supply them (E23).
+- **Tissue** is one line of point scatterers at the focal depth, frozen during an acquisition, with
+  motion along the line of sight; heartbeat and breathing sizes are assumptions (E19).
+- **Real data**: only public recordings without a displacement signal have been read (E31-E35); the
+  noise per block of a real array through a skull is a paper estimate (`docs/noise_budget.md`).
