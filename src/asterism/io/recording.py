@@ -99,6 +99,23 @@ class RawRecording:
         if self.iq:
             require_quantity(self.f_demod, "[frequency]", "f_demod")
 
+    @classmethod
+    def from_arrays(cls, aperture: Aperture, traces: np.ndarray, fs: Quantity, f0: Quantity, c: Quantity,
+                    t0: Quantity, *, f_demod: Quantity | None = None, meta: dict | None = None) -> "RawRecording":
+        """A recording held in memory: ``traces`` (frames, elements, elements, T), one transmit
+        per element and every element kept, first sample at ``t0``. Complex traces are baseband
+        samples mixed down by ``f_demod``. What a simulated acquisition is before it is filed."""
+        y = np.asarray(traces)
+        n = aperture.n_elements
+        if y.ndim != 4 or y.shape[1:3] != (n, n):
+            raise ValueError(f"traces must be (frames, {n}, {n}, T); got {y.shape}")
+        first = float(np.asarray(t0.to("us").magnitude).reshape(-1)[0])
+        return cls(aperture=aperture, fs=fs, f0=f0, c=c, weights=np.eye(n), delays=Q_(np.zeros((n, n)), "us"),
+                   event_transmit=np.arange(n), event_elements=np.tile(np.arange(n), (n, 1)),
+                   t0=Q_(np.full(n, first), "us"), n_frames=int(y.shape[0]), n_samples=int(y.shape[-1]),
+                   reader=lambda frame, event, start, stop: y[frame, event][:, start:stop],
+                   dead=np.zeros(n, dtype=bool), iq=bool(np.iscomplexobj(y)), f_demod=f_demod, meta=dict(meta or {}))
+
     # -- sizes ------------------------------------------------------------------------------
     @property
     def n_elements(self) -> int:

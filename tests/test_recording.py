@@ -491,3 +491,100 @@ def test_scatterers_fill_the_volume_a_gate_admits():
     assert np.all(a.positions.to("um").magnitude[:, 2] > 0)          # in front of the array
     assert np.allclose(a.positions.to("um").magnitude[:, 1], 0.0)    # a line array: the imaging plane
     assert np.var(a.chi) == pytest.approx(1.0, rel=0.1) and abs(np.mean(a.chi)) < 0.1
+
+
+def test_the_direct_gated_sum_is_the_trace_path():
+    """E33 sums a volume of scatterers under a gate without synthesising traces. For a medium
+    small enough to synthesise, the sum equals synth.fmc followed by frontend.demodulate."""
+    from experiments.real_data import gate_volume
+    from experiments.real_measures import gated_matrix
+
+    ap = _planar()
+    gate = Q_([57.0, 63.0], "us")
+    medium = gate_volume(ap, gate, C, 400, np.random.default_rng(2), margin=Q_(4 * PULSE.sigma_t_us, "us"))
+    lo, hi = echo_window(ap, ap, medium, C).to("us").magnitude
+    start = 57.0 - np.ceil((57.0 - lo + 9 * PULSE.sigma_t_us) * 8.0) / 8.0       # a sample on the gate's start
+    record = Q_([start, hi + 9 * PULSE.sigma_t_us], "us")
+    traced = frontend.demodulate(synthesise(ap, ap, medium, FS, F0, record, C), FS, F0, t0=Q_(start, "us"), gate=gate,
+                                 pulse_gain=PULSE.gain)
+    assert lo < 57.0 - 2.0 and hi > 63.0 + 2.0                       # echoes on both tapers and outside the gate
+    assert _rel(gated_matrix(ap, medium, FS, F0, C, gate), traced) < MATRIX_TOL
+
+
+def test_an_in_memory_recording_goes_through_the_same_front_end():
+    from asterism.io.recording import RawRecording
+
+    ap = _planar()
+    y = _traces(ap)
+    rec = RawRecording.from_arrays(ap, y[None], FS, F0, C, Q_(44.0, "us"))
+    K = Operator(ap, ap, LAM, Z, ROI).K(Centroid(Q_(X_UM, "um"), CHI, 0))
+    assert rec.is_element_basis and rec.shape == (1, 12, 12, 320)
+    assert _rel(rec.to_matrix(pulse_gain=PULSE.gain), K) < MATRIX_TOL
+    with pytest.raises(ValueError, match="frames"):
+        RawRecording.from_arrays(ap, y, FS, F0, C, Q_(44.0, "us"))
+
+
+def test_the_simulated_point_of_a_recorded_array_is_found_where_it_was_put():
+    """E31's prediction: one scatterer through synth.fmc for a curved array, located by the
+    point fit with no time-zero offset and no residual."""
+    from asterism.io.recording import RawRecording
+    from experiments.real_data import fit_point
+    from experiments.real_measures import synthetic_point
+
+    ap = _curved(n=16)
+    blank = RawRecording.from_arrays(ap, np.zeros((1, 16, 16, 8)), FS, F0, C, Q_(0.0, "us"))
+    sim = synthetic_point(blank, Q_([2000.0, 0.0, 38000.0], "um"), C)
+    fit = fit_point(sim, Q_([2300.0, 0.0, 38300.0], "um"))
+    assert np.linalg.norm(np.asarray(fit["position_um"]) - [2000.0, 0.0, 38000.0]) < LAM_UM / 20
+    assert abs(fit["t_off_us"]) < 0.5 / 200 and fit["element_rms_us"] < 0.5 / 200
+
+
+def test_reciprocity_residual_finds_the_element_ratios_and_leaves_the_noise():
+    from experiments.real_measures import reciprocity_residual
+
+    rng = np.random.default_rng(4)
+    n, sigma = 24, 1e-3
+    S = rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n))
+    S = S + S.T                                                        # a reciprocal medium
+    a = np.exp(0.3 * (rng.normal(size=n) + 1j * rng.normal(size=n)))
+    b = np.exp(0.3 * (rng.normal(size=n) + 1j * rng.normal(size=n)))
+    clean = a[:, None] * S * b[None, :]
+    N0, r0 = reciprocity_residual(clean)
+    assert np.max(np.abs(N0)) < 1e-9 * np.abs(clean).max()
+    assert np.allclose(r0 / r0[0], (a / b) / (a[0] / b[0]), rtol=1e-8)
+    noisy = clean + sigma * (rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n))) / np.sqrt(2.0)
+    N, _ = reciprocity_residual(noisy)
+    assert np.allclose(N, -N.T, rtol=0, atol=1e-15)
+    assert np.sqrt(np.mean(np.abs(N[np.triu_indices(n, 1)]) ** 2)) == pytest.approx(sigma, rel=0.15)
+
+
+def test_the_noise_statistics_read_white_gaussian_noise_as_such_and_see_what_is_not():
+    from experiments.real_measures import (energy_rank, excess_kurtosis, median_offdiagonal, participation_ratio,
+                                           receive_correlation)
+
+    assert participation_ratio(np.ones(8)) == pytest.approx(8.0) and participation_ratio([1.0, 0.0, 0.0]) == 1.0
+    assert energy_rank([3.0, 1.0, 1.0, 1.0], 0.9) == 3 and energy_rank([1.0, 0.0], 0.9) == 1
+    rng = np.random.default_rng(6)
+    white = rng.normal(size=(40, 64, 32)) + 1j * rng.normal(size=(40, 64, 32))
+    gates = np.repeat(np.arange(8), 5)
+    uneven = white * rng.uniform(0.5, 2.0, size=(1, 1, 32)) * np.repeat(rng.uniform(1.0, 30.0, size=8), 5)[:, None, None]
+    assert abs(excess_kurtosis(white)) < 0.03
+    assert abs(excess_kurtosis(uneven, gates)) < 0.03                 # channel gains and depth gain are not kurtosis
+    assert excess_kurtosis(uneven) > 1.0                              # ... unless the gates are pooled unscaled
+    flat = rng.uniform(-1, 1, size=(40, 64, 32)) + 1j * rng.uniform(-1, 1, size=(40, 64, 32))
+    assert excess_kurtosis(flat) == pytest.approx(-1.2, abs=0.03)
+    floor = np.sqrt(np.log(2.0) / (40 * 64))
+    assert median_offdiagonal(receive_correlation(uneven)) == pytest.approx(floor, rel=0.2)
+    common = white + 0.5 * (rng.normal(size=(40, 64, 1)) + 1j * rng.normal(size=(40, 64, 1)))
+    assert median_offdiagonal(receive_correlation(common)) == pytest.approx(0.2, abs=0.03)
+
+
+@needs_h5py
+def test_the_band_of_a_gated_echo_is_the_pulse_that_made_it(tmp_path):
+    from asterism.io import verasonics
+    from experiments.real_measures import echo_band
+
+    ap = _planar()
+    rec = verasonics.read(_element_file(tmp_path / "band.mat", ap))
+    band = echo_band(rec, 0, Q_([44.0, 84.0], "us"), every=3)
+    assert band["bandwidth"] == pytest.approx(0.6, rel=0.03) and band["f_centre_mhz"] == pytest.approx(2.0, rel=0.01)

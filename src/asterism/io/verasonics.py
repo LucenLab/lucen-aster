@@ -37,7 +37,7 @@ from ..geometry.array import Aperture
 from ..units import Q_
 from .recording import RawRecording
 
-CACHE_BYTES = 3e9          # a frame larger than this is read event by event instead of being kept
+CACHE_BYTES = 3e9          # slabs of rows kept in memory, all frames of each (see _Reader)
 
 
 class _Mat:
@@ -79,13 +79,20 @@ class _Mat:
 
 
 class _Reader:
-    """reader(frame, event, start, stop) -> (channels, stop - start): the block of rows of one
-    firing. The file is opened at the first read and one frame is kept in memory at a time."""
+    """reader(frame, event, start, stop) -> (channels, stop - start): rows of one firing.
+
+    The file is opened at the first read. The deposits' files are stored in chunks that hold
+    EVERY frame of a few rows (10 x 128 x 25): one frame cannot be had without unpacking all
+    of them, and a slab of rows costs the same for ten frames as for one. Such a slab is
+    therefore read once for all frames and kept (least recently used first out, up to
+    ``CACHE_BYTES``), so that going through the frames of a gate reads the file once. A file
+    whose chunks hold one frame each, or none, is read as asked."""
 
     def __init__(self, path: Path, dataset: str, row0: np.ndarray):
         self.path, self.dataset, self.row0 = str(path), dataset, np.asarray(row0, dtype=np.int64)
-        self._file = self._data = self._frame = None
-        self._index = -1
+        self._file = self._data = None
+        self._slabs: dict = {}
+        self._bytes = 0
 
     def __getstate__(self):
         return {"path": self.path, "dataset": self.dataset, "row0": self.row0}
@@ -97,18 +104,24 @@ class _Reader:
         if self._file is None:
             import h5py
 
-            self._file = h5py.File(self.path, "r")
+            self._file = h5py.File(self.path, "r", rdcc_nbytes=64 * 1024**2)
             self._data = self._file[self.dataset]              # (frames, channels, rows)
         return self._data
 
     def __call__(self, frame: int, event: int, start: int, stop: int) -> np.ndarray:
         data = self._open()
         r0 = int(self.row0[event])
-        if data.shape[1] * data.shape[2] * data.dtype.itemsize > CACHE_BYTES:
+        if data.chunks is None or data.chunks[0] < data.shape[0] or data.shape[0] == 1:
             return data[frame, :, r0 + start:r0 + stop]
-        if self._index != frame:
-            self._frame, self._index = data[frame], frame
-        return self._frame[:, r0 + start:r0 + stop]
+        key = (int(event), int(start), int(stop))
+        slab = self._slabs.pop(key, None)
+        if slab is None:
+            slab = data[:, :, r0 + start:r0 + stop]
+            self._bytes += slab.nbytes
+            while self._bytes > CACHE_BYTES and self._slabs:
+                self._bytes -= self._slabs.pop(next(iter(self._slabs))).nbytes
+        self._slabs[key] = slab                                # most recently used last
+        return slab[frame]
 
 
 def _vectors(values: list, n: int, what: str) -> np.ndarray:

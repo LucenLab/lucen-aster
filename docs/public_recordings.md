@@ -69,8 +69,41 @@ step one: the sampling mode and rate, the transmit frequencies as recorded, whic
 there are and where.
 
 **ESPCI (Zenodo 8159177).** `Data_information.txt` says each raw file holds `rfr` (the raw
-data) and `p` (the acquisition parameters). Names, shapes and types: see "ESPCI, step one"
-below, added when the 7 GB file had arrived and before any of its values was read.
+data) and `p` (the acquisition parameters).
+
+*ESPCI, step one* (added when the 7 GB file had arrived with its published MD5, the Stanford
+headers already read, and before any ESPCI value was read). `1_PorkChop_on_Phantom.mat` holds:
+
+- `rfr`: single-precision complex, MATLAB shape (832, 1, 1024, 1, 1024): 832 samples, and two
+  axes of 1,024 with nothing in the file's names to say which is transmit and which receive.
+  The brief expected 834 samples. One frame.
+- `p`: a scalar struct of 55 fields, all scalars but `TGC` (11), `RxCenterPiezo_per_ebox`,
+  `firstChannel` and `txOrigin` (2 each), among them `tx_freq`, `demodFreq`, `bandwidth`,
+  `speedOfSound`, `nbPiezos`, `piezoPitch`, `nbFrames`, `NbEmission`, `sampleSize`,
+  `skipSample`, `timeOrigin`, `peakDelay`, `refDelay`, `zOrigin`, `zDepth`, `nb_half_cycles`,
+  and six MATLAB enumeration objects (gains, filters) that are not decoded.
+- **No element positions, no dead-element list, no transmit list.** The geometry has to be
+  built from `nbPiezos` and `piezoPitch` as a square grid; whether the rows are evenly spaced
+  cannot be read from the file.
+
+What this fixes for the plan, before its values are read:
+
+- The reader takes the last-but-one MATLAB axis of 1,024 as receive and the last as transmit.
+  The two readings are transposes of each other; every number E33 takes from this file (the
+  singular values of a matrix on the same elements both ways) is the same for both.
+- Geometry: a 32 x 32 grid of pitch `piezoPitch`, centred, normals along z. Unverified: the
+  set has no point target to hold it against.
+- Time zero: read from `timeOrigin`, `peakDelay` and `skipSample` if their values say how;
+  otherwise the first sample is taken at the transmit, and that is said. E33 needs it only to
+  place a gate in depth.
+- Dead elements: an element whose row and column of the gated matrix both carry under 1 % of
+  the median row or column energy.
+- E33 on this file uses the sub-array of every fourth element in both directions (8 x 8 = 64
+  elements over the whole aperture, dead ones dropped), under range gates centred at 15 mm
+  (expected in the pork) and 45 mm (expected in the phantom below it); which medium each gate
+  is in is checked against the image afterwards and said. One frame: no noise estimate, so
+  the simulation is noise-free for this file. The bandwidth is that of the gated echo.
+- E32 and E34 do not use this file (one frame, no encoded transmits).
 
 ## The plan, with its pass marks, fixed before step two
 
