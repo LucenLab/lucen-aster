@@ -1,0 +1,12 @@
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+.........................................x......................xx...... [ 46%]
+........................................................................ [ 62%]
+........................................................................ [ 78%]
+........................................................................ [ 93%]
+.............................                                            [100%]
+=========================== short test summary info ============================
+XFAIL tests/test_gamma.py::test_harness_ladder_stated_interval_holds_scene_gamma - Measured on the first run: the estimate is 0.500005 and the stated interval 0.5000049-0.5000056. The truth is 5e-6 outside an interval 7e-7 wide. Sixteen scenes of one ladder differ only in where the features sit on the pixel grid, so resampling scenes has nothing to resample: the interval is the spread over the map, not the error of the model (module docstring, Limits).
+XFAIL tests/test_helmholtz.py::test_slab_transmission_at_normal_incidence_matches_the_three_layer_formula[cortical 2.5 mm lossless] - 1.3 % and 1.1 % at 100 um: the interface error is second order and the transmitted amplitude comes out low; 0.3 % at 50 um (next test)
+XFAIL tests/test_helmholtz.py::test_slab_transmission_at_normal_incidence_matches_the_three_layer_formula[cortical 2.5 mm] - 1.3 % and 1.1 % at 100 um: the interface error is second order and the transmitted amplitude comes out low; 0.3 % at 50 um (next test)
+458 passed, 3 xfailed in 144.02s (0:02:24)

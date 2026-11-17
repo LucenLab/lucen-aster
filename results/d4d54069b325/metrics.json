@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "returncode": 0,
+  "summary": "458 passed, 3 xfailed in 144.02s (0:02:24)",
+  "rank_ratio": {
+    "max": 2.1117925060472558e-16,
+    "median": 1.4128720507358054e-16,
+    "n": 24
+  },
+  "phase_dilution_db": 42.031553976806826,
+  "phase_dilution_with_gains_db": 39.0286023497042,
+  "claims": {
+    "E7-rank1": {
+      "quoted": 1e-16,
+      "measured": 2.1117925060472558e-16,
+      "ci95": [
+        1.1063102070730398e-16,
+        2.1117925060472558e-16
+      ],
+      "agrees": true,
+      "note": "largest s2/s1 over 24 point sources across the ROI, each through a fresh screen with unit log-normal gain spread (128 x 128); agrees if <= 1e-15 (invariant 1): the quoted 1e-16 is the roundoff floor, not a bound"
+    },
+    "E7-phase-dilution": {
+      "quoted": 42.1,
+      "measured": 42.031553976806826,
+      "ci95": [
+        41.77038797214615,
+        42.30943596694651
+      ],
+      "agrees": true,
+      "note": "2000 draws of an independent 2 deg phase error on every Tx-Rx pair of an on-axis point source, read at the matched filter (128 x 128, ungained); with this config's element gains (log-normal sigma 0.3) the dilution is 39.0 dB"
+    }
+  },
+  "supports": [
+    "E7-rank1",
+    "E7-phase-dilution"
+  ],
+  "refutes": [],
+  "experiment": "E0",
+  "name": "E0_invariants",
+  "hash": "d4d54069b325"
+}
