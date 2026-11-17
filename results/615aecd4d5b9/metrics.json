@@ -1,0 +1,892 @@
+{
+  "passed": true,
+  "mode": "width",
+  "cells": [
+    {
+      "axes": {},
+      "hash": "615aecd4d5b9",
+      "n_seeds": 8,
+      "w_um": 1083.8177778130428,
+      "rows": [
+        {
+          "kind": "blob",
+          "width_um": 50.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 48.0717297696533,
+          "relative_width_bound": 0.9614345953930661,
+          "position_bound_um": 3.9291276354156377
+        },
+        {
+          "kind": "blob",
+          "width_um": 50.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 11.66513447468721,
+          "relative_width_bound": 0.23330268949374422,
+          "position_bound_um": 0.9534460784966827
+        },
+        {
+          "kind": "blob",
+          "width_um": 50.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 3.03312109599715,
+          "relative_width_bound": 0.060662421919943005,
+          "position_bound_um": 0.24791119389655963
+        },
+        {
+          "kind": "blob",
+          "width_um": 50.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.7618855726165041,
+          "relative_width_bound": 0.015237711452330082,
+          "position_bound_um": 0.062272476416811134
+        },
+        {
+          "kind": "blob",
+          "width_um": 50.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 18.23489968110758,
+          "relative_width_bound": 0.3646979936221516,
+          "position_bound_um": 7.957459840250888
+        },
+        {
+          "kind": "blob",
+          "width_um": 50.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 4.424899164899076,
+          "relative_width_bound": 0.08849798329798152,
+          "position_bound_um": 1.9309652379565672
+        },
+        {
+          "kind": "blob",
+          "width_um": 50.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 1.1505443879654353,
+          "relative_width_bound": 0.023010887759308707,
+          "position_bound_um": 0.5020817729612825
+        },
+        {
+          "kind": "blob",
+          "width_um": 50.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.28900368369798723,
+          "relative_width_bound": 0.005780073673959745,
+          "position_bound_um": 0.1261172393009528
+        },
+        {
+          "kind": "blob",
+          "width_um": 100.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 24.42303227651557,
+          "relative_width_bound": 0.24423032276515572,
+          "position_bound_um": 3.966227643333686
+        },
+        {
+          "kind": "blob",
+          "width_um": 100.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 5.926517667472911,
+          "relative_width_bound": 0.05926517667472911,
+          "position_bound_um": 0.9624488038708403
+        },
+        {
+          "kind": "blob",
+          "width_um": 100.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 1.5409891589344418,
+          "relative_width_bound": 0.015409891589344417,
+          "position_bound_um": 0.2502520461441754
+        },
+        {
+          "kind": "blob",
+          "width_um": 100.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.38707897594309537,
+          "relative_width_bound": 0.003870789759430954,
+          "position_bound_um": 0.06286047191670668
+        },
+        {
+          "kind": "blob",
+          "width_um": 100.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 9.668000497152129,
+          "relative_width_bound": 0.09668000497152128,
+          "position_bound_um": 8.263275284113154
+        },
+        {
+          "kind": "blob",
+          "width_um": 100.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 2.346046760565116,
+          "relative_width_bound": 0.02346046760565116,
+          "position_bound_um": 2.0051747222874186
+        },
+        {
+          "kind": "blob",
+          "width_um": 100.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.6100095920116297,
+          "relative_width_bound": 0.006100095920116297,
+          "position_bound_um": 0.5213774229972735
+        },
+        {
+          "kind": "blob",
+          "width_um": 100.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.1532274817264707,
+          "relative_width_bound": 0.0015322748172647068,
+          "position_bound_um": 0.13096408745221222
+        },
+        {
+          "kind": "blob",
+          "width_um": 200.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 13.08391337155824,
+          "relative_width_bound": 0.0654195668577912,
+          "position_bound_um": 4.112854353551118
+        },
+        {
+          "kind": "blob",
+          "width_um": 200.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 3.174955627060582,
+          "relative_width_bound": 0.01587477813530291,
+          "position_bound_um": 0.9980293893930863
+        },
+        {
+          "kind": "blob",
+          "width_um": 200.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.825539123632742,
+          "relative_width_bound": 0.00412769561816371,
+          "position_bound_um": 0.25950356611504294
+        },
+        {
+          "kind": "blob",
+          "width_um": 200.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.20736605233332872,
+          "relative_width_bound": 0.0010368302616666435,
+          "position_bound_um": 0.06518434866527267
+        },
+        {
+          "kind": "blob",
+          "width_um": 200.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 6.124543775528889,
+          "relative_width_bound": 0.030622718877644447,
+          "position_bound_um": 9.639479727534138
+        },
+        {
+          "kind": "blob",
+          "width_um": 200.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 1.4861879753472578,
+          "relative_width_bound": 0.007430939876736289,
+          "position_bound_um": 2.3391258818174734
+        },
+        {
+          "kind": "blob",
+          "width_um": 200.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.3864325876760406,
+          "relative_width_bound": 0.001932162938380203,
+          "position_bound_um": 0.6082100531054155
+        },
+        {
+          "kind": "blob",
+          "width_um": 200.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.09706747736765822,
+          "relative_width_bound": 0.00048533738683829113,
+          "position_bound_um": 0.1527754579903577
+        },
+        {
+          "kind": "blob",
+          "width_um": 300.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 9.914304994551983,
+          "relative_width_bound": 0.03304768331517328,
+          "position_bound_um": 4.344760267589297
+        },
+        {
+          "kind": "blob",
+          "width_um": 300.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 2.405815258550489,
+          "relative_width_bound": 0.008019384195168297,
+          "position_bound_um": 1.0543039126045115
+        },
+        {
+          "kind": "blob",
+          "width_um": 300.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.6255503551729025,
+          "relative_width_bound": 0.0020851678505763417,
+          "position_bound_um": 0.274135840084119
+        },
+        {
+          "kind": "blob",
+          "width_um": 300.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.15713114493848301,
+          "relative_width_bound": 0.0005237704831282768,
+          "position_bound_um": 0.06885980970977759
+        },
+        {
+          "kind": "blob",
+          "width_um": 300.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 5.774762032001494,
+          "relative_width_bound": 0.01924920677333831,
+          "position_bound_um": 12.084408769080369
+        },
+        {
+          "kind": "blob",
+          "width_um": 300.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 1.4013095843553467,
+          "relative_width_bound": 0.004671031947851156,
+          "position_bound_um": 2.9324148312148455
+        },
+        {
+          "kind": "blob",
+          "width_um": 300.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.3643628516716705,
+          "relative_width_bound": 0.0012145428389055684,
+          "position_bound_um": 0.7624746466551517
+        },
+        {
+          "kind": "blob",
+          "width_um": 300.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.09152381032602067,
+          "relative_width_bound": 0.0003050793677534022,
+          "position_bound_um": 0.19152497193029333
+        },
+        {
+          "kind": "blob",
+          "width_um": 500.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 9.06517877580391,
+          "relative_width_bound": 0.018130357551607818,
+          "position_bound_um": 4.918071313082926
+        },
+        {
+          "kind": "blob",
+          "width_um": 500.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 2.1997654331092527,
+          "relative_width_bound": 0.004399530866218505,
+          "position_bound_um": 1.1934241496662263
+        },
+        {
+          "kind": "blob",
+          "width_um": 500.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.5719741127619462,
+          "relative_width_bound": 0.0011439482255238924,
+          "position_bound_um": 0.3103093215667006
+        },
+        {
+          "kind": "blob",
+          "width_um": 500.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.14367340130214523,
+          "relative_width_bound": 0.00028734680260429044,
+          "position_bound_um": 0.07794617744143334
+        },
+        {
+          "kind": "blob",
+          "width_um": 500.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 6.857943283911489,
+          "relative_width_bound": 0.013715886567822978,
+          "position_bound_um": 19.250503251127785
+        },
+        {
+          "kind": "blob",
+          "width_um": 500.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 1.6641554404242351,
+          "relative_width_bound": 0.0033283108808484702,
+          "position_bound_um": 4.671346552463399
+        },
+        {
+          "kind": "blob",
+          "width_um": 500.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.43270696830125865,
+          "relative_width_bound": 0.0008654139366025173,
+          "position_bound_um": 1.2146246411241468
+        },
+        {
+          "kind": "blob",
+          "width_um": 500.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.10869107624955748,
+          "relative_width_bound": 0.00021738215249911497,
+          "position_bound_um": 0.30509991554179483
+        },
+        {
+          "kind": "blob",
+          "width_um": 800.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 11.659907923682496,
+          "relative_width_bound": 0.01457488490460312,
+          "position_bound_um": 5.551702976871876
+        },
+        {
+          "kind": "blob",
+          "width_um": 800.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 2.8294050275338845,
+          "relative_width_bound": 0.0035367562844173554,
+          "position_bound_um": 1.3471818488576561
+        },
+        {
+          "kind": "blob",
+          "width_um": 800.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.7356904540410807,
+          "relative_width_bound": 0.0009196130675513509,
+          "position_bound_um": 0.350288776762991
+        },
+        {
+          "kind": "blob",
+          "width_um": 800.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.1847970869296608,
+          "relative_width_bound": 0.000230996358662076,
+          "position_bound_um": 0.08798856254610207
+        },
+        {
+          "kind": "blob",
+          "width_um": 800.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 9.777355179809284,
+          "relative_width_bound": 0.012221693974761605,
+          "position_bound_um": 36.00331698490807
+        },
+        {
+          "kind": "blob",
+          "width_um": 800.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 2.3725828782533096,
+          "relative_width_bound": 0.002965728597816637,
+          "position_bound_um": 8.736601245199529
+        },
+        {
+          "kind": "blob",
+          "width_um": 800.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.6169094060292578,
+          "relative_width_bound": 0.0007711367575365723,
+          "position_bound_um": 2.27165572772965
+        },
+        {
+          "kind": "blob",
+          "width_um": 800.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.15496063664754908,
+          "relative_width_bound": 0.00019370079580943635,
+          "position_bound_um": 0.5706141199548243
+        },
+        {
+          "kind": "blob",
+          "width_um": 1200.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 17.53907495347665,
+          "relative_width_bound": 0.014615895794563875,
+          "position_bound_um": 5.878535663880173
+        },
+        {
+          "kind": "blob",
+          "width_um": 1200.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 4.256049634037311,
+          "relative_width_bound": 0.0035467080283644254,
+          "position_bound_um": 1.4264913986273215
+        },
+        {
+          "kind": "blob",
+          "width_um": 1200.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 1.1066408157271082,
+          "relative_width_bound": 0.0009222006797725901,
+          "position_bound_um": 0.37091052519137907
+        },
+        {
+          "kind": "blob",
+          "width_um": 1200.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.27797560495862905,
+          "relative_width_bound": 0.0002316463374655242,
+          "position_bound_um": 0.0931685115532305
+        },
+        {
+          "kind": "blob",
+          "width_um": 1200.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 14.86920357811138,
+          "relative_width_bound": 0.012391002981759483,
+          "position_bound_um": 69.88951737277398
+        },
+        {
+          "kind": "blob",
+          "width_um": 1200.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 3.6081759508463467,
+          "relative_width_bound": 0.0030068132923719557,
+          "position_bound_um": 16.95946083982161
+        },
+        {
+          "kind": "blob",
+          "width_um": 1200.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.9381833204178882,
+          "relative_width_bound": 0.0007818194336815735,
+          "position_bound_um": 4.40973042886378
+        },
+        {
+          "kind": "blob",
+          "width_um": 1200.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.23566099528242124,
+          "relative_width_bound": 0.00019638416273535104,
+          "position_bound_um": 1.1076742030868685
+        },
+        {
+          "kind": "blob",
+          "width_um": 2000.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 37.84010826298534,
+          "relative_width_bound": 0.01892005413149267,
+          "position_bound_um": 5.743906149372634
+        },
+        {
+          "kind": "blob",
+          "width_um": 2000.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 9.182318869879774,
+          "relative_width_bound": 0.004591159434939887,
+          "position_bound_um": 1.3938220647284147
+        },
+        {
+          "kind": "blob",
+          "width_um": 2000.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 2.38754942227594,
+          "relative_width_bound": 0.00119377471113797,
+          "position_bound_um": 0.36241597709552376
+        },
+        {
+          "kind": "blob",
+          "width_um": 2000.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.5997252997733773,
+          "relative_width_bound": 0.00029986264988668865,
+          "position_bound_um": 0.09103477754282431
+        },
+        {
+          "kind": "blob",
+          "width_um": 2000.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 31.317555014898904,
+          "relative_width_bound": 0.015658777507449453,
+          "position_bound_um": 95.87259945491903
+        },
+        {
+          "kind": "blob",
+          "width_um": 2000.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 7.599549515520897,
+          "relative_width_bound": 0.0037997747577604483,
+          "position_bound_um": 23.264541768739782
+        },
+        {
+          "kind": "blob",
+          "width_um": 2000.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 1.9760041348227273,
+          "relative_width_bound": 0.0009880020674113636,
+          "position_bound_um": 6.0491520761848285
+        },
+        {
+          "kind": "blob",
+          "width_um": 2000.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.49634979749336994,
+          "relative_width_bound": 0.00024817489874668497,
+          "position_bound_um": 1.519478302244298
+        },
+        {
+          "kind": "boundary",
+          "width_um": 50.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 61.13778418050651,
+          "relative_width_bound": 1.22275568361013,
+          "position_bound_um": 4.577973328514433
+        },
+        {
+          "kind": "boundary",
+          "width_um": 50.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 14.835756428362885,
+          "relative_width_bound": 0.2967151285672577,
+          "position_bound_um": 1.1108956293991237
+        },
+        {
+          "kind": "boundary",
+          "width_um": 50.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 3.857533395407462,
+          "relative_width_bound": 0.07715066790814924,
+          "position_bound_um": 0.2888505894460619
+        },
+        {
+          "kind": "boundary",
+          "width_um": 50.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.9689685795025019,
+          "relative_width_bound": 0.01937937159005004,
+          "position_bound_um": 0.0725559876363095
+        },
+        {
+          "kind": "boundary",
+          "width_um": 50.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 26.939543736356406,
+          "relative_width_bound": 0.5387908747271282,
+          "position_bound_um": 10.203862957283018
+        },
+        {
+          "kind": "boundary",
+          "width_um": 50.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 6.537176878755686,
+          "relative_width_bound": 0.1307435375751137,
+          "position_bound_um": 2.4760796860979113
+        },
+        {
+          "kind": "boundary",
+          "width_um": 50.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 1.699770297739895,
+          "relative_width_bound": 0.0339954059547979,
+          "position_bound_um": 0.6438202274967575
+        },
+        {
+          "kind": "boundary",
+          "width_um": 50.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.42696299475758703,
+          "relative_width_bound": 0.008539259895151741,
+          "position_bound_um": 0.16172032937804526
+        },
+        {
+          "kind": "boundary",
+          "width_um": 100.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 31.292078833734518,
+          "relative_width_bound": 0.31292078833734516,
+          "position_bound_um": 4.615670938572537
+        },
+        {
+          "kind": "boundary",
+          "width_um": 100.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 7.59336743940821,
+          "relative_width_bound": 0.0759336743940821,
+          "position_bound_um": 1.1200433695118504
+        },
+        {
+          "kind": "boundary",
+          "width_um": 100.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 1.9743966964203223,
+          "relative_width_bound": 0.019743966964203222,
+          "position_bound_um": 0.2912291478396102
+        },
+        {
+          "kind": "boundary",
+          "width_um": 100.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.49594602721569786,
+          "relative_width_bound": 0.004959460272156979,
+          "position_bound_um": 0.0731534544918418
+        },
+        {
+          "kind": "boundary",
+          "width_um": 100.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 14.43539026449208,
+          "relative_width_bound": 0.1443539026449208,
+          "position_bound_um": 10.70469648006575
+        },
+        {
+          "kind": "boundary",
+          "width_um": 100.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 3.5029063742270674,
+          "relative_width_bound": 0.035029063742270675,
+          "position_bound_um": 2.597612454331704
+        },
+        {
+          "kind": "boundary",
+          "width_um": 100.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.9108115507819108,
+          "relative_width_bound": 0.009108115507819108,
+          "position_bound_um": 0.6754206864527799
+        },
+        {
+          "kind": "boundary",
+          "width_um": 100.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.22878551760712806,
+          "relative_width_bound": 0.0022878551760712805,
+          "position_bound_um": 0.1696580057861746
+        },
+        {
+          "kind": "boundary",
+          "width_um": 200.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 17.18339492215173,
+          "relative_width_bound": 0.08591697461075866,
+          "position_bound_um": 4.75913649366969
+        },
+        {
+          "kind": "boundary",
+          "width_um": 200.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 4.169739958588652,
+          "relative_width_bound": 0.020848699792943258,
+          "position_bound_um": 1.1548568659414038
+        },
+        {
+          "kind": "boundary",
+          "width_um": 200.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 1.0841989229235236,
+          "relative_width_bound": 0.005420994614617618,
+          "position_bound_um": 0.3002812124064619
+        },
+        {
+          "kind": "boundary",
+          "width_um": 200.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.272338456354861,
+          "relative_width_bound": 0.001361692281774305,
+          "position_bound_um": 0.07542723030810367
+        },
+        {
+          "kind": "boundary",
+          "width_um": 200.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 9.2542366449335,
+          "relative_width_bound": 0.04627118322466749,
+          "position_bound_um": 12.697030448668148
+        },
+        {
+          "kind": "boundary",
+          "width_um": 200.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 2.2456424064875513,
+          "relative_width_bound": 0.011228212032437757,
+          "position_bound_um": 3.081074226430691
+        },
+        {
+          "kind": "boundary",
+          "width_um": 200.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.5839028578677332,
+          "relative_width_bound": 0.002919514289338666,
+          "position_bound_um": 0.8011284614675669
+        },
+        {
+          "kind": "boundary",
+          "width_um": 200.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.14666976659979786,
+          "relative_width_bound": 0.0007333488329989893,
+          "position_bound_um": 0.201234371225672
+        },
+        {
+          "kind": "boundary",
+          "width_um": 400.0,
+          "x_um": 0.0,
+          "rho_db": 36.0,
+          "width_bound_um": 12.197623404748692,
+          "relative_width_bound": 0.03049405851187173,
+          "position_bound_um": 5.217812161220833
+        },
+        {
+          "kind": "boundary",
+          "width_um": 400.0,
+          "x_um": 0.0,
+          "rho_db": 48.3,
+          "width_bound_um": 2.9598876089978323,
+          "relative_width_bound": 0.007399719022494581,
+          "position_bound_um": 1.2661595664662229
+        },
+        {
+          "kind": "boundary",
+          "width_um": 400.0,
+          "x_um": 0.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.7696180072429568,
+          "relative_width_bound": 0.001924045018107392,
+          "position_bound_um": 0.3292216905240341
+        },
+        {
+          "kind": "boundary",
+          "width_um": 400.0,
+          "x_um": 0.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.19331930298392472,
+          "relative_width_bound": 0.0004832982574598118,
+          "position_bound_um": 0.08269674973859656
+        },
+        {
+          "kind": "boundary",
+          "width_um": 400.0,
+          "x_um": 10000.0,
+          "rho_db": 36.0,
+          "width_bound_um": 8.740149504168029,
+          "relative_width_bound": 0.021850373760420073,
+          "position_bound_um": 19.877890390432405
+        },
+        {
+          "kind": "boundary",
+          "width_um": 400.0,
+          "x_um": 10000.0,
+          "rho_db": 48.3,
+          "width_bound_um": 2.1208935019343835,
+          "relative_width_bound": 0.0053022337548359584,
+          "position_bound_um": 4.823588949036538
+        },
+        {
+          "kind": "boundary",
+          "width_um": 400.0,
+          "x_um": 10000.0,
+          "rho_db": 60.0,
+          "width_bound_um": 0.5514661521509767,
+          "relative_width_bound": 0.0013786653803774418,
+          "position_bound_um": 1.254210093461857
+        },
+        {
+          "kind": "boundary",
+          "width_um": 400.0,
+          "x_um": 10000.0,
+          "rho_db": 72.0,
+          "width_bound_um": 0.13852203450248113,
+          "relative_width_bound": 0.0003463050862562028,
+          "position_bound_um": 0.3150433316029102
+        }
+      ]
+    }
+  ],
+  "claims": {},
+  "supports": [],
+  "refutes": [],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [],
+    "n_cells": 1,
+    "n_resumed": 0,
+    "n_workers": 30,
+    "blas_threads": 1
+  },
+  "experiment": "E9",
+  "name": "E9_width",
+  "hash": "615aecd4d5b9"
+}
