@@ -56,13 +56,16 @@ def test_no_e5_config_sets_the_base_refit_flag(name):
 
 
 def test_a_child_sweep_replaces_the_parent_sweep():
-    """E2_harmonic names three axes and inherits none of E2_calibration's: 2 x 2 x 3 cells at
-    the 600 s it sets, not 216 with the parent's integration-time and drift axes."""
+    """E2_harmonic names its own axes and inherits none of E2_calibration's: 2 arms x 3
+    frequencies x 3 jitters x 2 remedies x 2 drifts at the 600 s it sets, with no
+    integration-time axis and no no-pilot or leak-only arm from the parent (the first version
+    of the child was 216 cells for an intended 12)."""
     cfg = resolve_config(EXP / "E2_harmonic.yaml")
-    assert set(cfg["sweep"]) == {"calibration.arm", "clutter.harmonic_hz", "calibration.arfi.jitter"}
+    assert set(cfg["sweep"]) == {"calibration.arm", "clutter.harmonic_hz", "calibration.arfi.jitter",
+                                 "calibration.harmonic_remedy", "skull.drift_rms"}
     cells = cells_of(cfg)
-    assert len(cells) == 12
-    assert all(cc["noise"]["integration_s"] == 600 and cc["skull"]["drift_rms"] == 0.0 for _, cc in cells)
+    assert len(cells) == 72
+    assert all(cc["noise"]["integration_s"] == 600 and cc["calibration"]["arm"] in ("pilot", "pilot_leak") for _, cc in cells)
     # the parent keeps its own sweep, and a child without one inherits it whole
     assert len(cells_of(resolve_config(EXP / "E2_calibration.yaml"))) == 72
     assert len(cells_of(resolve_config(EXP / "E3_leak.yaml"))) == 33

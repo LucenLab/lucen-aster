@@ -18,14 +18,17 @@ never emits a number called "resolution" (spec §0).
 
 ## Layout
 
-    docs/           spec, appendix, PLAN.md (per-stub checklist + what has been measured so far)
-    src/asterism/   package: geometry -> forward -> calibration -> estimator -> validate -> metrics -> report
-    configs/        base.yaml + operating points + experiments/E0..E8
-    experiments/    run.py (single entry point), sweep.py, registry.py (write-once results)
-    tests/          the §6 invariants; xfail(strict) until the module they test exists
+    docs/           spec, appendix, PLAN.md (checklist + everything measured so far), SUMMARY_*.md (session summaries),
+                    measurement_chain.md, two_d_design.md, gamma_data_search.md, probes/
+    src/asterism/   package: geometry -> forward -> calibration -> estimator -> validate -> metrics -> report,
+                    plus synth + acquisition (time-domain channel data and its front end) and the 2-D siblings (*2d.py)
+    configs/        base.yaml + operating points + experiments/ (E0..E14, S0 scorecard)
+    experiments/    run.py (single entry point), sweep.py, registry.py (write-once results), one module per body,
+                    scorecard.py + compare.py (a fixed regression bundle and its paired comparison), probes/
+    tests/          the §6 invariants, the estimator contracts, property tests, one file per experiment body
     notebooks/      01 geometry, 02 one-peel anatomy (the explanatory artefact), 03 depth law
-    data/           external maps (fetch), derived/gamma_estimate.json (the key external input)
-    results/        <config-hash>/ config.yaml seeds.json raw.npz metrics.json figures/ env.txt
+    data/           external/fetch.py (the one public deposit), derived/gamma_estimate.json (the key external input)
+    results/        <config-hash>/ config.yaml seeds.json raw.npz metrics.json figures/ env.txt; SUPERSEDED.yaml
 
 ## Build order (spec §8) and status
 
@@ -38,11 +41,23 @@ Per-stub checklist and measured findings: [`docs/PLAN.md`](docs/PLAN.md).
 5. `validate/*`, `estimator/decode.basis_from_features`, E6, E7 -- **done** (0.2.0).
 6. `report/{tables,figures}`, `metrics/precision.precision_table` -- **done**.
 
+After the build (0.3.0, 0.4.0; findings in `docs/PLAN.md`):
+
+- the position fit of edges and blobs corrected (`estimator.width_nuisance`), kind as a coordinate of the joint
+  refit (`estimator.kind_reselect`), screen self-calibration on the clutter (`estimator.clutter_selfcal`);
+- validation: a calibrated held-out z-test on channels the map never saw, remounts at an unknown pose, the
+  bootstrap checked against a full re-peel;
+- E9 (one primitive alone: precision, the calibration floor, the parity claim, bounds on size), E10 (the chain on
+  one acquisition: pilots, screen, null, peel), E11/E12 (time-domain channel data: plumbing, displaced scatterers,
+  speckle), E14 (two lateral dimensions, centroids), E3 at the helmet points, and a family of runs that change
+  one idealisation each (drift, clutter coherence, band limit, periodicity, clutter level);
+- `python experiments/compare.py results/<A> results/<B>` sets two scorecard runs side by side.
+
 ## Reproduce
 
     python -m venv .venv && .venv/Scripts/activate      # or source .venv/bin/activate
     pip install -e ".[dev]"
-    pytest                                               # 180 tests, about 40 s
+    pytest                                               # about 400 tests, 3-4 minutes on one core
     python experiments/run.py configs/experiments/E1_psf_metrology.yaml
     python experiments/run.py configs/experiments/E3_depth_vs_snr.yaml --sweep
 
@@ -51,8 +66,10 @@ hash (invariant 10). Sweeps take `--workers N` (one task per seed; results do no
 on N). `python -m asterism.report.tables` regenerates every appendix
 table from those directories; a table with no run behind it prints `unsupported`.
 `python -m asterism.report.figures` writes the five figures to `results/figures/`, and
-`python -m asterism.report.claims` prints the claim ledger. `requirements-lock.txt` is the
-exact environment of the machine the step 4-6 sweeps ran on.
+`python -m asterism.report.claims` prints the claim ledger: each quantitative claim of the
+appendix resolves to a run that supports it, to one that refutes it, or to `unsupported`,
+and a run a later one replaces is listed in `results/SUPERSEDED.yaml` and ignored.
+`requirements-lock.txt` is the exact environment of the machine the sweeps ran on.
 
 ## Conventions that bite
 
@@ -65,6 +82,18 @@ exact environment of the machine the step 4-6 sweeps ran on.
 
 ## Known limitations (spec §9)
 
-Lateral-1D in this form. Clutter nulling assumes a known band limit. The step
-`R_p = w / 2**ell` -- dynamic range into spatial scale -- is **not tested by this
-harness**; E3 measures only the dynamic-range half of the octave law.
+What the harness still takes on trust, and what it has measured about each:
+
+- **The observable.** The estimator's forward model is a single-frequency matrix in which a
+  displacement in nm is a source strength. An independent time-domain path reproduces it for a
+  static scatterer (E11) and shows that a displaced scatterer differs from it by 1-5 % and
+  that clutter carried by speckle is not removed by the null (E12). Scatterers sit on one line.
+- **The clutter.** Band-limited, periodic over the ROI, one field for the whole acquisition,
+  and 2,500 times the level-0 source in amplitude: each of these is an input, and each has a
+  run that changes it (E3_nonperiodic, E3_band_limit, E3_clutter_coherence, E3_clutter_level).
+- **Dimensions.** Centroids exist in two lateral dimensions (E14); edges of finite length and
+  depth do not.
+- **gamma** is unmeasured, and the public maps cannot give it (`docs/gamma_data_search.md`).
+  The step `R_p = w / 2**ell` -- dynamic range into spatial scale -- is not tested: E3 measures
+  only the dynamic-range half of the octave law.
+- **The skull** is a per-element screen; see `docs/PLAN.md` for what a full-wave model says.
