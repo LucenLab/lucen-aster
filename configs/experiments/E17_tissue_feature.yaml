@@ -1,0 +1,52 @@
+# E17 -- The feature in tissue: which template explains one displaced patch of speckle?
+# Under the tissue reading a feature is a patch of the medium, `extent` across, displaced by a
+# height; its matrix is a combination of the scatterers inside it. One patch on one speckle
+# medium, behind the clutter null built from the known scatterers (only the template is under
+# test), white noise at a stated REALISED SNR, fitted with the point template, the displaced-
+# point template, the displaced point with local modes, the resting echo's reflectivity as
+# carrier (complex and real amplitude), and the patch's own matrix. experiments/e17_seed.py.
+#
+# GATE G2, fixed before the first run (plan, phase 2c), on the Gaussian profile with complex
+# reflectivity; each class passes when EVERY position and extent in it meets every threshold:
+#   class i   patches at least half a resolution cell across, carrier template with a real
+#             amplitude, realised 48.3 dB: located (within max(w/10, extent/2)) in >= 90 % of
+#             seeds and the residue's evidence peak under the 14 dB gate in >= 90 %.
+#             (The plan said "position within twice its bound"; the carrier fit has no closed
+#             bound in this body, so the located rule stands in for it. Recorded before the run.)
+#   class ii  finer patches, displaced-point template, realised 20 dB (6 dB over the gate):
+#             located in >= 80 % of seeds.
+# FALLBACK if G2 fails: every feature is fitted as displaced points with free complex
+# amplitudes. RULE for the ladder's template (E18), also fixed now: if G2 passes, the carrier
+# above half a cell and the displaced point below; else the displaced point with local modes,
+# if that leaves the residue under the gate and locates the patch in >= 90 % of seeds at
+# realised 48.3 dB for every extent from w to w/16; else clusters of displaced points.
+# Expectations from the design pass (in-memory probes, 4-18 draws; not results): the carrier
+# holds 0.94 of a Gaussian patch one cell wide and 0.76 of a boxcar; the local modes of a patch
+# one cell wide hold 0.72 / 0.24 / 0.036 / 0.002 of it; the null costs about 2 dB.
+extends: ../patch_2mhz_na030.yaml
+experiment: E17
+name: E17_tissue_feature
+reading: tissue
+question: Which template explains an isolated displaced patch of speckle, and down to what residue?
+tissue:
+  scatterers_per_node: 4
+  complex_reflectivity: true
+  w_um: 1084.0                  # E1: the measured two-way width at this operating point
+  profile: gaussian
+  height_nm: 12.0
+  positions_mm: [0.0, 10.0]
+  extents_w: [4, 2, 1, 0.5, 0.25, 0.125, 0.0625]
+  realised_snr_db: [20.0, 40.0, 48.3]
+gate:
+  name: G2
+  cell: { tissue.profile: gaussian, tissue.complex_reflectivity: true }
+  class_i: { arm: carrier_real, snr_db: 48.3, extents_w: [4, 2, 1, 0.5], located_min: 0.90, under_gate_min: 0.90 }
+  class_ii: { arm: displaced, snr_db: 20.0, extents_w: [0.25, 0.125, 0.0625], located_min: 0.80 }
+  ladder_template: { snr_db: 48.3, extents_w: [1, 0.5, 0.25, 0.125, 0.0625], located_min: 0.90, under_gate_min: 0.90 }
+sweep:
+  tissue.profile: [gaussian, boxcar]
+  tissue.complex_reflectivity: [true, false]
+run: { seeds: 48 }
+outputs: [gate, features]
+pass_condition: "the body runs; G2 is evaluated and reported whatever it says"
+supports: []
