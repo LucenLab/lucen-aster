@@ -1,7 +1,7 @@
 """E31-E35: public recordings against what the simulation predicts for the same array.
 
 Track ``recordings``. Each body reads files fetched by data/external/fetch_recordings.py
-(``recordings.dir`` in the config, relative to the repository), compares a real recording
+from the folder ``recordings.data_dir`` of its config (``real_data.data_dir``), compares a real recording
 with the harness's own model of the array that made it, and judges no claim of the appendix:
 ``supports`` and ``refutes`` stay empty. ``passed`` says whether the marks fixed in
 docs/public_recordings.md before any value was read were met; a mark that is not met is a
@@ -20,11 +20,11 @@ from pathlib import Path
 
 import numpy as np
 
-from .real_data import ROOT, open_recording
+from .real_data import data_dir, open_recording
 
 
 def recordings_dir(cfg: dict) -> Path:
-    return ROOT / str(cfg["recordings"].get("dir", "data/external/recordings"))
+    return data_dir(cfg)
 
 
 def _no_claims(metrics: dict) -> dict:

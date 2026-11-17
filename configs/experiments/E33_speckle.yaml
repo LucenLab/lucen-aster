@@ -13,7 +13,7 @@ name: E33_speckle
 experiment: E33
 question: Does gated speckle on a real array fill as many directions of the matrix as scatterers filling the gate's volume do in the harness's model of that array?
 recordings:
-  dir: data/external/recordings          # python -I data/external/fetch_recordings.py --only stanford,espci
+  data_dir: /home/ubuntu/work/recordings/data   # the box; elsewhere the folder fetch_recordings.py --only stanford,espci --dest wrote to
 speckle:
   gate_periods: 16.0
   taper: 0.25

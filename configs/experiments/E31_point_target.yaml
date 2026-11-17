@@ -17,7 +17,7 @@ name: E31_point_target
 experiment: E31
 question: Is the matrix of a real wire target rank one, on the delay model with one time zero, and as wide as the model says?
 recordings:
-  dir: data/external/recordings          # python -I data/external/fetch_recordings.py --only stanford
+  data_dir: /home/ubuntu/work/recordings/data   # the box; elsewhere the folder fetch_recordings.py --only stanford --dest wrote to
   point_targets: { c52v: c52v_point_fsa, l123v: l123v_point_fsa, l125: l125_point_fsa }
 point_target:
   c_start_m_s: 1450.0                    # [after data] the deposit's nominal speed for the ATS 549; at the scanner's

@@ -16,7 +16,7 @@ name: E32_noise
 experiment: E32
 question: Is the noise of a real Tx-Rx matrix white across receive channels and Gaussian, and how many features does the estimator find in it?
 recordings:
-  dir: data/external/recordings          # python -I data/external/fetch_recordings.py --only stanford
+  data_dir: /home/ubuntu/work/recordings/data   # the box; elsewhere the folder fetch_recordings.py --only stanford --dest wrote to
   frames: c52v_nolayer_fsa
   hadamard: c52v_nolayer_had             # the same view 25 s earlier
 noise_samples:

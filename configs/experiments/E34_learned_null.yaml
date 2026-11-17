@@ -14,7 +14,7 @@ name: E34_learned_null
 experiment: E34
 question: How close to the noise does a null learned on five resting frames bring five frames it has not seen?
 recordings:
-  dir: data/external/recordings          # python -I data/external/fetch_recordings.py --only rats
+  data_dir: /home/ubuntu/work/recordings/data   # the box; elsewhere the folder fetch_recordings.py --only rats --dest wrote to
   resting: { rat1: rat1_fsa, rat14_fast: rat14_invivo_fsa_fast }
 learned_null:
   gate_periods: 16.0

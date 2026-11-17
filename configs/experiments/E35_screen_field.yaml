@@ -13,7 +13,7 @@ name: E35_screen_field
 experiment: E35
 question: Is the per-element phase screen measured on one wire under a meat layer the screen of a wire a centimetre away?
 recordings:
-  dir: data/external/recordings          # python -I data/external/fetch_recordings.py --only stanford
+  data_dir: /home/ubuntu/work/recordings/data   # the box; elsewhere the folder fetch_recordings.py --only stanford --dest wrote to
   fields: { pork_layer: c52v_pork_fsa, no_layer: c52v_point_fsa }
 screen_field:
   c_start_m_s: 1450.0                    # the phantom's nominal speed; the pork above it (1568 m/s in the deposit)

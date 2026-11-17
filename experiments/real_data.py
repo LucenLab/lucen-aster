@@ -45,12 +45,29 @@ def catalogue() -> dict:
     return _CATALOGUE
 
 
+def data_dir(cfg: dict) -> Path:
+    """The folder the recordings of an experiment are read from: ``recordings.data_dir`` of its
+    config, an absolute path (``~`` expanded) or one relative to the repository. Nothing assumes
+    the files sit inside the repository: the official runs read them where they were fetched."""
+    value = (cfg.get("recordings") or {}).get("data_dir")
+    if value is None:
+        raise KeyError("recordings.data_dir is not set: the folder fetch_recordings.py --dest wrote the recordings to")
+    path = Path(str(value)).expanduser()
+    return path if path.is_absolute() else ROOT / path
+
+
 def recording_path(key: str, root=None) -> Path:
+    """Where the file filed under ``key`` is: ``root``/<deposit>/<path>, as fetch_recordings.py
+    --dest leaves it, or ``root``/external/recordings/<deposit>/<path> when ``root`` is a folder
+    laid out as the repository's data/ (the fetch script's default destination)."""
     e = catalogue()[key]
-    path = Path(DEFAULT_DIR if root is None else root) / e.deposit / e.path
-    if not path.exists():
-        raise FileNotFoundError(f"{path} is not there: python -I data/external/fetch_recordings.py --only {key}")
-    return path
+    base = Path(DEFAULT_DIR if root is None else root)
+    tried = [base / e.deposit / e.path, base / "external" / "recordings" / e.deposit / e.path]
+    for path in tried:
+        if path.exists():
+            return path
+    raise FileNotFoundError(f"{key}: neither {tried[0]} nor {tried[1]} is there: "
+                            f"python -I data/external/fetch_recordings.py --only {key} --dest <folder>")
 
 
 def open_recording(key: str, root=None) -> RawRecording:

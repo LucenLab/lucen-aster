@@ -24,7 +24,7 @@ from asterism.synth.fmc import Pulse
 from asterism.synth.scatter import diffuse
 from asterism.units import Q_
 
-from .real_data import ROOT, gate_volume, open_recording, subset
+from .real_data import data_dir, gate_volume, open_recording, subset
 from .real_measures import echo_band, gated_matrix, safe_fs, spectrum
 
 MARGIN_SIGMAS = 4.0          # a scatterer whose echo centre is this many pulse sigmas outside the gate is left out
@@ -33,7 +33,7 @@ DEAD_FRACTION = 0.01         # an element is dead if its row AND its column carr
 
 def recording_for(cfg: dict, case: dict):
     """The recording of a case, header only; a sub-array when the case names a stride."""
-    rec = open_recording(case["key"], ROOT / str(cfg["recordings"].get("dir", "data/external/recordings")))
+    rec = open_recording(case["key"], data_dir(cfg))
     stride = case.get("stride")
     if stride:
         side = int(round(np.sqrt(rec.n_elements)))

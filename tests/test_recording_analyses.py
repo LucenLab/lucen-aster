@@ -56,6 +56,32 @@ def test_a_null_learned_on_frames_that_share_nothing_removes_nothing():
     assert out["deviation_over_matrix_db"] == pytest.approx(10 * np.log10(1.2), abs=0.5)   # a frame and a mean of five
 
 
+def test_the_data_folder_is_named_by_the_config_and_found_in_either_layout(tmp_path):
+    """``recordings.data_dir``: absolute, or relative to the repository, and required of every
+    config of the track. A file is found as fetch_recordings.py --dest leaves it, or under
+    external/recordings of a folder laid out as the repository's data/; nowhere else."""
+    from experiments import real_data
+    from experiments.registry import resolve_config
+
+    assert real_data.data_dir({"recordings": {"data_dir": str(tmp_path)}}) == tmp_path
+    assert real_data.data_dir({"recordings": {"data_dir": "some/where"}}) == real_data.ROOT / "some" / "where"
+    with pytest.raises(KeyError, match="data_dir"):
+        real_data.data_dir({"recordings": {"dir": str(tmp_path)}})
+    for name in ("E31_point_target", "E32_noise", "E33_speckle", "E34_learned_null", "E35_screen_field"):
+        cfg = resolve_config(real_data.ROOT / "configs" / "experiments" / f"{name}.yaml")
+        assert real_data.data_dir(cfg).is_absolute()
+    entry = real_data.catalogue()["c52v_point_fsa"]
+    direct = tmp_path / "fetched" / entry.deposit / entry.path
+    nested = tmp_path / "data" / "external" / "recordings" / entry.deposit / entry.path
+    for f in (direct, nested):
+        f.parent.mkdir(parents=True)
+        f.write_bytes(b"")
+    assert real_data.recording_path("c52v_point_fsa", tmp_path / "fetched") == direct
+    assert real_data.recording_path("c52v_point_fsa", tmp_path / "data") == nested
+    with pytest.raises(FileNotFoundError, match="c52v_point_fsa"):
+        real_data.recording_path("c52v_point_fsa", tmp_path)
+
+
 def test_screens_that_are_one_screen_differ_by_their_noise_and_unrelated_ones_by_their_size():
     rng = np.random.default_rng(3)
     screen = 0.5 * rng.normal(size=128)
