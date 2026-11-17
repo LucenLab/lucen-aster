@@ -109,8 +109,12 @@ Limits
 Band centres are multiples of four pixels (the lag is a whole number of pixels); the finest is
 4 pixels, half the Nyquist frequency. The coarsest is the shortest side over 2 * margin + 4
 (a band loses half a wavelength to the difference and ``margin`` wavelengths to the cone of
-influence on each side, and three must be left). The difference has four vanishing moments:
-a field smoother than H = 3.5 (gamma below 2**-3.5 = 0.088) is refused rather than measured.
+influence on each side, and three must be left). The difference has four vanishing moments
+and the tests reach gamma = 0.125 (H = 3), periodic and cropped. Below GAMMA_FLOOR = 2**-3.5
+= 0.088 the estimator refuses rather than vouch for itself. That guard is cautious, not a
+measured limit: on the one field tried beyond it (periodic, H = 4.5) the band ratios were
+still the field's own (0.040-0.050 for a true 0.044, the window's low side helping the
+difference), and no crop that smooth was tried.
 
 A band below the map's own resolution measures the instrument that made the map, and it can
 do so as a clean power law: a red field averaged over a sliding disc reads 0.21-0.28 per
@@ -154,7 +158,7 @@ MARGIN_WAVELENGTHS = 2.0         # cone of influence dropped at each border, per
 MIN_INTERIOR_WAVELENGTHS = 3.0   # what must be left of the shortest side at the coarsest band
 PAD_WAVELENGTHS = 2.0            # reflection padding, in window wavelengths
 RESOLUTION_WAVELENGTHS = 6.0     # shortest fitted band, in units of the map's own resolution
-GAMMA_FLOOR = float(2.0 ** -(ORDER - 0.5))   # below this the ratio is the difference's own
+GAMMA_FLOOR = float(2.0 ** -(ORDER - 0.5))   # below this the estimator is unverified and refuses
 MIN_SCALES = 4                   # fewer fitted bands than this and a power law is untestable
 MIN_BLOCKS = 8                   # fewer bootstrap blocks than this and there is no interval
 MAX_BLOCKS = 4096                # more than this and the blocks are made larger (memory)
@@ -484,10 +488,9 @@ def _fit(statistic: str, x: np.ndarray, y: np.ndarray, w: np.ndarray, y_boot: np
                       abs(resid_db[k]), z[k], resid_db, n_ok)
     gamma = float(2.0 ** (-slope))
     if gamma < GAMMA_FLOOR:
-        return refuse(f"the field is smoother than a difference of order {ORDER} can measure: "
-                      f"the ratio is below {GAMMA_FLOOR:.3f} = 2**-{ORDER - 0.5:g}, where it is "
-                      "the difference's own and not the field's", abs(resid_db[worst]), z[worst],
-                      resid_db, n_ok)
+        return refuse(f"the ratio is below {GAMMA_FLOOR:.3f} = 2**-{ORDER - 0.5:g}: the field is "
+                      f"smoother than a difference of order {ORDER} is verified for (the tests "
+                      "reach gamma = 0.125)", abs(resid_db[worst]), z[worst], resid_db, n_ok)
     lo, hi = (float(v) for v in np.percentile(2.0 ** (-slope_b), [2.5, 97.5]))
     note = ""
     if abs(resid_db[worst]) > max_misfit_db:

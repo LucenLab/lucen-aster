@@ -462,6 +462,21 @@ def test_refuses_a_constant_field_and_a_range_with_too_few_blocks():
     assert est.refused and "4 bootstrap blocks" in est.reason
 
 
+def test_refuses_a_field_smoother_than_the_fourth_difference_is_verified_for():
+    """H = 4.5 (true gamma 0.044) is past the four vanishing moments. Written before the run:
+    refused, for that reason, with no number -- which is what happened. Also written before the
+    run, and wrong: that every band would then read the difference's own 2**-4 = 0.0625. The
+    band ratios came out 0.040-0.050, the field's own, so the refusal is a cautious guard and
+    not a measured limit; the last assertion holds that observation. (4096 pixels and bands
+    from 8: at H = 4.5 the finer bands of a longer field are below round-off.)"""
+    f = grf((4096,), 4.5, np.random.default_rng(911))
+    est = estimate_gamma(f, UM, fit_range=(Q_(8.0, "um"), Q_(512.0, "um")))
+    assert est.refused and est.gamma is None and est.ci95 is None
+    assert "smoother than a difference of order 4" in est.reason
+    ratio = est.contrast[est.fitted][:-1] / est.contrast[est.fitted][1:]
+    assert np.all((ratio > 0.035) & (ratio < 0.055))                           # not 0.0625
+
+
 # --- how much of the ladder a fitted range reaches ------------------------------------------------
 
 def test_ladder_coverage_counts_only_the_levels_the_fitted_bands_reach():
