@@ -18,6 +18,8 @@ Its amplitudes are a reflectivity times a displacement in nm (the kernel is per 
 
 from __future__ import annotations
 
+import dataclasses
+
 import numpy as np
 
 from asterism.forward.displacement import DisplacementOperator
@@ -78,3 +80,12 @@ class TissueOperator:
     @property
     def gram(self) -> np.ndarray:
         return self.base.gram
+
+    # -- the instrument without some receive channels (validate.heldout) -------------------------
+    def restrict_rx(self, cols, widths: dict | None = None) -> "TissueOperator":
+        """This operator with only the receive elements ``cols``: the point operator restricted by
+        ``validate.heldout.restrict_rx`` (its gains and amplitude conventions kept), the kernel
+        rebuilt on it with the same step and axis."""
+        from asterism.validate.heldout import restrict_rx
+
+        return TissueOperator(dataclasses.replace(self.kernel, base=restrict_rx(self.base, cols, widths)))

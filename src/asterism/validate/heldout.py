@@ -95,10 +95,16 @@ def restrict_rx(operator, cols, widths: dict | None = None):
     """``operator`` with only the receive elements ``cols``: the instrument a map sees when the
     other receive channels are held out. Amplitudes keep the meaning they have on the full
     operator: the equal-energy factors c_kind of the kinds in ``widths`` ({"blob": width,
-    "boundary": sigma}) are taken from it, not recomputed on the smaller aperture."""
+    "boundary": sigma}) are taken from it, not recomputed on the smaller aperture.
+
+    An operator that knows how to restrict itself (``tissue.operator.TissueOperator``: a point
+    operator for the evidence maps under a displacement kernel) is asked to; the point operator
+    itself takes the path below, unchanged."""
     from ..forward.primitives import Blob, Boundary
     from ..units import Q_
 
+    if hasattr(operator, "restrict_rx"):
+        return operator.restrict_rx(cols, widths)
     cols = np.asarray(cols, dtype=int)
     ap = operator.aperture_rx
     sub = Aperture(positions=ap.positions[cols], normals=ap.normals[cols], kind=ap.kind)
