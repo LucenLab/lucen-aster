@@ -175,3 +175,104 @@ def quantise_mean(traces: np.ndarray, bits: int, full_scale: float, dither_sigma
         k = k0 + j
         mean = mean + np.where((k > lo) & (k <= hi), ndtr((v - k + 0.5) / s), 0.0)
     return mean * step
+
+
+# -- recordings (asterism.io): three more ways into the same matrix --------------------------
+#
+# A recording is not always real traces of one transmit per element under one range gate.
+# The functions below are additions; nothing above this line was changed for them.
+
+def _gate_about(t_rel: np.ndarray, length_us: float, taper: float) -> np.ndarray:
+    """The weights of :func:`gate_window` for a gate of ``length_us`` centred on zero, at the
+    times ``t_rel`` (any shape): one on the flat part, raised-cosine ends, zero outside."""
+    if not 0.0 <= float(taper) <= 1.0:
+        raise ValueError(f"taper must be in [0, 1]; got {taper}")
+    if not float(length_us) > 0:
+        raise ValueError(f"a gate needs a positive length; got {length_us:g} us")
+    g0, g1 = -0.5 * float(length_us), 0.5 * float(length_us)
+    edge = 0.5 * float(taper) * (g1 - g0)
+    w = np.where((t_rel >= g0) & (t_rel <= g1), 1.0, 0.0)
+    if edge > 0:
+        rise = (t_rel >= g0) & (t_rel < g0 + edge)
+        fall = (t_rel > g1 - edge) & (t_rel <= g1)
+        w = np.where(rise, 0.5 * (1.0 - np.cos(np.pi * (t_rel - g0) / edge)), w)
+        w = np.where(fall, 0.5 * (1.0 - np.cos(np.pi * (g1 - t_rel) / edge)), w)
+    return w
+
+
+@quantities(fs="[frequency]", f0="[frequency]", t0="[time]", centre="[time]", length="[time]", pulse_gain="[time]")
+def demodulate_about(traces: np.ndarray, fs: Quantity, f0: Quantity, *, t0: Quantity, centre: Quantity, length: Quantity,
+                     taper: float = 0.25, pulse_gain: Quantity = Q_(1.0, "us")) -> np.ndarray:
+    """(..., T) traces -> (...) entries, each through its own gate of ``length`` centred on
+    ``centre`` (one time per trace, broadcast against the leading axes; so is ``t0``).
+
+    A common range gate admits every scatterer on the shell of that range: in a volume that is
+    speckle from all directions on top of the target. With ``centre`` the two-way delay of each
+    Tx-Rx pair to one point, the gate follows the point's echo from pair to pair and a
+    scatterer elsewhere on the shell is kept only by the pairs for which it is also a gate
+    length from the point. The entry is the same Fourier integral as :func:`demodulate`, phase
+    referred to the transmit, and equals it when every trace has the same centre. The traces
+    may be real or complex (baseband samples: pass f0 - f_demod and halve, as
+    :func:`demodulate_iq` does). A gate that runs off the record is cut there."""
+    y = np.asarray(traces)
+    lead, n_t = y.shape[:-1], y.shape[-1]
+    fs_mhz, f0_mhz = float(fs.to("MHz").magnitude), float(f0.to("MHz").magnitude)
+    length_us = float(length.to("us").magnitude)
+    t_first = np.broadcast_to(np.asarray(t0.to("us").magnitude, dtype=float), lead)
+    mid = np.broadcast_to(np.asarray(centre.to("us").magnitude, dtype=float), lead)
+    half = int(np.ceil(0.5 * length_us * fs_mhz)) + 1
+    idx = np.rint((mid - t_first) * fs_mhz).astype(np.int64)[..., None] + np.arange(-half, half + 1)
+    inside = (idx >= 0) & (idx < n_t)
+    t = t_first[..., None] + idx / fs_mhz
+    w = _gate_about(t - mid[..., None], length_us, taper) * inside
+    seg = np.take_along_axis(y, np.clip(idx, 0, n_t - 1), axis=-1)
+    return np.sum(seg * (w * np.exp(-2j * np.pi * f0_mhz * t)), axis=-1) / (fs_mhz * float(pulse_gain.to("us").magnitude))
+
+
+@quantities(fs="[frequency]", f0="[frequency]", t0="[time]", f_demod="[frequency]", gate="[time]", pulse_gain="[time]")
+def demodulate_iq(iq: np.ndarray, fs: Quantity, f0: Quantity, *, t0: Quantity, f_demod: Quantity,
+                  gate: Quantity | None = None, taper: float = 0.25, pulse_gain: Quantity = Q_(1.0, "us")) -> np.ndarray:
+    """(..., T) complex baseband samples -> (...) entries: what :func:`demodulate` gives for the
+    real traces the samples stand for.
+
+    ``iq`` is the analytic signal mixed down by ``f_demod``: trace(t) = Re[iq(t) exp(2 pi i
+    f_demod t)], sampled at ``fs`` (which may be far below twice the carrier). The Fourier
+    integral of the real trace at f0 is half that of the analytic signal -- the other half is
+    the negative-frequency image, which a gate of many cycles does not see -- so the entry is
+
+        (dt / P) * sum_n w_n (1/2) iq(t_n) exp(-2 pi i (f0 - f_demod) t_n).
+    """
+    b = np.asarray(iq)
+    if not np.iscomplexobj(b):
+        raise ValueError("demodulate_iq needs complex baseband samples; real traces go through demodulate")
+    fs_mhz = float(fs.to("MHz").magnitude)
+    t = float(t0.to("us").magnitude) + np.arange(b.shape[-1]) / fs_mhz
+    w = gate_window(b.shape[-1], fs, t0, gate, taper)
+    shift = float(f0.to("MHz").magnitude) - float(f_demod.to("MHz").magnitude)
+    k = 0.5 * w * np.exp(-2j * np.pi * shift * t) / (fs_mhz * float(pulse_gain.to("us").magnitude))
+    return b @ k
+
+
+def hadamard_decode(encoded: np.ndarray, weights: np.ndarray, axis: int = 0) -> np.ndarray:
+    """Element-by-element data from encoded transmits.
+
+    Event k fires every element e with the weight ``weights[k, e]`` (a row of a Hadamard matrix
+    times the pulse polarity, or any other basis), so along ``axis`` the data are
+    encoded[k] = sum_e weights[k, e] element[e], traces or matrix entries alike: the front end
+    is linear. The elements are recovered by least squares (the pseudo-inverse; W^T / N for a
+    Hadamard basis). An element that never fires comes back as zeros; a basis that does not
+    determine the elements that do fire is refused."""
+    W = np.asarray(weights)
+    if W.ndim != 2:
+        raise ValueError(f"weights must be (events, elements); got {W.shape}")
+    x = np.moveaxis(np.asarray(encoded), axis, 0)
+    if x.shape[0] != W.shape[0]:
+        raise ValueError(f"{x.shape[0]} encoded events but {W.shape[0]} rows of weights")
+    fires = np.any(W != 0, axis=0)
+    rank = int(np.linalg.matrix_rank(W[:, fires])) if fires.any() else 0
+    if rank < int(fires.sum()):
+        raise ValueError(f"the transmit basis has rank {rank} for {int(fires.sum())} firing elements: "
+                         "they cannot be told apart")
+    out = np.zeros((W.shape[1],) + x.shape[1:], dtype=np.result_type(x.dtype, W.dtype, np.float64))
+    out[fires] = np.tensordot(np.linalg.pinv(W[:, fires]), x, axes=(1, 0))
+    return np.moveaxis(out, 0, axis)

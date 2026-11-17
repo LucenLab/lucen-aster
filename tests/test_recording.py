@@ -320,7 +320,9 @@ def test_demodulate_about_keeps_the_target_and_drops_a_scatterer_elsewhere_on_th
 
 def test_demodulate_iq_equals_demodulate_of_the_real_traces():
     """IQ samples made from the real traces (analytic signal, mixed down by 2.3 MHz, every
-    second sample kept) give the matrix the real traces give, half factor included."""
+    second sample kept) give the matrix the real traces give, half factor included. The gate
+    holds every echo (52-56 us) on its flat part (49-79 us), as the gated tolerance presumes:
+    with the echoes on a taper the two sampling rates differ at 1e-5."""
     from scipy.signal import hilbert
 
     ap = _planar()
@@ -328,7 +330,7 @@ def test_demodulate_iq_equals_demodulate_of_the_real_traces():
     t = 44.0 + np.arange(y.shape[-1]) / 8.0
     f_demod = 2.3
     iq = (hilbert(y, axis=-1) * np.exp(-2j * np.pi * f_demod * t))[..., ::2].astype(np.complex128)
-    gate = Q_([50.0, 78.0], "us")
+    gate = Q_([44.0, 84.0], "us")
     real = frontend.demodulate(y, FS, F0, t0=Q_(44.0, "us"), gate=gate, pulse_gain=PULSE.gain)
     from_iq = frontend.demodulate_iq(iq, Q_(4.0, "MHz"), F0, t0=Q_(44.0, "us"), f_demod=Q_(f_demod, "MHz"),
                                      gate=gate, pulse_gain=PULSE.gain)
@@ -462,12 +464,12 @@ def test_a_raw_recording_becomes_a_matrix_recording_the_operator_can_be_built_fr
 
     ap = _planar()
     rec = verasonics.read(_element_file(tmp_path / "fsa.mat", ap))
-    gate = Q_([50.0, 78.0], "us")
+    gate = Q_([44.0, 84.0], "us")                                  # flat part 49-79 us; the echoes are at 52-56
     blocks = to_matrix_recording(rec, frames=[0], gate=gate, pulse_gain=PULSE.gain, source="synthetic")
     back = MatrixRecording.load(blocks.save(tmp_path / "m.npz"))
     K = Operator(ap, ap, LAM, Z, ROI).K(Centroid(Q_(X_UM, "um"), CHI, 0))
     assert back.n_blocks == 1 and _rel(back.matrices[0], K) < MATRIX_TOL
-    assert back.header["gate_us"] == [50.0, 78.0] and back.header["source"] == "synthetic"
+    assert back.header["gate_us"] == [44.0, 84.0] and back.header["source"] == "synthetic"
     op = operator_from_recording(back, Z, ROI)
     assert _rel(op.K(Centroid(Q_(X_UM, "um"), CHI, 0)), K) < 1e-9
 
