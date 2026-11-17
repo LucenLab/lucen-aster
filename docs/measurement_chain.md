@@ -224,6 +224,9 @@ seeds (1000–1023). They are not in `results/`; the official runs are the lead'
 - E12_speckle: `out_c/652ddd8476d9`, code of commit `53f097a`. Two earlier runs of the same
   seeds (`out/a5d9203fbdb6`, `out/652ddd8476d9`) lack the later fields and agree bitwise on
   every field they share, except the ensemble figure in its last digit.
+- Both again on a scratch copy of `main` at 0.4.0 (`1760c5b`) with this branch laid over it
+  (`merged_out/c15d5bc6289e`, `merged_out/dba08893b447`): E11 passes with the same numbers and
+  the 24 E12 records are bitwise identical to those of 0.3.0.
 
 Intervals are mean ± 1.96 sd / sqrt(24) over the seeds (the repository's convention); ranges
 in round brackets are the smallest and largest seed.
@@ -330,7 +333,9 @@ Cross-checks of that number:
 5. One-off checks, not in the repository: the least-squares carrier solved by an SVD of the
    16384 x 1200 map gives the same rejection to four decimals; with 1, 4 and 16 scatterers per
    node the means over four seeds are 1.2–1.8 / 8.6–9.6 / 21.7–24.5 / 90.0–90.9 dB (existing /
-   delay-and-sum / least squares / known), with no trend.
+   delay-and-sum / least squares / known), with no trend; with complex reflectivity on four
+   seeds they are 1.5 / 9.6 / 23.6 / 90.5 dB, against 1.7 / 9.4 / 24.5 / 90.9 dB with the real
+   one on the same seeds.
 
 What else the table says:
 
@@ -404,9 +409,11 @@ the difference over the norm of the true change.
 
 - **(a) Nothing breaks.** The operator is the rest-frame echo of static scatterers.
 - **(b) The point template is 1–5 % off a displaced scatterer** at NA 0.30. At 48.3 dB that is
-  under the gate out to 10 mm and over it at 20 mm; from 60 dB it is over the gate everywhere.
-  The displacement template removes it. The direction of the displacement is a missing
-  nuisance off axis, not on axis.
+  under the gate out to 10 mm and over it at 20 mm; from 60.4 dB it is over the gate at all
+  three positions. The displacement template removes it. Neither template has a direction:
+  what is fitted is the component of the displacement along the line of sight to the aperture,
+  and on axis a lateral 12 nm (13 % of what an axial 12 nm gives) is 98.6 % outside the
+  template.
 - **(c) The clutter null as the harness builds it does not survive scatterers.** A null fixed
   by the band limit alone removes 1.24 dB of clutter that rides on speckle, and 41.8 dB of
   clutter on a uniform sheet (wrong kernel). What survives is weaker: for fixed scatterers the
@@ -421,8 +428,9 @@ the difference over the norm of the true change.
   a residue norm 20 dB over sigma at 48.3 dB (the gate is 14 dB; the evidence peak of that
   residue was not measured); a symmetric pair removes it.
 - Two questions the findings add. **7. Is the null a model or learned?** D.1 says "adaptive
-  nulling"; the harness builds its null from the band limit. Only a learned null is deep on
-  speckle, and it presupposes clutter that varies between blocks. **8. What is a p = 1
+  nulling"; the harness builds its null from the band limit. Of the nulls a receiver could
+  build, only a learned one is deep on speckle, and it presupposes clutter that varies between
+  blocks on scatterers that do not. **8. What is a p = 1
   primitive in a medium with speckle?** A displaced region of tissue is itself speckle times a
   displacement: its matrix is a random combination of the scatterers inside it, not `A * E(x)`
   with a deterministic amplitude. Not simulated here.
