@@ -1,0 +1,3925 @@
+{
+ "cell": {
+  "array.kind": "filled",
+  "skull.gain_lognormal_sigma": 0.0
+ },
+ "summary": {
+  "n_seeds": 8,
+  "rows": [
+   {
+    "kind": "boundary",
+    "x_um": -25000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0005880305844118243,
+     "contrast_and_width": 0.01217689356564378,
+     "complex_contrast": 15.168396642781792,
+     "complex_contrast_and_width": 15.169528573874258
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0005880305844264078,
+     "contrast_and_width": 0.012176893565844761,
+     "complex_contrast": 15.168396642797413,
+     "complex_contrast_and_width": 15.169528573889838
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 2.0499519773466893e-07,
+     "contrast_and_width": 0.00014780923426986874,
+     "complex_contrast": 0.004997654766662677,
+     "complex_contrast_and_width": 0.00514464810317797
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 2.0499519857845544e-07,
+     "contrast_and_width": 0.00014780923427023035,
+     "complex_contrast": 0.004997654766662677,
+     "complex_contrast_and_width": 0.00514464810317797
+    }
+   },
+   {
+    "kind": "boundary",
+    "x_um": -20000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0011697252041875574,
+     "contrast_and_width": 0.01021574277608104,
+     "complex_contrast": 12.218872481957018,
+     "complex_contrast_and_width": 12.220333380445272
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.001169725204195511,
+     "contrast_and_width": 0.01021574277620238,
+     "complex_contrast": 12.218872481959542,
+     "complex_contrast_and_width": 12.220333380447766
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 1.638570570298733e-08,
+     "contrast_and_width": 0.0001586467297292777,
+     "complex_contrast": 0.011995130164933521,
+     "complex_contrast_and_width": 0.01215243586910668
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 1.638570570298733e-08,
+     "contrast_and_width": 0.0001586467297292777,
+     "complex_contrast": 0.011995130164933521,
+     "complex_contrast_and_width": 0.01215243586910704
+    }
+   },
+   {
+    "kind": "boundary",
+    "x_um": -15000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0016111597769138649,
+     "contrast_and_width": 0.006654106517966652,
+     "complex_contrast": 9.649351481443432,
+     "complex_contrast_and_width": 9.650265351888757
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0016111597769460373,
+     "contrast_and_width": 0.006654106518154409,
+     "complex_contrast": 9.64935148144858,
+     "complex_contrast_and_width": 9.650265351893895
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.00035888194778899455,
+     "contrast_and_width": 0.0005583109472001144,
+     "complex_contrast": 0.03628836911812215,
+     "complex_contrast_and_width": 0.03646947781656881
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.00035888194778899455,
+     "contrast_and_width": 0.0005583109472001144,
+     "complex_contrast": 0.03628836911812215,
+     "complex_contrast_and_width": 0.03646947781656881
+    }
+   },
+   {
+    "kind": "boundary",
+    "x_um": -10000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0007421613787202073,
+     "contrast_and_width": 0.0015934153080428835,
+     "complex_contrast": 9.202587122330229,
+     "complex_contrast_and_width": 9.202673040415771
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0007421613787390086,
+     "contrast_and_width": 0.0015934153081013243,
+     "complex_contrast": 9.202587122338228,
+     "complex_contrast_and_width": 9.202673040423772
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.00043833587207850217,
+     "contrast_and_width": 0.0005341475646621967,
+     "complex_contrast": 0.13415173264548916,
+     "complex_contrast_and_width": 0.13422843586283678
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.00043833587207862273,
+     "contrast_and_width": 0.0005341475646621967,
+     "complex_contrast": 0.13415173264548916,
+     "complex_contrast_and_width": 0.1342284358628376
+    }
+   },
+   {
+    "kind": "boundary",
+    "x_um": -5000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0008668947162000695,
+     "contrast_and_width": 0.005374834781125888,
+     "complex_contrast": 8.043960226760046,
+     "complex_contrast_and_width": 8.04448776467368
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0008668947162621358,
+     "contrast_and_width": 0.005374834781339944,
+     "complex_contrast": 8.043960226784913,
+     "complex_contrast_and_width": 8.044487764698442
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 1.961126694765222e-05,
+     "contrast_and_width": 9.129593530170043e-05,
+     "complex_contrast": 0.0867144079666727,
+     "complex_contrast_and_width": 0.08680460720298992
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 1.961126694765222e-05,
+     "contrast_and_width": 9.129593530218257e-05,
+     "complex_contrast": 0.08671440796667387,
+     "complex_contrast_and_width": 0.08680460720299112
+    }
+   },
+   {
+    "kind": "boundary",
+    "x_um": 0.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0,
+     "contrast_and_width": 0.0,
+     "complex_contrast": 0.0,
+     "complex_contrast_and_width": 0.0
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0,
+     "contrast_and_width": 0.0,
+     "complex_contrast": 0.0,
+     "complex_contrast_and_width": 0.0
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.0,
+     "contrast_and_width": 0.0,
+     "complex_contrast": 0.0,
+     "complex_contrast_and_width": 0.0
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.0,
+     "contrast_and_width": 0.0,
+     "complex_contrast": 0.0,
+     "complex_contrast_and_width": 0.0
+    }
+   },
+   {
+    "kind": "boundary",
+    "x_um": 5000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.000866894715772355,
+     "contrast_and_width": 0.005374834780288563,
+     "complex_contrast": 8.043960226700488,
+     "complex_contrast_and_width": 8.044487764613734
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0008668947158456293,
+     "contrast_and_width": 0.005374834780643599,
+     "complex_contrast": 8.043960226718745,
+     "complex_contrast_and_width": 8.04448776463202
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 1.961126694765222e-05,
+     "contrast_and_width": 9.129593530121827e-05,
+     "complex_contrast": 0.08671440796667103,
+     "complex_contrast_and_width": 0.08680460720298885
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 1.961126694765222e-05,
+     "contrast_and_width": 9.129593530121827e-05,
+     "complex_contrast": 0.08671440796667103,
+     "complex_contrast_and_width": 0.08680460720298921
+    }
+   },
+   {
+    "kind": "boundary",
+    "x_um": 10000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0007421613786705529,
+     "contrast_and_width": 0.0015934153078874427,
+     "complex_contrast": 9.202587122300038,
+     "complex_contrast_and_width": 9.20267304038558
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0007421613787534709,
+     "contrast_and_width": 0.0015934153081688027,
+     "complex_contrast": 9.202587122304266,
+     "complex_contrast_and_width": 9.202673040389817
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.00043833587207862273,
+     "contrast_and_width": 0.0005341475646621967,
+     "complex_contrast": 0.13415173264548916,
+     "complex_contrast_and_width": 0.13422843586283664
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.00043833587207862273,
+     "contrast_and_width": 0.0005341475646621967,
+     "complex_contrast": 0.13415173264548916,
+     "complex_contrast_and_width": 0.13422843586283664
+    }
+   },
+   {
+    "kind": "boundary",
+    "x_um": 15000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0016111597769341082,
+     "contrast_and_width": 0.006654106518041153,
+     "complex_contrast": 9.649351481429552,
+     "complex_contrast_and_width": 9.650265351874943
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0016111597769595328,
+     "contrast_and_width": 0.006654106518198699,
+     "complex_contrast": 9.64935148143393,
+     "complex_contrast_and_width": 9.650265351879318
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.00035888194778899455,
+     "contrast_and_width": 0.0005583109472001144,
+     "complex_contrast": 0.03628836911812215,
+     "complex_contrast_and_width": 0.03646947781656881
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.00035888194778899455,
+     "contrast_and_width": 0.0005583109472001144,
+     "complex_contrast": 0.03628836911812215,
+     "complex_contrast_and_width": 0.03646947781656881
+    }
+   },
+   {
+    "kind": "boundary",
+    "x_um": 20000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0011697252042679365,
+     "contrast_and_width": 0.0102157427768187,
+     "complex_contrast": 12.218872481945967,
+     "complex_contrast_and_width": 12.220333380434202
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0011697252042822772,
+     "contrast_and_width": 0.010215742776966255,
+     "complex_contrast": 12.218872481949937,
+     "complex_contrast_and_width": 12.220333380438174
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 1.638570570298733e-08,
+     "contrast_and_width": 0.0001586467297292777,
+     "complex_contrast": 0.011995130164934482,
+     "complex_contrast_and_width": 0.01215243586910704
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 1.638570570298733e-08,
+     "contrast_and_width": 0.0001586467297292777,
+     "complex_contrast": 0.011995130164934482,
+     "complex_contrast_and_width": 0.01215243586910704
+    }
+   },
+   {
+    "kind": "boundary",
+    "x_um": 25000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.00058803058438555,
+     "contrast_and_width": 0.012176893565297714,
+     "complex_contrast": 15.168396642794686,
+     "complex_contrast_and_width": 15.169528573886973
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0005880305844032671,
+     "contrast_and_width": 0.012176893565593774,
+     "complex_contrast": 15.168396642806295,
+     "complex_contrast_and_width": 15.16952857389862
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 2.0499519797575082e-07,
+     "contrast_and_width": 0.00014780923426962767,
+     "complex_contrast": 0.004997654766662316,
+     "complex_contrast_and_width": 0.005144648103177609
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 2.0499519857845544e-07,
+     "contrast_and_width": 0.00014780923427023035,
+     "complex_contrast": 0.004997654766662677,
+     "complex_contrast_and_width": 0.00514464810317797
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": -25000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.004926578549321067,
+     "contrast_and_width": 0.19595812284506417,
+     "complex_contrast": 17.384831137631863,
+     "complex_contrast_and_width": 17.39006311232682
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.004926578549336719,
+     "contrast_and_width": 0.19595812284583097,
+     "complex_contrast": 17.384831137638198,
+     "complex_contrast_and_width": 17.390063112333035
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.004903371576725138,
+     "contrast_and_width": 0.1874121306093447,
+     "complex_contrast": 17.197602604440547,
+     "complex_contrast_and_width": 17.202805015786353
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.004903371576725138,
+     "contrast_and_width": 0.18741213060934794,
+     "complex_contrast": 17.197602604440796,
+     "complex_contrast_and_width": 17.2028050157866
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": -20000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.005060952983813537,
+     "contrast_and_width": 0.08251240493990242,
+     "complex_contrast": 13.900566487420962,
+     "complex_contrast_and_width": 13.905740203079894
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.005060952983835571,
+     "contrast_and_width": 0.08251240494044186,
+     "complex_contrast": 13.900566487428275,
+     "complex_contrast_and_width": 13.905740203087202
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.0056659018148789,
+     "contrast_and_width": 0.08289352809256342,
+     "complex_contrast": 13.439016966349403,
+     "complex_contrast_and_width": 13.445145871862202
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.0056659018148792605,
+     "contrast_and_width": 0.08289352809256342,
+     "complex_contrast": 13.43901696634945,
+     "complex_contrast_and_width": 13.445145871862273
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": -15000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0029693830133802977,
+     "contrast_and_width": 0.02366265889729233,
+     "complex_contrast": 11.235493425352207,
+     "complex_contrast_and_width": 11.2378702099005
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.00296938301342824,
+     "contrast_and_width": 0.023662658897722,
+     "complex_contrast": 11.235493425357992,
+     "complex_contrast_and_width": 11.237870209906317
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.005766965721391154,
+     "contrast_and_width": 0.028816142646173708,
+     "complex_contrast": 9.161051790069667,
+     "complex_contrast_and_width": 9.167703577273404
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.005766965721391636,
+     "contrast_and_width": 0.028816142646174187,
+     "complex_contrast": 9.161051790069683,
+     "complex_contrast_and_width": 9.16770357727342
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": -10000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0006394464460847207,
+     "contrast_and_width": 0.0025996012325405146,
+     "complex_contrast": 10.490433849888388,
+     "complex_contrast_and_width": 10.490628247369932
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0006394464460956883,
+     "contrast_and_width": 0.0025996012326007494,
+     "complex_contrast": 10.490433849895876,
+     "complex_contrast_and_width": 10.490628247377423
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.004571728200814112,
+     "contrast_and_width": 0.009202506711565172,
+     "complex_contrast": 4.837557859194936,
+     "complex_contrast_and_width": 4.843849830639545
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.004571728200814112,
+     "contrast_and_width": 0.009202506711565894,
+     "complex_contrast": 4.837557859194941,
+     "complex_contrast_and_width": 4.843849830639548
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": -5000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 3.177713311872784e-05,
+     "contrast_and_width": 0.0021112787577322097,
+     "complex_contrast": 8.298024880213209,
+     "complex_contrast_and_width": 8.322953112482455
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 3.17771331234289e-05,
+     "contrast_and_width": 0.002111278757860282,
+     "complex_contrast": 8.29802488022543,
+     "complex_contrast_and_width": 8.322953112494817
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.0018655626824734745,
+     "contrast_and_width": 0.002330107804167006,
+     "complex_contrast": 1.392932398755962,
+     "complex_contrast_and_width": 1.3967179644003014
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.0018655626824734745,
+     "contrast_and_width": 0.002330107804167849,
+     "complex_contrast": 1.392932398755963,
+     "complex_contrast_and_width": 1.396717964400302
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": 0.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0,
+     "contrast_and_width": 0.0,
+     "complex_contrast": 0.0,
+     "complex_contrast_and_width": 0.0
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0,
+     "contrast_and_width": 0.0,
+     "complex_contrast": 0.0,
+     "complex_contrast_and_width": 0.0
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.0,
+     "contrast_and_width": 0.0,
+     "complex_contrast": 0.0,
+     "complex_contrast_and_width": 0.0
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.0,
+     "contrast_and_width": 0.0,
+     "complex_contrast": 0.0,
+     "complex_contrast_and_width": 0.0
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": 5000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 3.177713305279243e-05,
+     "contrast_and_width": 0.0021112787581366687,
+     "complex_contrast": 8.298024880126583,
+     "complex_contrast_and_width": 8.32295311239858
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 3.177713305978375e-05,
+     "contrast_and_width": 0.0021112787583190793,
+     "complex_contrast": 8.298024880136989,
+     "complex_contrast_and_width": 8.322953112408753
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.0018655626824734745,
+     "contrast_and_width": 0.002330107804167247,
+     "complex_contrast": 1.3929323987559248,
+     "complex_contrast_and_width": 1.3967179644002636
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.0018655626824734745,
+     "contrast_and_width": 0.002330107804167849,
+     "complex_contrast": 1.392932398755926,
+     "complex_contrast_and_width": 1.3967179644002647
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": 10000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.0006394464460642319,
+     "contrast_and_width": 0.0025996012324306476,
+     "complex_contrast": 10.490433849855494,
+     "complex_contrast_and_width": 10.490628247337046
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.0006394464461053303,
+     "contrast_and_width": 0.002599601232677849,
+     "complex_contrast": 10.490433849857723,
+     "complex_contrast_and_width": 10.4906282473393
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.004571728200814112,
+     "contrast_and_width": 0.009202506711565053,
+     "complex_contrast": 4.837557859195012,
+     "complex_contrast_and_width": 4.843849830639622
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.004571728200814112,
+     "contrast_and_width": 0.009202506711565894,
+     "complex_contrast": 4.837557859195017,
+     "complex_contrast_and_width": 4.843849830639629
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": 15000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.002969383013453657,
+     "contrast_and_width": 0.023662658897673328,
+     "complex_contrast": 11.235493425324023,
+     "complex_contrast_and_width": 11.237870209872423
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.002969383013507261,
+     "contrast_and_width": 0.02366265889816606,
+     "complex_contrast": 11.235493425329173,
+     "complex_contrast_and_width": 11.237870209877547
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.005766965721391154,
+     "contrast_and_width": 0.028816142646172268,
+     "complex_contrast": 9.16105179006988,
+     "complex_contrast_and_width": 9.167703577273628
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.005766965721391636,
+     "contrast_and_width": 0.028816142646172268,
+     "complex_contrast": 9.161051790069893,
+     "complex_contrast_and_width": 9.167703577273649
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": 20000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.005060952983992211,
+     "contrast_and_width": 0.0825124049423089,
+     "complex_contrast": 13.900566487376576,
+     "complex_contrast_and_width": 13.905740203035503
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.005060952984007985,
+     "contrast_and_width": 0.08251240494263888,
+     "complex_contrast": 13.900566487379697,
+     "complex_contrast_and_width": 13.905740203038697
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.0056659018148792605,
+     "contrast_and_width": 0.08289352809256331,
+     "complex_contrast": 13.439016966348408,
+     "complex_contrast_and_width": 13.445145871861207
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.0056659018148792605,
+     "contrast_and_width": 0.08289352809256342,
+     "complex_contrast": 13.439016966348486,
+     "complex_contrast_and_width": 13.445145871861282
+    }
+   },
+   {
+    "kind": "blob",
+    "x_um": 25000.0,
+    "cost_db": {
+     "known": 0.0,
+     "contrast": 0.004926578549268449,
+     "contrast_and_width": 0.1959581228435469,
+     "complex_contrast": 17.38483113764486,
+     "complex_contrast_and_width": 17.390063112339746
+    },
+    "cost_db_max": {
+     "known": 0.0,
+     "contrast": 0.004926578549279888,
+     "contrast_and_width": 0.19595812284411,
+     "complex_contrast": 17.384831137647886,
+     "complex_contrast_and_width": 17.390063112342762
+    },
+    "cost_db_no_null": {
+     "known": 0.0,
+     "contrast": 0.004903371576725138,
+     "contrast_and_width": 0.18741213060934214,
+     "complex_contrast": 17.19760260443698,
+     "complex_contrast_and_width": 17.2028050157828
+    },
+    "cost_db_no_null_max": {
+     "known": 0.0,
+     "contrast": 0.004903371576725138,
+     "contrast_and_width": 0.1874121306093433,
+     "complex_contrast": 17.197602604437133,
+     "complex_contrast_and_width": 17.202805015782936
+    }
+   }
+  ]
+ },
+ "records": [
+  {
+   "seed": 1000,
+   "rows": [
+    {
+     "kind": "boundary",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305843994102,
+      "contrast_and_width": 0.012176893565444722,
+      "complex_contrast": 15.168396642784126,
+      "complex_contrast_and_width": 15.169528573876548
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923427023035,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0011697252041849061,
+      "contrast_and_width": 0.010215742776070577,
+      "complex_contrast": 12.218872481956609,
+      "complex_contrast_and_width": 12.220333380444846
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164933521,
+      "complex_contrast_and_width": 0.01215243586910608
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597769142266,
+      "contrast_and_width": 0.006654106517961838,
+      "complex_contrast": 9.649351481446018,
+      "complex_contrast_and_width": 9.650265351891337
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613787390086,
+      "contrast_and_width": 0.0015934153081013243,
+      "complex_contrast": 9.20258712232727,
+      "complex_contrast_and_width": 9.202673040412813
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947162621358,
+      "contrast_and_width": 0.005374834781339944,
+      "complex_contrast": 8.043960226764517,
+      "complex_contrast_and_width": 8.044487764678104
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530218257e-05,
+      "complex_contrast": 0.08671440796667292,
+      "complex_contrast_and_width": 0.08680460720299016
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947158456293,
+      "contrast_and_width": 0.005374834780643599,
+      "complex_contrast": 8.043960226705956,
+      "complex_contrast_and_width": 8.044487764619317
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667103,
+      "complex_contrast_and_width": 0.08680460720298827
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613786368073,
+      "contrast_and_width": 0.0015934153077735733,
+      "complex_contrast": 9.202587122304266,
+      "complex_contrast_and_width": 9.202673040389817
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597768997668,
+      "contrast_and_width": 0.006654106517861701,
+      "complex_contrast": 9.649351481426715,
+      "complex_contrast_and_width": 9.65026535187211
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0011697252042629958,
+      "contrast_and_width": 0.010215742776820023,
+      "complex_contrast": 12.218872481947509,
+      "complex_contrast_and_width": 12.220333380435743
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164934482,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305843656633,
+      "contrast_and_width": 0.012176893565009105,
+      "complex_contrast": 15.16839664279981,
+      "complex_contrast_and_width": 15.169528573892064
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923426926606,
+      "complex_contrast": 0.004997654766661714,
+      "complex_contrast_and_width": 0.005144648103177007
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549310712,
+      "contrast_and_width": 0.19595812284464278,
+      "complex_contrast": 17.384831137631974,
+      "complex_contrast_and_width": 17.390063112326878
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.1874121306093433,
+      "complex_contrast": 17.197602604440604,
+      "complex_contrast_and_width": 17.20280501578641
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0050609529838105275,
+      "contrast_and_width": 0.08251240493978143,
+      "complex_contrast": 13.900566487418624,
+      "complex_contrast_and_width": 13.905740203077556
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005665901814878298,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966349422,
+      "complex_contrast_and_width": 13.445145871862263
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0029693830133694565,
+      "contrast_and_width": 0.023662658897216565,
+      "complex_contrast": 11.23549342535329,
+      "complex_contrast_and_width": 11.237870209901576
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721391636,
+      "contrast_and_width": 0.028816142646174187,
+      "complex_contrast": 9.161051790069644,
+      "complex_contrast_and_width": 9.167703577273393
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460956883,
+      "contrast_and_width": 0.0025996012326007494,
+      "complex_contrast": 10.490433849884848,
+      "complex_contrast_and_width": 10.490628247366395
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.837557859194938,
+      "complex_contrast_and_width": 4.8438498306395426
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.17771331234289e-05,
+      "contrast_and_width": 0.00211127875775233,
+      "complex_contrast": 8.298024880219074,
+      "complex_contrast_and_width": 8.3229531124883
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.392932398755962,
+      "complex_contrast_and_width": 1.3967179644003005
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.177713305303351e-05,
+      "contrast_and_width": 0.0021112787582371513,
+      "complex_contrast": 8.298024880124308,
+      "complex_contrast_and_width": 8.322953112395865
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.002330107804167849,
+      "complex_contrast": 1.392932398755924,
+      "complex_contrast_and_width": 1.3967179644002634
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460445865,
+      "contrast_and_width": 0.002599601232315479,
+      "complex_contrast": 10.490433849857723,
+      "complex_contrast_and_width": 10.4906282473393
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.837557859195015,
+      "complex_contrast_and_width": 4.843849830639625
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0029693830133954756,
+      "contrast_and_width": 0.02366265889714559,
+      "complex_contrast": 11.235493425321641,
+      "complex_contrast_and_width": 11.237870209870076
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721391636,
+      "contrast_and_width": 0.028816142646172268,
+      "complex_contrast": 9.161051790069884,
+      "complex_contrast_and_width": 9.167703577273636
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952984007985,
+      "contrast_and_width": 0.08251240494263888,
+      "complex_contrast": 13.900566487379557,
+      "complex_contrast_and_width": 13.905740203038434
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966348397,
+      "complex_contrast_and_width": 13.445145871861206
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549248102,
+      "contrast_and_width": 0.1959581228427144,
+      "complex_contrast": 17.384831137644735,
+      "complex_contrast_and_width": 17.39006311233957
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.1874121306093424,
+      "complex_contrast": 17.197602604436984,
+      "complex_contrast_and_width": 17.202805015782822
+     }
+    }
+   ]
+  },
+  {
+   "seed": 1001,
+   "rows": [
+    {
+     "kind": "boundary",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305844148374,
+      "contrast_and_width": 0.012176893565690898,
+      "complex_contrast": 15.168396642772723,
+      "complex_contrast_and_width": 15.169528573865211
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519857845544e-07,
+      "contrast_and_width": 0.00014780923427023035,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001169725204182978,
+      "contrast_and_width": 0.010215742776033057,
+      "complex_contrast": 12.218872481955279,
+      "complex_contrast_and_width": 12.220333380443549
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164933521,
+      "complex_contrast_and_width": 0.01215243586910608
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597769094064,
+      "contrast_and_width": 0.00665410651793873,
+      "complex_contrast": 9.649351481443265,
+      "complex_contrast_and_width": 9.650265351888589
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613787023703,
+      "contrast_and_width": 0.0015934153079798638,
+      "complex_contrast": 9.202587122337093,
+      "complex_contrast_and_width": 9.202673040422649
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947161888614,
+      "contrast_and_width": 0.005374834781042337,
+      "complex_contrast": 8.043960226778225,
+      "complex_contrast_and_width": 8.044487764691802
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667199,
+      "complex_contrast_and_width": 0.08680460720298921
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947157453592,
+      "contrast_and_width": 0.005374834780219819,
+      "complex_contrast": 8.043960226710396,
+      "complex_contrast_and_width": 8.044487764623515
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667103,
+      "complex_contrast_and_width": 0.08680460720298921
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613786628397,
+      "contrast_and_width": 0.001593415307859367,
+      "complex_contrast": 9.202587122298183,
+      "complex_contrast_and_width": 9.202673040383718
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001611159776921938,
+      "contrast_and_width": 0.006654106517979169,
+      "complex_contrast": 9.649351481430728,
+      "complex_contrast_and_width": 9.650265351876104
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001169725204265888,
+      "contrast_and_width": 0.010215742776787313,
+      "complex_contrast": 12.218872481946546,
+      "complex_contrast_and_width": 12.220333380434777
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164934482,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305843916967,
+      "contrast_and_width": 0.012176893565381255,
+      "complex_contrast": 15.168396642789357,
+      "complex_contrast_and_width": 15.169528573881557
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519857845544e-07,
+      "contrast_and_width": 0.00014780923427023035,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549313602,
+      "contrast_and_width": 0.19595812284459208,
+      "complex_contrast": 17.38483113762317,
+      "complex_contrast_and_width": 17.390063112318145
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.1874121306093433,
+      "complex_contrast": 17.19760260444042,
+      "complex_contrast_and_width": 17.20280501578622
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0050609529838105275,
+      "contrast_and_width": 0.08251240493979088,
+      "complex_contrast": 13.90056648741872,
+      "complex_contrast_and_width": 13.905740203077654
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.43901696634945,
+      "complex_contrast_and_width": 13.445145871862245
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0029693830133723474,
+      "contrast_and_width": 0.023662658897208894,
+      "complex_contrast": 11.235493425350981,
+      "complex_contrast_and_width": 11.237870209899265
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721390673,
+      "contrast_and_width": 0.028816142646173225,
+      "complex_contrast": 9.161051790069683,
+      "complex_contrast_and_width": 9.167703577273414
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460802614,
+      "contrast_and_width": 0.002599601232505338,
+      "complex_contrast": 10.490433849893035,
+      "complex_contrast_and_width": 10.49062824737459
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.8375578591949315,
+      "complex_contrast_and_width": 4.843849830639541
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.177713312246458e-05,
+      "contrast_and_width": 0.0021112787576337754,
+      "complex_contrast": 8.298024880221222,
+      "complex_contrast_and_width": 8.322953112490673
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.392932398755963,
+      "complex_contrast_and_width": 1.396717964400302
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.177713305110487e-05,
+      "contrast_and_width": 0.0021112787581051024,
+      "complex_contrast": 8.298024880126917,
+      "complex_contrast_and_width": 8.322953112399269
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.3929323987559252,
+      "complex_contrast_and_width": 1.3967179644002647
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460609778,
+      "contrast_and_width": 0.0025996012324099264,
+      "complex_contrast": 10.490433849855783,
+      "complex_contrast_and_width": 10.490628247337334
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.83755785919501,
+      "complex_contrast_and_width": 4.843849830639618
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.002969383013411858,
+      "contrast_and_width": 0.023662658897335487,
+      "complex_contrast": 11.235493425325476,
+      "complex_contrast_and_width": 11.23787020987386
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721390673,
+      "contrast_and_width": 0.028816142646172268,
+      "complex_contrast": 9.16105179006988,
+      "complex_contrast_and_width": 9.167703577273626
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952983996426,
+      "contrast_and_width": 0.08251240494235504,
+      "complex_contrast": 13.90056648737769,
+      "complex_contrast_and_width": 13.905740203036652
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256247,
+      "complex_contrast": 13.439016966348369,
+      "complex_contrast_and_width": 13.445145871861147
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0049265785492750725,
+      "contrast_and_width": 0.19595812284381686,
+      "complex_contrast": 17.38483113764576,
+      "complex_contrast_and_width": 17.390063112340556
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.18741213060934148,
+      "complex_contrast": 17.197602604437098,
+      "complex_contrast_and_width": 17.202805015782896
+     }
+    }
+   ]
+  },
+  {
+   "seed": 1002,
+   "rows": [
+    {
+     "kind": "boundary",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305844235151,
+      "contrast_and_width": 0.012176893565822643,
+      "complex_contrast": 15.168396642781117,
+      "complex_contrast_and_width": 15.169528573873539
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923426926606,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001169725204182978,
+      "contrast_and_width": 0.010215742776009966,
+      "complex_contrast": 12.218872481954747,
+      "complex_contrast_and_width": 12.220333380442982
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164933521,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597769325418,
+      "contrast_and_width": 0.006654106518075455,
+      "complex_contrast": 9.649351481439277,
+      "complex_contrast_and_width": 9.650265351884602
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613787120119,
+      "contrast_and_width": 0.001593415308009747,
+      "complex_contrast": 9.202587122329568,
+      "complex_contrast_and_width": 9.202673040415124
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947161609014,
+      "contrast_and_width": 0.0053748347810981985,
+      "complex_contrast": 8.043960226744547,
+      "complex_contrast_and_width": 8.044487764658353
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530218257e-05,
+      "complex_contrast": 0.08671440796667292,
+      "complex_contrast_and_width": 0.08680460720299016
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947157347538,
+      "contrast_and_width": 0.0053748347800609015,
+      "complex_contrast": 8.043960226699602,
+      "complex_contrast_and_width": 8.044487764612727
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667103,
+      "complex_contrast_and_width": 0.08680460720298921
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613786609113,
+      "contrast_and_width": 0.0015934153078497272,
+      "complex_contrast": 9.202587122299736,
+      "complex_contrast_and_width": 9.202673040385278
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597769556771,
+      "contrast_and_width": 0.006654106518140929,
+      "complex_contrast": 9.649351481428855,
+      "complex_contrast_and_width": 9.650265351874225
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001169725204269744,
+      "contrast_and_width": 0.010215742776836376,
+      "complex_contrast": 12.218872481944228,
+      "complex_contrast_and_width": 12.220333380432448
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164934482,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305843897683,
+      "contrast_and_width": 0.012176893565351444,
+      "complex_contrast": 15.168396642788174,
+      "complex_contrast_and_width": 15.169528573880529
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519857845544e-07,
+      "contrast_and_width": 0.00014780923427023035,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549324197,
+      "contrast_and_width": 0.1959581228451,
+      "complex_contrast": 17.38483113762949,
+      "complex_contrast_and_width": 17.390063112324516
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.18741213060934425,
+      "complex_contrast": 17.19760260444034,
+      "complex_contrast_and_width": 17.202805015786147
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952983801858,
+      "contrast_and_width": 0.08251240493962246,
+      "complex_contrast": 13.900566487417251,
+      "complex_contrast_and_width": 13.905740203076217
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966349405,
+      "complex_contrast_and_width": 13.445145871862167
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.002969383013419567,
+      "contrast_and_width": 0.02366265889761554,
+      "complex_contrast": 11.23549342534756,
+      "complex_contrast_and_width": 11.237870209895872
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721391636,
+      "contrast_and_width": 0.028816142646174187,
+      "complex_contrast": 9.16105179006966,
+      "complex_contrast_and_width": 9.167703577273391
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460802614,
+      "contrast_and_width": 0.0025996012325140115,
+      "complex_contrast": 10.49043384988709,
+      "complex_contrast_and_width": 10.49062824736865
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.837557859194938,
+      "complex_contrast_and_width": 4.843849830639548
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.177713310607113e-05,
+      "contrast_and_width": 0.0021112787578458246,
+      "complex_contrast": 8.298024880217547,
+      "complex_contrast_and_width": 8.322953112485894
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.002330107804167849,
+      "complex_contrast": 1.392932398755962,
+      "complex_contrast_and_width": 1.396717964400302
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.177713305881943e-05,
+      "contrast_and_width": 0.0021112787579344993,
+      "complex_contrast": 8.298024880118795,
+      "complex_contrast_and_width": 8.322953112391565
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.3929323987559252,
+      "complex_contrast_and_width": 1.3967179644002627
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460648344,
+      "contrast_and_width": 0.0025996012324263104,
+      "complex_contrast": 10.490433849856188,
+      "complex_contrast_and_width": 10.490628247337748
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.837557859195017,
+      "complex_contrast_and_width": 4.843849830639629
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.002969383013458114,
+      "contrast_and_width": 0.023662658897712414,
+      "complex_contrast": 11.235493425321897,
+      "complex_contrast_and_width": 11.2378702098703
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721391636,
+      "contrast_and_width": 0.028816142646172268,
+      "complex_contrast": 9.16105179006988,
+      "complex_contrast_and_width": 9.167703577273612
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952983992573,
+      "contrast_and_width": 0.08251240494228028,
+      "complex_contrast": 13.90056648737523,
+      "complex_contrast_and_width": 13.905740203034174
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966348413,
+      "complex_contrast_and_width": 13.445145871861206
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549273145,
+      "contrast_and_width": 0.1959581228438279,
+      "complex_contrast": 17.384831137647595,
+      "complex_contrast_and_width": 17.39006311234251
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.1874121306093433,
+      "complex_contrast": 17.197602604436906,
+      "complex_contrast_and_width": 17.202805015782744
+     }
+    }
+   ]
+  },
+  {
+   "seed": 1003,
+   "rows": [
+    {
+     "kind": "boundary",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305844051955,
+      "contrast_and_width": 0.012176893565596661,
+      "complex_contrast": 15.168396642797413,
+      "complex_contrast_and_width": 15.169528573889838
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923427023035,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001169725204195511,
+      "contrast_and_width": 0.01021574277620238,
+      "complex_contrast": 12.218872481958392,
+      "complex_contrast_and_width": 12.22033338044664
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164933521,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597768843433,
+      "contrast_and_width": 0.006654106517802968,
+      "complex_contrast": 9.649351481441496,
+      "complex_contrast_and_width": 9.6502653518868
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613787255102,
+      "contrast_and_width": 0.0015934153080637294,
+      "complex_contrast": 9.202587122338228,
+      "complex_contrast_and_width": 9.202673040423772
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.1342284358628376
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947161927179,
+      "contrast_and_width": 0.005374834781049078,
+      "complex_contrast": 8.04396022676293,
+      "complex_contrast_and_width": 8.044487764676521
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667199,
+      "complex_contrast_and_width": 0.08680460720298921
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947157993508,
+      "contrast_and_width": 0.005374834780380662,
+      "complex_contrast": 8.043960226718745,
+      "complex_contrast_and_width": 8.04448776463202
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667103,
+      "complex_contrast_and_width": 0.08680460720298827
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613786387355,
+      "contrast_and_width": 0.001593415307783213,
+      "complex_contrast": 9.20258712229803,
+      "complex_contrast_and_width": 9.20267304038358
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597769412173,
+      "contrast_and_width": 0.006654106518068715,
+      "complex_contrast": 9.649351481427221,
+      "complex_contrast_and_width": 9.650265351872612
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0011697252042822772,
+      "contrast_and_width": 0.010215742776966255,
+      "complex_contrast": 12.218872481949937,
+      "complex_contrast_and_width": 12.220333380438174
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164934482,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305843714485,
+      "contrast_and_width": 0.012176893565051417,
+      "complex_contrast": 15.168396642785405,
+      "complex_contrast_and_width": 15.169528573877741
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923426926606,
+      "complex_contrast": 0.004997654766661714,
+      "complex_contrast_and_width": 0.005144648103177007
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0049265785493203445,
+      "contrast_and_width": 0.1959581228452244,
+      "complex_contrast": 17.384831137638198,
+      "complex_contrast_and_width": 17.390063112333035
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.18741213060934425,
+      "complex_contrast": 17.197602604440604,
+      "complex_contrast_and_width": 17.202805015786367
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952983835571,
+      "contrast_and_width": 0.08251240494044186,
+      "complex_contrast": 13.900566487427994,
+      "complex_contrast_and_width": 13.90574020308689
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005665901814878298,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966349378,
+      "complex_contrast_and_width": 13.445145871862184
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.002969383013348256,
+      "contrast_and_width": 0.02366265889701995,
+      "complex_contrast": 11.235493425354008,
+      "complex_contrast_and_width": 11.237870209902297
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721390673,
+      "contrast_and_width": 0.028816142646173225,
+      "complex_contrast": 9.16105179006967,
+      "complex_contrast_and_width": 9.16770357727342
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460870106,
+      "contrast_and_width": 0.002599601232554489,
+      "complex_contrast": 10.490433849895876,
+      "complex_contrast_and_width": 10.490628247377423
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711565894,
+      "complex_contrast": 4.837557859194935,
+      "complex_contrast_and_width": 4.843849830639548
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.177713312150026e-05,
+      "contrast_and_width": 0.0021112787577282337,
+      "complex_contrast": 8.298024880217858,
+      "complex_contrast_and_width": 8.322953112487122
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.392932398755963,
+      "complex_contrast_and_width": 1.396717964400302
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.1777133054962146e-05,
+      "contrast_and_width": 0.0021112787581051024,
+      "complex_contrast": 8.298024880130455,
+      "complex_contrast_and_width": 8.322953112402466
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.3929323987559243,
+      "complex_contrast_and_width": 1.3967179644002643
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460445865,
+      "contrast_and_width": 0.002599601232313552,
+      "complex_contrast": 10.490433849856267,
+      "complex_contrast_and_width": 10.490628247337824
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.837557859195012,
+      "complex_contrast_and_width": 4.84384983063962
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.00296938301347546,
+      "contrast_and_width": 0.023662658897836135,
+      "complex_contrast": 11.235493425319511,
+      "complex_contrast_and_width": 11.237870209867907
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721390673,
+      "contrast_and_width": 0.028816142646172268,
+      "complex_contrast": 9.161051790069887,
+      "complex_contrast_and_width": 9.167703577273631
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.00506095298399161,
+      "contrast_and_width": 0.08251240494229636,
+      "complex_contrast": 13.900566487373185,
+      "complex_contrast_and_width": 13.905740203032106
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966348486,
+      "complex_contrast_and_width": 13.445145871861282
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.00492657854925388,
+      "contrast_and_width": 0.19595812284279002,
+      "complex_contrast": 17.384831137641413,
+      "complex_contrast_and_width": 17.390063112336364
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.18741213060934148,
+      "complex_contrast": 17.197602604436906,
+      "complex_contrast_and_width": 17.202805015782744
+     }
+    }
+   ]
+  },
+  {
+   "seed": 1004,
+   "rows": [
+    {
+     "kind": "boundary",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305844100165,
+      "contrast_and_width": 0.012176893565614931,
+      "complex_contrast": 15.168396642784888,
+      "complex_contrast_and_width": 15.169528573877411
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923426926606,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0011697252041916546,
+      "contrast_and_width": 0.01021574277609078,
+      "complex_contrast": 12.218872481957497,
+      "complex_contrast_and_width": 12.220333380445744
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164933521,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597769315777,
+      "contrast_and_width": 0.006654106518062938,
+      "complex_contrast": 9.64935148143522,
+      "complex_contrast_and_width": 9.650265351880575
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613786975494,
+      "contrast_and_width": 0.0015934153079779356,
+      "complex_contrast": 9.202587122326653,
+      "complex_contrast_and_width": 9.202673040412185
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0004383358720776585,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947161878973,
+      "contrast_and_width": 0.005374834781072193,
+      "complex_contrast": 8.043960226741442,
+      "complex_contrast_and_width": 8.044487764655074
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667199,
+      "complex_contrast_and_width": 0.08680460720298921
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.000866894715715471,
+      "contrast_and_width": 0.005374834780161068,
+      "complex_contrast": 8.043960226688045,
+      "complex_contrast_and_width": 8.04448776460129
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667103,
+      "complex_contrast_and_width": 0.08680460720298921
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613786464488,
+      "contrast_and_width": 0.0015934153078034567,
+      "complex_contrast": 9.202587122302821,
+      "complex_contrast_and_width": 9.20267304038836
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597769595328,
+      "contrast_and_width": 0.006654106518198699,
+      "complex_contrast": 9.64935148143393,
+      "complex_contrast_and_width": 9.650265351879318
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0011697252042745644,
+      "contrast_and_width": 0.010215742776863315,
+      "complex_contrast": 12.21887248194426,
+      "complex_contrast_and_width": 12.220333380432507
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164934482,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305843926609,
+      "contrast_and_width": 0.012176893565409143,
+      "complex_contrast": 15.168396642806295,
+      "complex_contrast_and_width": 15.16952857389862
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519857845544e-07,
+      "contrast_and_width": 0.00014780923427023035,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549331903,
+      "contrast_and_width": 0.19595812284559777,
+      "complex_contrast": 17.384831137634475,
+      "complex_contrast_and_width": 17.39006311232946
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.18741213060934425,
+      "complex_contrast": 17.19760260444049,
+      "complex_contrast_and_width": 17.202805015786332
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.00506095298379319,
+      "contrast_and_width": 0.08251240493957232,
+      "complex_contrast": 13.900566487419981,
+      "complex_contrast_and_width": 13.905740203078915
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966349406,
+      "complex_contrast_and_width": 13.445145871862216
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0029693830134031847,
+      "contrast_and_width": 0.0236626588974688,
+      "complex_contrast": 11.2354934253443,
+      "complex_contrast_and_width": 11.23787020989254
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721390673,
+      "contrast_and_width": 0.028816142646173225,
+      "complex_contrast": 9.161051790069674,
+      "complex_contrast_and_width": 9.16770357727342
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460638702,
+      "contrast_and_width": 0.0025996012324301654,
+      "complex_contrast": 10.49043384988525,
+      "complex_contrast_and_width": 10.490628247366782
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711565894,
+      "complex_contrast": 4.837557859194941,
+      "complex_contrast_and_width": 4.843849830639547
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.1777133118607294e-05,
+      "contrast_and_width": 0.0021112787577378723,
+      "complex_contrast": 8.29802488019549,
+      "complex_contrast_and_width": 8.322953112465168
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.3929323987559616,
+      "complex_contrast_and_width": 1.3967179644003005
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.1777133042425984e-05,
+      "contrast_and_width": 0.002111278758218838,
+      "complex_contrast": 8.29802488011975,
+      "complex_contrast_and_width": 8.322953112391833
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.002330107804167849,
+      "complex_contrast": 1.392932398755926,
+      "complex_contrast_and_width": 1.3967179644002643
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460523,
+      "contrast_and_width": 0.0025996012323578842,
+      "complex_contrast": 10.490433849857615,
+      "complex_contrast_and_width": 10.490628247339162
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.83755785919501,
+      "complex_contrast_and_width": 4.843849830639623
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.002969383013507261,
+      "contrast_and_width": 0.02366265889816606,
+      "complex_contrast": 11.235493425329173,
+      "complex_contrast_and_width": 11.237870209877547
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721390673,
+      "contrast_and_width": 0.028816142646172268,
+      "complex_contrast": 9.161051790069875,
+      "complex_contrast_and_width": 9.167703577273626
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952984000278,
+      "contrast_and_width": 0.08251240494243545,
+      "complex_contrast": 13.900566487376464,
+      "complex_contrast_and_width": 13.905740203035373
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966348383,
+      "complex_contrast_and_width": 13.445145871861177
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549279888,
+      "contrast_and_width": 0.19595812284411,
+      "complex_contrast": 17.384831137647886,
+      "complex_contrast_and_width": 17.390063112342762
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.18741213060934148,
+      "complex_contrast": 17.197602604436945,
+      "complex_contrast_and_width": 17.202805015782744
+     }
+    }
+   ]
+  },
+  {
+   "seed": 1005,
+   "rows": [
+    {
+     "kind": "boundary",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305844264078,
+      "contrast_and_width": 0.012176893565844761,
+      "complex_contrast": 15.168396642771354,
+      "complex_contrast_and_width": 15.169528573863722
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923427023035,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001169725204180086,
+      "contrast_and_width": 0.01021574277603883,
+      "complex_contrast": 12.218872481957865,
+      "complex_contrast_and_width": 12.220333380446158
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164933521,
+      "complex_contrast_and_width": 0.01215243586910608
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001611159776896875,
+      "contrast_and_width": 0.0066541065178645905,
+      "complex_contrast": 9.649351481445782,
+      "complex_contrast_and_width": 9.65026535189112
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613787303309,
+      "contrast_and_width": 0.001593415308080117,
+      "complex_contrast": 9.202587122326852,
+      "complex_contrast_and_width": 9.202673040412387
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947161782558,
+      "contrast_and_width": 0.005374834781007663,
+      "complex_contrast": 8.043960226784913,
+      "complex_contrast_and_width": 8.044487764698442
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667292,
+      "complex_contrast_and_width": 0.08680460720299016
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947157656061,
+      "contrast_and_width": 0.005374834780317096,
+      "complex_contrast": 8.043960226696354,
+      "complex_contrast_and_width": 8.044487764609752
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667103,
+      "complex_contrast_and_width": 0.08680460720298827
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613787534709,
+      "contrast_and_width": 0.0015934153081688027,
+      "complex_contrast": 9.202587122302372,
+      "complex_contrast_and_width": 9.202673040387884
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001611159776922902,
+      "contrast_and_width": 0.006654106517975318,
+      "complex_contrast": 9.649351481428429,
+      "complex_contrast_and_width": 9.650265351873855
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0011697252042639598,
+      "contrast_and_width": 0.01021574277678154,
+      "complex_contrast": 12.21887248194568,
+      "complex_contrast_and_width": 12.22033338043387
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164934482,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305844032671,
+      "contrast_and_width": 0.012176893565593774,
+      "complex_contrast": 15.168396642799088,
+      "complex_contrast_and_width": 15.169528573891345
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923426926606,
+      "complex_contrast": 0.004997654766661714,
+      "complex_contrast_and_width": 0.005144648103177007
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549336719,
+      "contrast_and_width": 0.19595812284583097,
+      "complex_contrast": 17.384831137632567,
+      "complex_contrast_and_width": 17.390063112327507
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.18741213060934794,
+      "complex_contrast": 17.197602604440682,
+      "complex_contrast_and_width": 17.202805015786524
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952983832681,
+      "contrast_and_width": 0.08251240494024506,
+      "complex_contrast": 13.90056648742322,
+      "complex_contrast_and_width": 13.90574020308216
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005665901814878298,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966349362,
+      "complex_contrast_and_width": 13.445145871862126
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.002969383013351147,
+      "contrast_and_width": 0.023662658897035293,
+      "complex_contrast": 11.235493425353187,
+      "complex_contrast_and_width": 11.237870209901498
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721390673,
+      "contrast_and_width": 0.028816142646173225,
+      "complex_contrast": 9.161051790069678,
+      "complex_contrast_and_width": 9.167703577273414
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460908674,
+      "contrast_and_width": 0.002599601232578583,
+      "complex_contrast": 10.49043384988517,
+      "complex_contrast_and_width": 10.490628247366718
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.8375578591949395,
+      "complex_contrast_and_width": 4.843849830639547
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.177713312246458e-05,
+      "contrast_and_width": 0.0021112787575441366,
+      "complex_contrast": 8.29802488022019,
+      "complex_contrast_and_width": 8.322953112489872
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.3929323987559616,
+      "complex_contrast_and_width": 1.3967179644003012
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.1777133044354624e-05,
+      "contrast_and_width": 0.0021112787583190793,
+      "complex_contrast": 8.29802488013142,
+      "complex_contrast_and_width": 8.322953112402462
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.3929323987559243,
+      "complex_contrast_and_width": 1.3967179644002627
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464461053303,
+      "contrast_and_width": 0.002599601232677849,
+      "complex_contrast": 10.490433849854718,
+      "complex_contrast_and_width": 10.490628247336243
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.83755785919501,
+      "complex_contrast_and_width": 4.843849830639623
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.002969383013458114,
+      "contrast_and_width": 0.02366265889770186,
+      "complex_contrast": 11.23549342532404,
+      "complex_contrast_and_width": 11.237870209872447
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721390673,
+      "contrast_and_width": 0.028816142646172268,
+      "complex_contrast": 9.161051790069875,
+      "complex_contrast_and_width": 9.167703577273617
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952983982941,
+      "contrast_and_width": 0.08251240494212038,
+      "complex_contrast": 13.900566487374137,
+      "complex_contrast_and_width": 13.905740203033027
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966348383,
+      "complex_contrast_and_width": 13.445145871861177
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549276999,
+      "contrast_and_width": 0.19595812284385467,
+      "complex_contrast": 17.384831137643392,
+      "complex_contrast_and_width": 17.390063112338307
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.1874121306093433,
+      "complex_contrast": 17.197602604437133,
+      "complex_contrast_and_width": 17.202805015782936
+     }
+    }
+   ]
+  },
+  {
+   "seed": 1006,
+   "rows": [
+    {
+     "kind": "boundary",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305844032671,
+      "contrast_and_width": 0.012176893565467802,
+      "complex_contrast": 15.168396642777047,
+      "complex_contrast_and_width": 15.169528573869655
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923427023035,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0011697252041868345,
+      "contrast_and_width": 0.010215742776037866,
+      "complex_contrast": 12.218872481956208,
+      "complex_contrast_and_width": 12.220333380444488
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164933521,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597769460373,
+      "contrast_and_width": 0.006654106518154409,
+      "complex_contrast": 9.64935148144858,
+      "complex_contrast_and_width": 9.650265351893895
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613787370801,
+      "contrast_and_width": 0.0015934153080926486,
+      "complex_contrast": 9.20258712231986,
+      "complex_contrast_and_width": 9.20267304040539
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947162399606,
+      "contrast_and_width": 0.005374834781230148,
+      "complex_contrast": 8.043960226767021,
+      "complex_contrast_and_width": 8.044487764680534
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530218257e-05,
+      "complex_contrast": 0.08671440796667292,
+      "complex_contrast_and_width": 0.08680460720299016
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.000866894715821526,
+      "contrast_and_width": 0.005374834780407631,
+      "complex_contrast": 8.043960226694894,
+      "complex_contrast_and_width": 8.044487764608148
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667103,
+      "complex_contrast_and_width": 0.08680460720298921
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.000742161378677302,
+      "contrast_and_width": 0.0015934153079114216,
+      "complex_contrast": 9.202587122294455,
+      "complex_contrast_and_width": 9.202673040380006
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001611159776951821,
+      "contrast_and_width": 0.006654106518146706,
+      "complex_contrast": 9.649351481432026,
+      "complex_contrast_and_width": 9.650265351877398
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0011697252042649237,
+      "contrast_and_width": 0.01021574277677192,
+      "complex_contrast": 12.218872481945038,
+      "complex_contrast_and_width": 12.220333380433273
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164934482,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305843878399,
+      "contrast_and_width": 0.01217689356532452,
+      "complex_contrast": 15.16839664278963,
+      "complex_contrast_and_width": 15.169528573881898
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923426926606,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549316491,
+      "contrast_and_width": 0.19595812284455796,
+      "complex_contrast": 17.384831137628794,
+      "complex_contrast_and_width": 17.390063112323816
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.18741213060934517,
+      "complex_contrast": 17.197602604440455,
+      "complex_contrast_and_width": 17.20280501578622
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952983800895,
+      "contrast_and_width": 0.08251240493960355,
+      "complex_contrast": 13.90056648741363,
+      "complex_contrast_and_width": 13.905740203072558
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966349344,
+      "complex_contrast_and_width": 13.445145871862154
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.00296938301342824,
+      "contrast_and_width": 0.023662658897722,
+      "complex_contrast": 11.235493425357992,
+      "complex_contrast_and_width": 11.237870209906317
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721391636,
+      "contrast_and_width": 0.028816142646174187,
+      "complex_contrast": 9.161051790069656,
+      "complex_contrast_and_width": 9.167703577273388
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460956883,
+      "contrast_and_width": 0.002599601232595931,
+      "complex_contrast": 10.490433849881525,
+      "complex_contrast_and_width": 10.490628247363066
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.837557859194934,
+      "complex_contrast_and_width": 4.843849830639546
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.177713312246458e-05,
+      "contrast_and_width": 0.0021112787577552217,
+      "complex_contrast": 8.29802488022543,
+      "complex_contrast_and_width": 8.322953112494817
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.3929323987559616,
+      "complex_contrast_and_width": 1.396717964400302
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.177713305978375e-05,
+      "contrast_and_width": 0.002111278758177392,
+      "complex_contrast": 8.298024880136989,
+      "complex_contrast_and_width": 8.322953112408753
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.002330107804167849,
+      "complex_contrast": 1.3929323987559252,
+      "complex_contrast_and_width": 1.3967179644002643
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460638702,
+      "contrast_and_width": 0.002599601232434984,
+      "complex_contrast": 10.490433849850724,
+      "complex_contrast_and_width": 10.490628247332278
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711565894,
+      "complex_contrast": 4.837557859195013,
+      "complex_contrast_and_width": 4.843849830639618
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.002969383013491842,
+      "contrast_and_width": 0.02366265889803083,
+      "complex_contrast": 11.23549342532673,
+      "complex_contrast_and_width": 11.237870209875105
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721391636,
+      "contrast_and_width": 0.028816142646172268,
+      "complex_contrast": 9.161051790069866,
+      "complex_contrast_and_width": 9.167703577273619
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952983980051,
+      "contrast_and_width": 0.08251240494212415,
+      "complex_contrast": 13.900566487376656,
+      "complex_contrast_and_width": 13.905740203035563
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966348458,
+      "complex_contrast_and_width": 13.445145871861266
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549273145,
+      "contrast_and_width": 0.19595812284378092,
+      "complex_contrast": 17.38483113764626,
+      "complex_contrast_and_width": 17.39006311234113
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.18741213060934148,
+      "complex_contrast": 17.197602604436945,
+      "complex_contrast_and_width": 17.202805015782822
+     }
+    }
+   ]
+  },
+  {
+   "seed": 1007,
+   "rows": [
+    {
+     "kind": "boundary",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305844119449,
+      "contrast_and_width": 0.012176893565667821,
+      "complex_contrast": 15.168396642785664,
+      "complex_contrast_and_width": 15.16952857387814
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923426926606,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001169725204195511,
+      "contrast_and_width": 0.01021574277616486,
+      "complex_contrast": 12.218872481959542,
+      "complex_contrast_and_width": 12.220333380447766
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164933521,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.001611159776895911,
+      "contrast_and_width": 0.006654106517872293,
+      "complex_contrast": 9.649351481447816,
+      "complex_contrast_and_width": 9.650265351893136
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613787177969,
+      "contrast_and_width": 0.001593415308037702,
+      "complex_contrast": 9.20258712233631,
+      "complex_contrast_and_width": 9.202673040421857
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0008668947161898255,
+      "contrast_and_width": 0.005374834781167544,
+      "complex_contrast": 8.04396022673676,
+      "complex_contrast_and_width": 8.044487764650613
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530218257e-05,
+      "complex_contrast": 0.08671440796667387,
+      "complex_contrast_and_width": 0.08680460720299112
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.000866894715751144,
+      "contrast_and_width": 0.005374834780117727,
+      "complex_contrast": 8.04396022668992,
+      "complex_contrast_and_width": 8.044487764603103
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.961126694765222e-05,
+      "contrast_and_width": 9.129593530121827e-05,
+      "complex_contrast": 0.08671440796667103,
+      "complex_contrast_and_width": 0.08680460720298921
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0007421613786879079,
+      "contrast_and_width": 0.0015934153079499806,
+      "complex_contrast": 9.202587122300452,
+      "complex_contrast_and_width": 9.202673040385992
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00043833587207862273,
+      "contrast_and_width": 0.0005341475646621967,
+      "complex_contrast": 0.13415173264548916,
+      "complex_contrast_and_width": 0.13422843586283664
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0016111597769200101,
+      "contrast_and_width": 0.006654106517957987,
+      "complex_contrast": 9.649351481428521,
+      "complex_contrast_and_width": 9.650265351873925
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.00035888194778899455,
+      "contrast_and_width": 0.0005583109472001144,
+      "complex_contrast": 0.03628836911812215,
+      "complex_contrast_and_width": 0.03646947781656881
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0011697252042591395,
+      "contrast_and_width": 0.010215742776722854,
+      "complex_contrast": 12.218872481944537,
+      "complex_contrast_and_width": 12.220333380432828
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 1.638570570298733e-08,
+      "contrast_and_width": 0.0001586467297292777,
+      "complex_contrast": 0.011995130164934482,
+      "complex_contrast_and_width": 0.01215243586910704
+     }
+    },
+    {
+     "kind": "boundary",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0005880305843820547,
+      "contrast_and_width": 0.012176893565261051,
+      "complex_contrast": 15.168396642799726,
+      "complex_contrast_and_width": 15.169528573892032
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 2.0499519761412802e-07,
+      "contrast_and_width": 0.00014780923426926606,
+      "complex_contrast": 0.004997654766662677,
+      "complex_contrast_and_width": 0.00514464810317797
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549314564,
+      "contrast_and_width": 0.19595812284496725,
+      "complex_contrast": 17.384831137636244,
+      "complex_contrast_and_width": 17.390063112331234
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.18741213060934517,
+      "complex_contrast": 17.197602604440796,
+      "complex_contrast_and_width": 17.2028050157866
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.005060952983823049,
+      "contrast_and_width": 0.0825124049401618,
+      "complex_contrast": 13.900566487428275,
+      "complex_contrast_and_width": 13.905740203087202
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966349449,
+      "complex_contrast_and_width": 13.445145871862273
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.002969383013350183,
+      "contrast_and_width": 0.0236626588970516,
+      "complex_contrast": 11.235493425356326,
+      "complex_contrast_and_width": 11.237870209904639
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721391636,
+      "contrast_and_width": 0.028816142646174187,
+      "complex_contrast": 9.16105179006967,
+      "complex_contrast_and_width": 9.1677035772734
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460841181,
+      "contrast_and_width": 0.002599601232544852,
+      "complex_contrast": 10.490433849894309,
+      "complex_contrast_and_width": 10.490628247375838
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.8375578591949315,
+      "complex_contrast_and_width": 4.843849830639541
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": -5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.1777133112821375e-05,
+      "contrast_and_width": 0.002111278757860282,
+      "complex_contrast": 8.298024880188866,
+      "complex_contrast_and_width": 8.3229531124578
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.392932398755962,
+      "complex_contrast_and_width": 1.3967179644003012
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 0.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0,
+      "contrast_and_width": 0.0,
+      "complex_contrast": 0.0,
+      "complex_contrast_and_width": 0.0
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 5000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 3.177713305785511e-05,
+      "contrast_and_width": 0.0021112787579961865,
+      "complex_contrast": 8.298024880124023,
+      "complex_contrast_and_width": 8.322953112396426
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0018655626824734745,
+      "contrast_and_width": 0.0023301078041668855,
+      "complex_contrast": 1.3929323987559243,
+      "complex_contrast_and_width": 1.396717964400262
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 10000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.0006394464460773688,
+      "contrast_and_width": 0.002599601232509193,
+      "complex_contrast": 10.490433849854934,
+      "complex_contrast_and_width": 10.490628247336476
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004571728200814112,
+      "contrast_and_width": 0.009202506711564931,
+      "complex_contrast": 4.837557859195009,
+      "complex_contrast_and_width": 4.843849830639618
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 15000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.002969383013431131,
+      "contrast_and_width": 0.023662658897458253,
+      "complex_contrast": 11.235493425323726,
+      "complex_contrast_and_width": 11.23787020987213
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.005766965721391636,
+      "contrast_and_width": 0.028816142646172268,
+      "complex_contrast": 9.161051790069893,
+      "complex_contrast_and_width": 9.167703577273649
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 20000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.00506095298398583,
+      "contrast_and_width": 0.08251240494222067,
+      "complex_contrast": 13.900566487379697,
+      "complex_contrast_and_width": 13.905740203038697
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.0056659018148792605,
+      "contrast_and_width": 0.08289352809256342,
+      "complex_contrast": 13.439016966348383,
+      "complex_contrast_and_width": 13.445145871861193
+     }
+    },
+    {
+     "kind": "blob",
+     "x_um": 25000.0,
+     "cost_db": {
+      "known": 0.0,
+      "contrast": 0.004926578549267366,
+      "contrast_and_width": 0.1959581228434804,
+      "complex_contrast": 17.384831137641836,
+      "complex_contrast_and_width": 17.390063112336748
+     },
+     "cost_db_no_null": {
+      "known": 0.0,
+      "contrast": 0.004903371576725138,
+      "contrast_and_width": 0.1874121306093424,
+      "complex_contrast": 17.197602604436945,
+      "complex_contrast_and_width": 17.202805015782705
+     }
+    }
+   ]
+  }
+ ]
+}
