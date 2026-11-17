@@ -49,7 +49,7 @@ combined as a root sum of squares:
   receive efficiency of the transducer (17 dB, unsourced) and the backscatter of brain tissue
   (16 dB). The skull dominates at every thickness; of the tissue's own properties the
   backscatter is the least known. A bench measurement removes the first two in an afternoon
-  (section 9); the third needs living tissue.
+  (section 10); the third needs living tissue.
 - **What the simulations should take from this.** The electronic noise per block is not a
   small correction to an 8 nm clutter floor. Runs that sweep it should cover 10 to 300 nm per
   block at 2.5 mm and should treat 4 mm and thicker bone at 2 MHz as outside what the exposure
@@ -287,8 +287,8 @@ the pair is "on" cancels it, and a stimulus schedule that is not periodic keeps 
 lock-in. What does not cancel is a temperature (or blood volume) change that the stimulus
 itself causes: 10 mK over 1 mm of active tissue reads as 11 nm of apparent displacement of
 everything behind it. It is slow (seconds) where a mechanical response is fast, and it grows
-with depth behind the active region where a true displacement does not. Protocol P12 uses both
-differences.
+with depth behind the active region where a true displacement does not. Protocol P12 uses the
+first of these differences (its late-latency control).
 
 ## 10. What a bench measurement must report to replace this estimate
 
