@@ -129,6 +129,25 @@ def _precision_point(table: dict, kinds, rho: float, tol: float = 1.0):
     return None
 
 
+def _isolated(metrics: dict, kind: str) -> dict:
+    """{x in mm: cell} of an E9_centroid run for primitives of ``kind``."""
+    return {float(c["axes"].get("e9.x_mm", 0.0)): c for c in metrics.get("cells", [])
+            if c.get("kind") == kind and "rms_error_um" in c}
+
+
+def _drift_tolerated(metrics: dict, rho: float) -> float:
+    """The largest total drift (um over the acquisition) of an E3_drift run at which the ladder
+    is what it is without drift: depth within 0.1 level and at most 0.25 more false features
+    per seed. nan if no cell qualifies."""
+    cells = [c for c in metrics.get("cells", []) if abs(float(c["axes"].get("noise.rho_agg_db", 0.0)) - rho) < 1.0]
+    base = next((c for c in cells if float(c["axes"]["motion.drift_um_per_s"]) == 0.0), None)
+    if base is None:
+        return float("nan")
+    ok = [600.0 * float(c["axes"]["motion.drift_um_per_s"]) for c in cells
+          if c["ell_mean"] >= base["ell_mean"] - 0.1 and c["false_features_per_seed"] <= base["false_features_per_seed"] + 0.25]
+    return max(ok) if ok else float("nan")
+
+
 def _e1_point(results: Path, name: str):
     e1 = pick(results, "E1_psf_metrology")
     if e1 is None or name not in e1[1].get("operating_points", {}):
@@ -178,9 +197,22 @@ def table_c4_quotable_numbers(results: Path) -> str:
                  "50 um edges in a mixed-kind 6-level ladder at 48 dB, not a 10 mm border", _ledger(results, quoted[0][2]), run])
     p = _precision_point(table, ("centroid",), 48.0)
     c = (p or {}).get("kinds", {}).get("centroid", {}).get("level0")
-    rows.append([quoted[1][0], quoted[1][1],
-                 UNSUPPORTED if not c or not c["n"] else f"{c['rms_um']:.2f} um RMS (CRB {c['crb_um']:.2f}, n = {c['n']})",
-                 "level-0 centroid of a 6-level ladder at 48 dB, not an isolated source", _ledger(results, quoted[1][2]), run])
+    e9 = pick(results, "E9_centroid")
+    lone = _isolated(e9[1], "centroid") if e9 is not None else {}
+    if 0.0 in lone:
+        on = lone[0.0]
+        off = "; ".join(f"{lone[x]['rms_error_um']:.2f} um at {x:g} mm" for x in sorted(lone) if x != 0.0)
+        rows.append([quoted[1][0], quoted[1][1],
+                     f"{on['rms_error_um']:.2f} um RMS on axis (95 % {_ci(on['rms_error_ci95'])}; CRB {on['crb_rms_um']:.2f})"
+                     + (f"; {off}" if off else ""),
+                     f"one isolated centroid at 48.3 dB, {on['n_seeds']} seeds per position"
+                     + (f" (in a 6-level ladder the level-0 centroid is at {c['rms_um']:.2f} um: the other sources' ghosts)"
+                        if c and c["n"] else ""),
+                     _ledger(results, quoted[1][2]), f"`{e9[0]}`"])
+    else:
+        rows.append([quoted[1][0], quoted[1][1],
+                     UNSUPPORTED if not c or not c["n"] else f"{c['rms_um']:.2f} um RMS (CRB {c['crb_um']:.2f}, n = {c['n']})",
+                     "level-0 centroid of a 6-level ladder at 48 dB, not an isolated source", _ledger(results, quoted[1][2]), run])
     g = _reference_group(m)
     if g is None:
         rows.append([quoted[2][0], quoted[2][1], UNSUPPORTED, "no gamma 0.5 centroid group", _ledger(results, quoted[2][2]), run])
@@ -191,10 +223,10 @@ def table_c4_quotable_numbers(results: Path) -> str:
                      UNSUPPORTED if not (np.isfinite(ell) and np.isfinite(w)) else f"{w / 2.0**ell:.0f} um (mean ell {ell:.2f} at {rho:g} dB, measured w {w:.0f} um)",
                      f"gamma 0.5 assumed; measured {g['db_per_level']:.2f} dB/level (95 % {_ci(g['db_per_level_ci95'])}) "
                      "against the appendix's 12.04", _ledger(results, quoted[2][2]), run])
-    return _table("C.4 Quotable numbers (E3; 2 MHz, NA 0.30, 48 dB)", header, rows,
-                  ["Precision is the RMS error of correctly localised peels by the kind of the true primitive "
-                   "(metrics.precision.precision_table); the E3 body judges none of the C4 claims, so their ledger cells "
-                   "stay unsupported whatever is measured here."])
+    return _table("C.4 Quotable numbers (E3, E9; 2 MHz, NA 0.30, 48 dB)", header, rows,
+                  ["Ladder precision is the RMS error of correctly localised peels by the kind of the true primitive "
+                   "(metrics.precision.precision_table). The isolated-source figure is E9_centroid's and is the one the "
+                   "ledger judges; the boundary figure needs a border of finite length, which needs two lateral dimensions."])
 
 
 def table_d2_resolution_and_floor(results: Path) -> str:
@@ -258,9 +290,19 @@ def table_e8_binding_floors(results: Path) -> str:
         top = fl[-1]
         within = (f"excess position error {top['within_acquisition_excess_um']:.2f} um under {top['deformation_um']:g} um "
                   f"zero-mean motion (95 % {_ci(top['within_acquisition_excess_ci95'])})")
-        floor = "; ".join(f"{f['deformation_floor_um']:.1f} um at {f['deformation_um']:g} um (95 % {_ci(f['deformation_floor_ci95'], 1)})"
+        key = "deformation_floor_precise" if "deformation_floor_precise_um" in top else "deformation_floor"
+        floor = "; ".join(f"{f[key + '_um']:.1f} um at {f['deformation_um']:g} um (95 % {_ci(f[key + '_ci95'], 1)})"
                           for f in fl if f["deformation_um"] > 0)
+        if key.endswith("precise"):
+            floor += " between mounts, on features the map located to under 3 um, after registering each mount's rigid offset"
         run = f"`{e7[0]}`"
+    drift = pick(results, "E3_drift")
+    if drift is not None:
+        lo, hi = _drift_tolerated(drift[1], 48.3), _drift_tolerated(drift[1], 72.0)
+        if np.isfinite(lo) and np.isfinite(hi):
+            within = ((within + "; " if within != UNSUPPORTED else "")
+                      + f"rigid drift leaves the ladder as it is up to {lo:g} um over the acquisition at 48 dB and {hi:g} um at "
+                        f"72 dB, and not beyond (`{drift[0]}`)")
     rows.append(["2", "intra-acquisition source motion", "irrelevant for p = 1", within, "no ledger row", run])
     rows.append(["3", "non-rigid brain deformation", "0.7-7 um; the floor after ARFI", floor, _ledger(results, "E8-floor3-deformation"), run])
     # 4 recursion depth
