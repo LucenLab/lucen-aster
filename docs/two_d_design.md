@@ -184,7 +184,7 @@ an official result: the official run is the lead's, after the merge.
 
 ### 7.1 Acceptance tests — verified
 
-`tests/test_operator2d.py` (20 tests) and `tests/test_peel2d.py` (14 tests), 12 s together.
+`tests/test_operator2d.py` (23 tests) and `tests/test_peel2d.py` (11 tests), 12 s together.
 
 - **(a)** The one-row case is the 1-D harness *bit for bit*, not merely to 1e-10: with the
   128-element collinear aperture, its screen and the 60 mm row at 50 µm, `K`, `dK_dx`, the
