@@ -23,6 +23,8 @@ from asterism.metrics.invariants import phase_dilution_db, rank_ratio
 from asterism.report.claims import CLAIMS
 from asterism.units import Q_
 
+from .e11_seed import e11_channel_plumbing
+from .e12_seed import e12_speckle
 from .forward_data import acoustics, build_aperture, operating_point, psf_profile
 from .null_cost2d import e14_null_cost_2d
 from .registry import resolve_config
@@ -746,5 +748,7 @@ EXPERIMENTS = {
     "E9": e9_isolated,
     "E10": e10_calibrated_ladder,
     "E14": e14_null_cost_2d,
+    "E11": e11_channel_plumbing,
+    "E12": e12_speckle,
     "S0": e_scorecard,
 }

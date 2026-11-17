@@ -1,0 +1,37 @@
+# E12 -- What breaks when a displacement moves scatterers instead of being a source?
+# Findings, no pass bar, and no ledger claim (docs/measurement_chain.md, questions (b) and (c)):
+#   point    a scatterer moved by 12 nm, fitted with the point and with the displacement template
+#   clutter  an 8 nm band-limited displacement field on a uniform sheet and on diffuse scatterers,
+#            against the existing null and against nulls built from the rest-frame matrix
+#   adc      a 12-bit ADC on the traces, with and without dither
+extends: ../patch_2mhz_na030.yaml
+name: E12_speckle
+experiment: E12
+question: How far is a displaced scatterer from the point template, and how much clutter does each null remove when the clutter rides on speckle?
+acquisition:
+  fs_mhz: 8.0                      # D.5: 8 MS/s
+  record_us: [44.0, 84.0]          # after the transmit; the focal line's echoes arrive at 51.9-75.9 us
+  gate_us: [44.0, 84.0]            # range gate; with taper 0.25 its flat part is 49-79 us
+  taper: 0.25
+  adc_bits: 12                     # D.5: 12 bit. null skips the ADC arm
+  adc_backoff_db: [0, 24, 48, 72]  # ADC full scale above the echo peak (24 dB: the two-way skull loss
+                                   # of D.3, if the range is set without it; 72 dB: the echo is half a step)
+  adc_dither_lsb: 0.5              # rms of the Gaussian dither, in steps
+  adc_pairs: 8                     # on/off frame pairs averaged in the dithered arm
+synth:
+  bandwidth: 0.6
+  shift_nm: 12.0                   # the level-0 displacement (C.6)
+  positions_mm: [0.0, 10.0, 20.0]
+  scatterers_per_node: 4           # diffuse medium: 4 per 50 um node, about 87 per two-way width
+  complex_reflectivity: false      # real: an impedance contrast of either sign on the focal line
+observable:
+  kernel_half_step_nm: 6.0         # central difference of the displacement kernel about the rest plane
+  ls_rcond: 1.0e-10                # least-squares carrier: Gram eigenvalues below this fraction of the
+                                   # largest are dropped (singular values of the map below 1e-5). Fixed
+                                   # before the run; the next line is reported beside it, not chosen from.
+  ls_rcond_sensitivity: [1.0e-6, 1.0e-8, 1.0e-12]
+run: { seeds: 24 }
+outputs: [residue_norm_sigma, residue_peak_db, rejection_db, rejection_direct_db, ensemble_rejection_db, leak_over_level0_db, recovered_fraction]
+pass_condition: "findings only: every arm ran; nothing here judges a claim"
+supports: []
+refutes: []

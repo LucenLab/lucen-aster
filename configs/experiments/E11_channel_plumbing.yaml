@@ -1,0 +1,25 @@
+# E11 -- Does the existing operator describe what a front end produces for bright static
+# scatterers?  Must pass: this is plumbing, not physics (docs/measurement_chain.md, question (a)).
+# The harness's forward data, read as static reflectivity (each centroid a point scatterer, the
+# clutter a sheet), go through the independent path -- time-domain traces (asterism.synth), then
+# the front end (asterism.acquisition) -- with the direct path's matrix noise added.
+extends: ../patch_2mhz_na030.yaml
+name: E11_channel_plumbing
+experiment: E11
+question: Does the channel path reproduce the direct path's width, matrix and peel for static reflectivity?
+scene: { kinds: [centroid] }       # a blob or an edge has no reflectivity reading: its amplitude
+                                   # convention normalises the sheet away
+acquisition:
+  fs_mhz: 8.0                      # D.5: 8 MS/s
+  record_us: [44.0, 84.0]          # after the transmit; the focal line's echoes arrive at 51.9-75.9 us
+  gate_us: [44.0, 84.0]            # range gate; with taper 0.25 its flat part is 49-79 us
+  taper: 0.25                      # tapered fraction of the gate, half at each end (raised cosine)
+synth:
+  bandwidth: 0.6                   # -6 dB fractional bandwidth of the Gaussian pulse
+observable:
+  kernel: point                    # static reflectivity: the matrix is the rest-frame echo itself
+run: { seeds: 24 }
+outputs: [w_channel_um, static_ungated_rel, static_gated_rel, shift_rel, same_sequence_fraction, max_dx_over_crb]
+pass_condition: "width within 0.5 % of E1's 1084 um; static 1e-9 ungated and 1e-6 gated; 12 nm shift 1e-6; every seed: same peel sequence, positions within 0.1 CRB"
+supports: []
+refutes: []
