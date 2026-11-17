@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from asterism import NotBuiltYet                                   # noqa: E402
+from asterism.report.claims import READINGS                        # noqa: E402
 from experiments.library import EXPERIMENTS                        # noqa: E402
 from experiments.registry import (allocate, config_hash,  # noqa: E402
                                   resolve_config, result_dir, seeds)
@@ -73,6 +74,10 @@ def main(argv=None) -> int:
         pin_cpus(a.affinity)
 
     cfg = resolve_config(a.config)
+    reading = cfg.get("reading")                 # docs/ASSUMPTIONS.md: the model the run is judged under
+    if reading is not None and reading not in READINGS:
+        print(f"unknown reading {reading!r}; known: {READINGS}", file=sys.stderr)
+        return 1
     cfg["_workers"] = int(a.workers) if a.workers else int(cfg.get("run", {}).get("n_workers", 1))
     h = config_hash(cfg)
     if a.dry_run:
@@ -108,6 +113,8 @@ def main(argv=None) -> int:
     metrics.setdefault("experiment", exp)
     metrics.setdefault("name", cfg.get("name"))
     metrics.setdefault("hash", h)
+    if reading is not None:                      # only a config that names a reading tags its metrics
+        metrics.setdefault("reading", str(reading))
     (staging / "metrics.json").write_text(json.dumps(metrics, indent=2, default=float), encoding="utf-8")
 
     d = allocate(cfg, root=a.root)              # writes config.yaml, seeds.json, env.txt
