@@ -19,7 +19,13 @@ import shutil
 import sys
 from pathlib import Path
 
-import numpy as np
+# One BLAS thread, set before numpy is first imported: an already-loaded BLAS ignores these,
+# and a run in this process (--workers 1, a non-sweep experiment) must give the same bytes
+# as a pooled one (invariant 9). sweep.pin_blas_threads repeats it for the pool's workers.
+for _k in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[_k] = "1"
+
+import numpy as np                                                 # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
