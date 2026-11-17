@@ -29,6 +29,10 @@ SINGLE_BLOCK_SNR_DB = 3.5             # 20*log10(12/8)
 # s41598-024-70876-8; DHI, ~30 um lateral, ~1 mm sensing depth).
 SINGLE_NEURON_DISPLACEMENT = (Q_(0.2, "nm"), Q_(0.4, "nm"))
 IN_VIVO_EVOKED_MEDIAN = Q_(6.7, "nm")
+# The same paper's deposited table behind Fig. 5 gives 8.03 nm for the same 1638 whisker events
+# (mean 9.10, quartiles 6.48-11.01); the 12 nm of DISPLACEMENT_MEDIAN is in neither. The three
+# heights and the SNRs they imply are in data/derived/displacement_inputs.json.
+IN_VIVO_EVOKED_MEDIAN_TABLE = Q_(8.03, "nm")
 
 # Human cortical neuron density implied by the appendix statement that a
 # 12 um cube contains 0.06 neurons: 0.06 / (12 um)**3 = 3.5e4 per mm**3.

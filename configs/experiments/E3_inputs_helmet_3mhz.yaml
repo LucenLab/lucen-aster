@@ -1,0 +1,19 @@
+# E3_inputs_helmet_3mhz -- The helmet 3 MHz ladder at the SNR the measured displacement gives.
+# The appendix's 62.8 dB is the patch's 48.3 dB (12 nm against an 8 nm per-block floor over
+# 30,000 blocks) plus D.1's nulling. The paper it cites gives 8.03 nm in its table and 6.7 nm in
+# its text, and no 12 nm (data/derived/displacement_inputs.json): 59.3 and 57.7 dB. The model is
+# the harness's own (reading: as written). Same scene and estimator as E3_helmet_3mhz.
+# Prediction fixed before the run, from the 6.02 dB per level measured at this point: 0.58 of a
+# level lost at 59.3 dB and 0.84 at 57.7 dB against 62.8 dB.
+extends: ../helmet_3mhz_na085.yaml
+experiment: E3C
+name: E3_inputs_helmet_3mhz
+question: How deep does this helmet ladder go at the SNR the paper's measured displacement gives?
+scene: { kinds: [centroid], gamma: 0.5, n_levels: 12 }
+estimator: { ell_max: 14, split_guard: true, on_reject: suppress, variant: refit }
+sweep:
+  noise.rho_agg_db: [57.7, 59.3, 62.8]
+run: { seeds: 24 }
+outputs: [ell_mean, false_features_per_seed, per_level]
+pass_condition: "depth at 57.7, 59.3 and 62.8 dB"
+supports: []

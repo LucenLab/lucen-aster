@@ -1,0 +1,24 @@
+{
+  "what": "The height of the level-0 displacement and the aggregate SNR it gives. The appendix's SNR is 20 log10(height / per-block floor) + 10 log10(blocks) (E.1).",
+  "level0_height_nm": {
+    "appendix": {
+      "value": 12.0,
+      "source": "Appendix C.6: '12 nm is the median; rat (Sprague-Dawley), Lefebvre 2024'",
+      "note": "not found in the paper it cites (docs/gamma_data_search.md, section 1)"
+    },
+    "paper_table": {
+      "value": 8.03,
+      "source": "Lefebvre et al., Sci. Rep. 14, 24756 (2024), supplementary workbook, table behind Fig. 5: whisker (wS1), n = 1638, median 8.03 nm (mean 9.10, quartiles 6.48-11.01)"
+    },
+    "paper_text": {
+      "value": 6.7,
+      "source": "same paper, text: 'ranged from a median of 6.7 nm with wS1 activation'"
+    }
+  },
+  "per_block_floor_nm": 8.0,
+  "blocks": 30000,
+  "aggregate_snr_db": {"appendix": 48.3, "paper_table": 44.8, "paper_text": 43.2},
+  "helmet_aggregate_snr_db": {"appendix": 62.8, "paper_table": 59.3, "paper_text": 57.7},
+  "headline": "paper_table",
+  "why_headline": "The deposited table is the primary data. The paper's text and its table disagree for the same 1638 events; neither is 12 nm."
+}

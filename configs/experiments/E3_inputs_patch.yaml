@@ -1,0 +1,21 @@
+# E3_inputs_patch -- The patch ladder at the SNR the measured displacement gives.
+# The appendix's 48.3 dB is 12 nm against an 8 nm per-block floor over 30,000 blocks (E.1). The
+# paper it cites gives 8.03 nm in its table and 6.7 nm in its text for the whisker-evoked
+# response, and no 12 nm (data/derived/displacement_inputs.json). With the same floor and blocks
+# those are 44.8 and 43.2 dB. The model is the harness's own (reading: as written).
+# Prediction fixed before the run, from the 6.02 dB per level E3 measured and the 14 dB gate:
+# level 5 of 6 sits at 18.2 / 14.7 / 13.1 dB at 48.3 / 44.8 / 43.2 dB, so the centroid ladder is
+# complete at 48.3 dB, loses level 5 in some seeds at 44.8 dB and in most at 43.2 dB.
+extends: ../patch_2mhz_na030.yaml
+experiment: E3C
+name: E3_inputs_patch
+question: How deep does the patch ladder go at the SNR the paper's measured displacement gives?
+scene: { gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress }
+sweep:
+  noise.rho_agg_db: [43.2, 44.8, 48.3]
+  scene.kinds: [[centroid], [centroid, boundary, blob]]
+run: { seeds: 24 }
+outputs: [ell_mean, false_features_per_seed, per_level]
+pass_condition: "depth at 43.2, 44.8 and 48.3 dB for centroid and mixed ladders"
+supports: []
