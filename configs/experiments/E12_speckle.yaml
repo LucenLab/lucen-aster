@@ -22,6 +22,8 @@ synth:
   bandwidth: 0.6
   shift_nm: 12.0                   # the level-0 displacement (C.6)
   positions_mm: [0.0, 10.0, 20.0]
+  active_width_um: 1084.0          # the reference source for the clutter that a null leaves: a piece of the
+                                   # same medium this wide (E1's two-way width), on axis, moved by shift_nm
   scatterers_per_node: 4           # diffuse medium: 4 per 50 um node, about 87 per two-way width
   complex_reflectivity: false      # real: an impedance contrast of either sign on the focal line
 observable:
@@ -30,6 +32,8 @@ observable:
                                    # largest are dropped (singular values of the map below 1e-5). Fixed
                                    # before the run; the next line is reported beside it, not chosen from.
   ls_rcond_sensitivity: [1.0e-6, 1.0e-8, 1.0e-12]
+  learned_blocks: 42               # the learned null: this many other clutter fields on the same scatterers
+                                   # (twice the mode count), 21 leading singular vectors kept. 0 skips it
 run: { seeds: 24 }
 outputs: [residue_norm_sigma, residue_peak_db, rejection_db, rejection_direct_db, ensemble_rejection_db, leak_over_level0_db, recovered_fraction]
 pass_condition: "findings only: every arm ran; nothing here judges a claim"

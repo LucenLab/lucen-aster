@@ -21,15 +21,22 @@ front end, on minus off:
                                measured rest-frame matrix, through the displacement kernel
                carrier_das     the same with the delay-and-sum (matched-filter) image as carrier
                carrier_known   the same with the true scatterers: the ceiling, diffuse only
+               learned         the leading singular vectors of ``observable.learned_blocks``
+                               other clutter fields on the same scatterers: what a receiver could
+                               learn from block-to-block clutter with no model at all
              Each null also reports what it costs a displaced on-axis scatterer and where the
              clutter it leaves stands against that scatterer (a level ratio that is a
-             convention: measurement_chain section 3).
+             convention: measurement_chain section 3) and against a piece of the same medium
+             ``synth.active_width_um`` wide moved by the same displacement (no convention: a
+             source made of what the clutter is made of).
              Cross-checks, because this is the result that matters: (1) the same matrices from
              ``forward.steering`` at one frequency, which shares nothing with the synthesiser or
              the front end -- every rejection is computed on both; (2) for the diffuse medium,
              the closed-form ensemble expectation E|P dY|**2 / E|dY|**2 of a white reflectivity,
-             from the kernel and the null alone; (3) the linear kernel, which isolates the
-             quadratic term of a one-sided on/off pair.
+             from the kernel and the null alone, in absolute energies as well as in dB (a mean of
+             ratios is not a ratio of means); (3) the linear kernel, which isolates the
+             quadratic term of a one-sided on/off pair, and the same displacement as a
+             symmetric pair (+-u/2 about rest), in which that term cancels.
 ``adc``      an ``acquisition.adc_bits`` ADC on the traces of the on-axis scatterer, full scale
              ``adc_backoff_db`` above the echo peak: ``undithered`` (deterministic: every frame
              is the same, so averaging changes nothing); ``dithered_mean``, the limit of many
@@ -45,7 +52,7 @@ import numpy as np
 
 from asterism.acquisition import frontend
 from asterism.estimator import detect, fit
-from asterism.estimator.whiten import build_whitener, from_clutter_basis
+from asterism.estimator.whiten import Whitener, build_whitener, from_clutter_basis, null_cost_db
 from asterism.forward.clutter import band_modes, mode_count_1d, sample_field
 from asterism.forward.displacement import DisplacementOperator
 from asterism.forward.primitives import Centroid
@@ -170,10 +177,14 @@ def _basis_coefficients(operator, W) -> np.ndarray:
     return np.einsum("kqj,qj->jk", T, operator.A_rx)
 
 
-def ensemble_rejection_db(opD, W, weights: np.ndarray) -> float:
-    """Closed form for a white reflectivity on the line: with dY = sum_s chi_s u_s D(x_s) and
-    E chi**2 uniform, E|P dY|**2 / E|dY|**2 = sum_j u_j**2 |P D_j|**2 / sum_j u_j**2 |D_j|**2
-    over the nodes. No scatterer is drawn."""
+def ensemble_energies(opD, W, weights: np.ndarray) -> tuple:
+    """(E|dY|**2, E|P dY|**2) in closed form for a white reflectivity of unit variance per um on
+    the line, dY = sum_s chi_s u_s D(x_s):
+
+        E|dY|**2 = sum_j u_j**2 |D_j|**2 dx,      E|P dY|**2 = sum_j u_j**2 |P D_j|**2 dx
+
+    over the nodes (``weights`` = u_j**2 in nm**2). No scatterer is drawn: this is the second way
+    the diffuse rejection is computed, and it also fixes the absolute level of the first."""
     hi, lo = opD.plus, opD.minus
     two_h = 2.0 * float(opD.h.to("nm").magnitude)
 
@@ -185,13 +196,33 @@ def ensemble_rejection_db(opD, W, weights: np.ndarray) -> float:
     q = (n2(hi) + n2(lo) - 2.0 * np.real(cross)) / two_h**2
     C = (_basis_coefficients(hi, W) - _basis_coefficients(lo, W)) / two_h
     p = q - np.sum(np.abs(C) ** 2, axis=1)
-    w = np.asarray(weights, dtype=float)
-    return float(-10.0 * np.log10(np.sum(w * p) / np.sum(w * q)))
+    w = np.asarray(weights, dtype=float) * opD.dx
+    return float(np.sum(w * q)), float(np.sum(w * p))
+
+
+def learned_whitener(ap, lam, medium: Scatterers, displacements: list, n_modes: int, g_tx, g_rx, n_signal: float) -> tuple:
+    """(null, s[n_modes] / s[0]): the null a receiver could learn without a model. Each entry
+    of ``displacements`` is one block's clutter on the same scatterers; the changes they make
+    (exact, one-sided, from ``forward.steering``) are stacked and the ``n_modes`` leading left
+    singular vectors kept. No reflectivity, kernel or band limit is given to it, only the
+    number of modes. The second number is how far the stack is from rank ``n_modes``."""
+    rest = direct_matrix(ap, lam, medium, g_tx, g_rx)
+    cols = np.stack([(direct_matrix(ap, lam, displaced(medium, _axial(u)), g_tx, g_rx) - rest).reshape(-1)
+                     for u in displacements], axis=1)
+    U, sv, _ = np.linalg.svd(cols, full_matrices=False)
+    W = Whitener(basis=U[:, :n_modes], shape=rest.shape, null_cost_db=null_cost_db(n_modes, n_signal),
+                 n_signal_modes=float(n_signal), n_base_modes=int(n_modes))
+    return W, float(sv[n_modes] / sv[0]) if sv.size > n_modes else 0.0
 
 
 def clutter_arm(acq, op, opD, lam, medium: Scatterers, u_nm: np.ndarray, nulls: dict, eig: tuple, rconds: list,
-                modes: np.ndarray, n_signal: float, dY_ref: np.ndarray, known=None, node_field=None) -> dict:
+                modes: np.ndarray, n_signal: float, dY_ref: np.ndarray, patch: tuple, extra=None, node_field=None) -> dict:
     """One medium: rest and displaced frames through the channel path, every null on the change.
+
+    Two references say where the clutter that a null leaves stands. ``dY_ref`` is the unit
+    scatterer on axis moved by the level-0 displacement. ``patch`` = (half-width in um, shift in
+    nm) is a piece of this same medium, centred on axis, moved by that displacement: a source
+    that is made of what the clutter is made of, so their ratio does not depend on a unit.
     ``node_field`` (the sheet only) also holds ``DisplacementOperator.response`` against the
     linear change computed from ``forward.steering``."""
     ap = op.aperture_tx
@@ -202,31 +233,59 @@ def clutter_arm(acq, op, opD, lam, medium: Scatterers, u_nm: np.ndarray, nulls: 
     D0 = direct_matrix(ap, lam, medium, g_tx, g_rx)
     dY_direct = direct_matrix(ap, lam, moved, g_tx, g_rx) - D0
     linear = linear_change(ap, lam, medium, u_nm, float(opD.h.to("nm").magnitude), g_tx, g_rx)
+    half = 0.5 * np.asarray(u_nm, dtype=float)                  # the same displacement as +-u/2 about rest
+    symmetric = (direct_matrix(ap, lam, displaced(medium, _axial(half)), g_tx, g_rx)
+                 - direct_matrix(ap, lam, displaced(medium, _axial(-half)), g_tx, g_rx))
 
     all_nulls = dict(nulls)
     kept = {}
     for name, (carrier, n_kept) in carrier_fields(Y0, op, eig, rconds).items():
         all_nulls[f"carrier_{name}"] = carrier_whitener(carrier, opD, modes, n_signal)
         kept[f"carrier_{name}"] = n_kept
-    if known is not None:
-        all_nulls["carrier_known"] = known
+    all_nulls.update(extra or {})
+
+    half_um, shift_nm = patch
+    inside = np.abs(medium.positions.to("um").magnitude[:, 0]) <= half_um
+    piece = Scatterers(Q_(medium.positions.to("um").magnitude[inside], "um"), np.asarray(medium.chi)[inside])
+    dY_patch = direct_matrix(ap, lam, displaced(piece, _axial(shift_nm)), g_tx, g_rx) - direct_matrix(ap, lam, piece, g_tx, g_rx)
+
+    def at_matched_filter(ref: np.ndarray, Wn=None) -> float:
+        """Clutter power over source power at the output of the source's own matched filter:
+        |<P ref, P dY>|**2 / |P ref|**4. One complex number per draw, so it is averaged as a
+        power; E.1's +3.5 dB per block is this ratio at -3.5 dB."""
+        t, c = (ref, dY) if Wn is None else (Wn.apply(ref), Wn.apply(dY))
+        n2 = float(np.real(np.vdot(t, t)))
+        return float(abs(np.vdot(t, c)) ** 2 / n2**2) if n2 > 0 else float("inf")
 
     out = {"n_scatterers": int(medium.n),
            "cross_check": {"rest_rel": _rel(Y0, D0), "change_rel": _rel(dY, dY_direct)},
+           "symmetric_minus_one_sided_rel": _rel(symmetric, dY_direct),
+           "level0_mf_clutter_power": at_matched_filter(dY_ref),
+           "patch_mf_clutter_power": at_matched_filter(dY_patch),
            "change_over_rest": float(np.linalg.norm(dY) / np.linalg.norm(Y0)),
            "quadratic_term_rel": _rel(dY_direct, linear),
            "clutter_over_level0_db": _db(float(np.linalg.norm(dY) / np.linalg.norm(dY_ref))),
+           "patch_scatterers": int(inside.sum()),
+           "clutter_over_patch_db": _db(float(np.linalg.norm(dY) / np.linalg.norm(dY_patch))),
+           "energy": float(np.real(np.vdot(dY, dY))),
            "nulls": {}}
     if node_field is not None:
         out["cross_check"]["kernel_response_rel"] = _rel(opD.response(node_field), linear)
     for name, Wn in all_nulls.items():
         left = float(np.linalg.norm(Wn.apply(dY)))
         ref = float(np.linalg.norm(Wn.apply(dY_ref)))
+        ref_patch = float(np.linalg.norm(Wn.apply(dY_patch)))
         out["nulls"][name] = {"rejection_db": rejection_db(Wn, dY),
                               "rejection_direct_db": rejection_db(Wn, dY_direct),
                               "rejection_linear_db": rejection_db(Wn, linear),
+                              "rejection_symmetric_db": rejection_db(Wn, symmetric),
+                              "level0_mf_clutter_power": at_matched_filter(dY_ref, Wn),
+                              "patch_mf_clutter_power": at_matched_filter(dY_patch, Wn),
                               "point_loss_db": _db(ref / float(np.linalg.norm(dY_ref))),
                               "leak_over_level0_db": _db(left / ref) if ref > 0 else DB_CAP,
+                              "patch_loss_db": _db(ref_patch / float(np.linalg.norm(dY_patch))),
+                              "leak_over_patch_db": _db(left / ref_patch) if ref_patch > 0 else DB_CAP,
+                              "nulled_energy": left**2,
                               "n_modes": int(Wn.n_clutter_modes)}
         if name in kept:
             out["nulls"][name]["carrier_rank"] = kept[name]
@@ -332,18 +391,40 @@ def run_seed(cfg: dict, seed: int) -> tuple:
     rconds = [float(ob["ls_rcond"])] + [float(v) for v in ob.get("ls_rcond_sensitivity", [])]
     nulls = {"existing": W, "displacement": WD}
     uniform = sheet(grid, z)
-    sheet_rec = clutter_arm(acq, op, opD, lam, uniform, field, nulls, eig, rconds, modes, n_signal, dY_ref,
-                            node_field=field)
+    patch = (0.5 * float(sy["active_width_um"]), shift_nm)
     u_s = field_at(x_s, op.grid, field, k_c)
     h_nm = float(opD.h.to("nm").magnitude)
     known_basis = np.stack([linear_change(ap, lam, speckle, row, h_nm, op.gain_tx, op.gain_rx).reshape(-1)
                             for row in modes_at(x_s, op.grid, k_c)], axis=1)
-    known = from_clutter_basis(known_basis, op.shape, n_signal)
-    diffuse_rec = clutter_arm(acq, op, opD, lam, speckle, u_s, nulls, eig, rconds, modes, n_signal, dY_ref, known=known)
+    extra_sheet, extra_diffuse = {}, {"carrier_known": from_clutter_basis(known_basis, op.shape, n_signal)}
+    # a null learned from other blocks' clutter on the same scatterers: its own generator, so
+    # that asking for it moves no other draw
+    n_blocks = int(ob.get("learned_blocks", 0) or 0)
+    rank_gap = {}
+    if n_blocks:
+        block_rng = np.random.default_rng([int(seed), 1])
+        blocks = [sample_field(grid, k_c, Q_(float(cfg["clutter"]["amplitude_nm"]), "nm"), block_rng).magnitude[0]
+                  for _ in range(n_blocks)]
+        extra_sheet["learned"], rank_gap["sheet"] = learned_whitener(
+            ap, lam, uniform, blocks, modes.shape[0], op.gain_tx, op.gain_rx, n_signal)
+        extra_diffuse["learned"], rank_gap["diffuse"] = learned_whitener(
+            ap, lam, speckle, [field_at(x_s, op.grid, b, k_c) for b in blocks], modes.shape[0], op.gain_tx, op.gain_rx, n_signal)
+    sheet_rec = clutter_arm(acq, op, opD, lam, uniform, field, nulls, eig, rconds, modes, n_signal, dY_ref, patch,
+                            extra=extra_sheet, node_field=field)
+    diffuse_rec = clutter_arm(acq, op, opD, lam, speckle, u_s, nulls, eig, rconds, modes, n_signal, dY_ref, patch,
+                              extra=extra_diffuse)
+    for name, rec in (("sheet", sheet_rec), ("diffuse", diffuse_rec)):
+        if name in rank_gap:
+            rec["nulls"]["learned"]["next_singular_value_rel"] = rank_gap[name]
+            rec["nulls"]["learned"]["n_blocks"] = n_blocks
     for name, Wn in nulls.items():
-        pred = ensemble_rejection_db(opD, Wn, field**2)
-        diffuse_rec["nulls"][name]["ensemble_rejection_db"] = pred
-        diffuse_rec["nulls"][name]["rejection_minus_ensemble_db"] = diffuse_rec["nulls"][name]["rejection_db"] - pred
+        total, nulled = ensemble_energies(opD, Wn, field**2)
+        d = diffuse_rec["nulls"][name]
+        d["ensemble_rejection_db"] = float(-10.0 * np.log10(nulled / total))
+        d["rejection_minus_ensemble_db"] = d["rejection_db"] - d["ensemble_rejection_db"]
+        d["energy_over_ensemble"] = diffuse_rec["energy"] / total
+        d["nulled_energy_over_ensemble"] = d["nulled_energy"] / nulled
+        d["removed_energy_over_ensemble"] = (diffuse_rec["energy"] - d["nulled_energy"]) / (total - nulled)
 
     record = {"seed": int(seed), "n_elements": int(M), "rho_agg_db": float(cfg["noise"]["rho_agg_db"]),
               "gate_z_db": gate_db, "shift_nm": shift_nm, "conventions": conventions, "point": points,

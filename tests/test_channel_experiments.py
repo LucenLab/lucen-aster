@@ -112,10 +112,18 @@ def test_e12_known_answers(e12_record):
         assert p["displacement"]["residue_norm_sigma"] < 1e-2 < p["point"]["residue_norm_sigma"]
         assert p["displacement"]["amplitude_abs"] == pytest.approx(rec["shift_nm"], rel=1e-5)
         assert p["s3_over_s1"] < 1e-9
-    assert {"existing", "displacement", "carrier_das", "carrier_ls_1e-10", "carrier_known"} == set(diff["nulls"])
+    assert {"existing", "displacement", "carrier_das", "carrier_ls_1e-10", "carrier_known", "learned"} == set(diff["nulls"])
+    assert set(sheet["nulls"]) == set(diff["nulls"]) - {"carrier_known"}
     assert all(n["n_modes"] == 21 for n in diff["nulls"].values())
     for name in ("existing", "displacement"):
-        assert np.isfinite(diff["nulls"][name]["ensemble_rejection_db"])
+        d = diff["nulls"][name]
+        assert np.isfinite(d["ensemble_rejection_db"])
+        # one draw of 1200 scatterers against the closed form: the absolute level, not only the ratio
+        assert 0.5 < d["energy_over_ensemble"] < 2.0 and 0.5 < d["nulled_energy_over_ensemble"] < 2.0
+    # 42 blocks of clutter on fixed scatterers span 21 directions and no more, up to the quadratic term
+    for c in (sheet, diff):
+        assert c["nulls"]["learned"]["next_singular_value_rel"] < 1e-3 and c["nulls"]["learned"]["n_blocks"] == 42
+        assert c["nulls"]["learned"]["rejection_db"] > 60
 
 
 def test_e12_adc_arm(e12_record):
