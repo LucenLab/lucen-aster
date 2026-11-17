@@ -12,12 +12,15 @@ module docstring's predictions, not from what the estimator returned:
 * the stated 95 % interval must hold the truth in at least 16 of 20 seeds (1-D) and 9 of 12
   (2-D).
 
-What changed after the first run, and why (the tolerances did not): the band is now a fourth
-difference followed by the window, because the window alone returned 0.38 for a true 0.125;
-the significance of a band's misfit has a Gaussian sampling floor, because the bootstrap alone
-refused a true power law at its coarsest band. The transfer numbers an octave off centre, the
-ladder's band centres (multiples of four pixels) and the cubic-trend and resolution tests
-follow from that redesign. One expectation failed and is kept as a strict xfail.
+What changed after the first runs, and why (the tolerances did not): the band is now a fourth
+difference followed by the window, because the window alone read 0.38 on the field of the
+H = 3 case below (true 0.125; seen with a scratch script, the case itself was first run on the
+new band); the significance of a band's misfit has a Gaussian sampling floor, because the
+bootstrap alone refused a true power law at its coarsest band (the first pytest run failed
+``test_same_seed_same_numbers`` on a refused field). The transfer numbers an octave off
+centre, the ladder's band centres (multiples of four pixels) and the cubic-trend and
+resolution tests follow from that redesign. One expectation failed and is kept as a strict
+xfail.
 """
 
 import json

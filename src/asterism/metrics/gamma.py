@@ -18,8 +18,9 @@ band j centred on the wavelength lambda_j = lambda_min * 2**j. A band is made in
 
 Step 1 is there because of the range that matters: at gamma = 0.125 the detail ten octaves
 below the largest scale is 1e-9 of the field, and a window applied to the raw field lets the
-border through at 1e-6 (the first run of tests/test_gamma.py returned 0.38 for a true 0.125).
-After the difference the large scales are gone and the window only shapes the band. The lag
+border through at 1e-6 (the window alone, the first version of this module, read 0.38 on the
+field of the H = 3 test, true value 0.125, and did not refuse). After the difference the
+large scales are gone and the window only shapes the band. The lag
 scales with the wavelength, so every band is an exact dilation of every other and a power law
 is measured without a pixel-scale correction. Transfer, with u = k * lambda_j:
 
@@ -113,8 +114,9 @@ a field smoother than H = 3.5 (gamma below 2**-3.5 = 0.088) is refused rather th
 
 A band below the map's own resolution measures the instrument that made the map, and it can
 do so as a clean power law: a red field averaged over a sliding disc reads 0.21-0.28 per
-octave inside the disc, white noise through the same disc reads 0.70 (the disc's rim is an
-edge). Nothing in the data says where that sets in, so it is an input: with ``resolution``
+octave inside the disc, white noise through the same disc 0.61-0.74 (the disc's rim is an
+edge; experiments/probes/gamma_probe.py prints both). Nothing in the data says where that
+sets in, so it is an input: with ``resolution``
 (the map's PSF FWHM or averaging-window diameter) only bands at least RESOLUTION_WAVELENGTHS
 resolutions long are fitted (a Gaussian PSF takes under 1 dB off such a band, a disc 0.3 dB).
 Without it every band is taken at face value.
