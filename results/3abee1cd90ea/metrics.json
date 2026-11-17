@@ -1,0 +1,989 @@
+{
+  "passed": true,
+  "reference_variant": "refit",
+  "cell": "d1d4ab80f6f9",
+  "variants": {
+    "greedy": {
+      "cell": "c6e8c0592861",
+      "axes": {
+        "estimator.variant": "greedy"
+      },
+      "amplitudes": [
+        {
+          "deformation_um": 0.0,
+          "n_mapped_mean": 6.666666666666667,
+          "n_true_mapped_mean": 5.0,
+          "features_surviving_all_three_mean": 4.75,
+          "true_surviving_mean": 4.75,
+          "false_surviving_mean": 0.0,
+          "by_kind": {
+            "blob": {
+              "mapped": 2.5833333333333335,
+              "true_mapped": 1.6666666666666667,
+              "true_surviving": 1.5416666666666667,
+              "false_surviving": 0.0
+            },
+            "boundary": {
+              "mapped": 1.7916666666666667,
+              "true_mapped": 1.2916666666666667,
+              "true_surviving": 1.2083333333333333,
+              "false_surviving": 0.0
+            },
+            "centroid": {
+              "mapped": 2.2916666666666665,
+              "true_mapped": 2.0416666666666665,
+              "true_surviving": 2.0,
+              "false_surviving": 0.0
+            }
+          },
+          "pass_rate": {
+            "heldout": 0.81875,
+            "bootstrap": 0.75625,
+            "remount": 0.73125
+          },
+          "pass_rate_by_truth": {
+            "heldout": {
+              "true_features": 0.9666666666666667,
+              "false_features": 0.375,
+              "n_true": 120,
+              "n_false": 40
+            },
+            "bootstrap": {
+              "true_features": 0.9583333333333334,
+              "false_features": 0.15,
+              "n_true": 120,
+              "n_false": 40
+            },
+            "remount": {
+              "true_features": 0.975,
+              "false_features": 0.0,
+              "n_true": 120,
+              "n_false": 40
+            }
+          },
+          "heldout_power_true_features_mean": 0.9770446387673125,
+          "bootstrap_agreement": {
+            "n_features": 0
+          },
+          "registration_rms_um": 5.3524561819608625,
+          "decode_registration_rms_um": 7.052363448425003,
+          "decoder_accuracy_heldout_remount": 0.7910909722222222,
+          "decoder_accuracy_ci95": [
+            0.7537817345408665,
+            0.828400209903578
+          ],
+          "decoder_accuracy_by_level": {
+            "0": 0.9979583333333334,
+            "1": 0.8174583333333333,
+            "2": 0.7782,
+            "3": 0.6927894736842105,
+            "4": 0.6548750000000001,
+            "5": 0.6208181818181818
+          },
+          "decoder_accuracy_by_snr": {
+            "6": 0.7910909722222222,
+            "0": 0.7189298611111111,
+            "3": 0.7574979166666665,
+            "9": 0.8232944444444446,
+            "12": 0.8543118055555556,
+            "18": 0.9177895833333333
+          },
+          "n_seeds_decoded": 24
+        },
+        {
+          "deformation_um": 0.7,
+          "n_mapped_mean": 6.666666666666667,
+          "n_true_mapped_mean": 5.0,
+          "features_surviving_all_three_mean": 4.75,
+          "true_surviving_mean": 4.75,
+          "false_surviving_mean": 0.0,
+          "by_kind": {
+            "blob": {
+              "mapped": 2.5833333333333335,
+              "true_mapped": 1.6666666666666667,
+              "true_surviving": 1.5416666666666667,
+              "false_surviving": 0.0
+            },
+            "boundary": {
+              "mapped": 1.7916666666666667,
+              "true_mapped": 1.2916666666666667,
+              "true_surviving": 1.2083333333333333,
+              "false_surviving": 0.0
+            },
+            "centroid": {
+              "mapped": 2.2916666666666665,
+              "true_mapped": 2.0416666666666665,
+              "true_surviving": 2.0,
+              "false_surviving": 0.0
+            }
+          },
+          "pass_rate": {
+            "heldout": 0.81875,
+            "bootstrap": 0.75625,
+            "remount": 0.73125
+          },
+          "pass_rate_by_truth": {
+            "heldout": {
+              "true_features": 0.9666666666666667,
+              "false_features": 0.375,
+              "n_true": 120,
+              "n_false": 40
+            },
+            "bootstrap": {
+              "true_features": 0.9583333333333334,
+              "false_features": 0.15,
+              "n_true": 120,
+              "n_false": 40
+            },
+            "remount": {
+              "true_features": 0.975,
+              "false_features": 0.0,
+              "n_true": 120,
+              "n_false": 40
+            }
+          },
+          "heldout_power_true_features_mean": 0.9770440279453713,
+          "bootstrap_agreement": {
+            "n_features": 0
+          },
+          "registration_rms_um": 5.334146012589271,
+          "decode_registration_rms_um": 7.065112458949948,
+          "decoder_accuracy_heldout_remount": 0.7910909722222222,
+          "decoder_accuracy_ci95": [
+            0.7537958803949353,
+            0.8283860640495092
+          ],
+          "decoder_accuracy_by_level": {
+            "0": 0.9979583333333334,
+            "1": 0.8175833333333333,
+            "2": 0.7781,
+            "3": 0.6927894736842105,
+            "4": 0.6546875000000001,
+            "5": 0.6207272727272728
+          },
+          "decoder_accuracy_by_snr": {
+            "6": 0.7910909722222222,
+            "0": 0.7190270833333333,
+            "3": 0.7576743055555556,
+            "9": 0.8231597222222223,
+            "12": 0.854351388888889,
+            "18": 0.9178187499999999
+          },
+          "n_seeds_decoded": 24
+        },
+        {
+          "deformation_um": 7.0,
+          "n_mapped_mean": 6.666666666666667,
+          "n_true_mapped_mean": 5.0,
+          "features_surviving_all_three_mean": 4.791666666666667,
+          "true_surviving_mean": 4.75,
+          "false_surviving_mean": 0.041666666666666664,
+          "by_kind": {
+            "blob": {
+              "mapped": 2.5833333333333335,
+              "true_mapped": 1.6666666666666667,
+              "true_surviving": 1.5416666666666667,
+              "false_surviving": 0.0
+            },
+            "boundary": {
+              "mapped": 1.7916666666666667,
+              "true_mapped": 1.2916666666666667,
+              "true_surviving": 1.2083333333333333,
+              "false_surviving": 0.041666666666666664
+            },
+            "centroid": {
+              "mapped": 2.2916666666666665,
+              "true_mapped": 2.0416666666666665,
+              "true_surviving": 2.0,
+              "false_surviving": 0.0
+            }
+          },
+          "pass_rate": {
+            "heldout": 0.81875,
+            "bootstrap": 0.75625,
+            "remount": 0.7375
+          },
+          "pass_rate_by_truth": {
+            "heldout": {
+              "true_features": 0.9666666666666667,
+              "false_features": 0.375,
+              "n_true": 120,
+              "n_false": 40
+            },
+            "bootstrap": {
+              "true_features": 0.9583333333333334,
+              "false_features": 0.15,
+              "n_true": 120,
+              "n_false": 40
+            },
+            "remount": {
+              "true_features": 0.975,
+              "false_features": 0.025,
+              "n_true": 120,
+              "n_false": 40
+            }
+          },
+          "heldout_power_true_features_mean": 0.976983501079626,
+          "bootstrap_agreement": {
+            "n_features": 0
+          },
+          "registration_rms_um": 7.530331590864387,
+          "decode_registration_rms_um": 9.375224149803076,
+          "decoder_accuracy_heldout_remount": 0.7911930555555555,
+          "decoder_accuracy_ci95": [
+            0.753972960822486,
+            0.828413150288625
+          ],
+          "decoder_accuracy_by_level": {
+            "0": 0.9980833333333333,
+            "1": 0.8181249999999999,
+            "2": 0.7779999999999999,
+            "3": 0.6921578947368421,
+            "4": 0.6555,
+            "5": 0.62
+          },
+          "decoder_accuracy_by_snr": {
+            "6": 0.7911930555555555,
+            "0": 0.7187159722222223,
+            "3": 0.75776875,
+            "9": 0.8233847222222223,
+            "12": 0.8539347222222222,
+            "18": 0.9178305555555556
+          },
+          "n_seeds_decoded": 24
+        }
+      ],
+      "floors": [
+        {
+          "deformation_um": 0.0,
+          "within_acquisition_rms_um": 26.254092731372562,
+          "between_mounts_rms_um": 30.08701821955197,
+          "within_acquisition_excess_um": 0.0,
+          "within_acquisition_excess_ci95": [
+            0.0,
+            0.0
+          ],
+          "deformation_floor_um": 0.0,
+          "deformation_floor_ci95": [
+            0.0,
+            0.0
+          ],
+          "between_mounts_rms_precise_um": 5.907589308564842,
+          "n_precise_shifts": 190,
+          "deformation_floor_precise_um": 0.0,
+          "deformation_floor_precise_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "deformation_um": 0.7,
+          "within_acquisition_rms_um": 26.25434171781302,
+          "between_mounts_rms_um": 30.097387371315964,
+          "within_acquisition_excess_um": 0.11434110454071783,
+          "within_acquisition_excess_ci95": [
+            0.08130891255523263,
+            0.14220927652334492
+          ],
+          "deformation_floor_um": 0.7899754650603616,
+          "deformation_floor_ci95": [
+            0.0,
+            2.1588515893417046
+          ],
+          "between_mounts_rms_precise_um": 5.820763008328233,
+          "n_precise_shifts": 190,
+          "deformation_floor_precise_um": 0.0,
+          "deformation_floor_precise_ci95": [
+            0.0,
+            0.7371722759206636
+          ]
+        },
+        {
+          "deformation_um": 7.0,
+          "within_acquisition_rms_um": 26.278994515110682,
+          "between_mounts_rms_um": 30.506757402785446,
+          "within_acquisition_excess_um": 1.1437515367018152,
+          "within_acquisition_excess_ci95": [
+            0.8109206723788186,
+            1.4217774726651327
+          ],
+          "deformation_floor_um": 5.043171808371426,
+          "deformation_floor_ci95": [
+            0.0,
+            9.723659499031427
+          ],
+          "between_mounts_rms_precise_um": 7.048495348444716,
+          "n_precise_shifts": 190,
+          "deformation_floor_precise_um": 3.844694427178468,
+          "deformation_floor_precise_ci95": [
+            1.3825250097390596,
+            5.285717518304671
+          ]
+        }
+      ]
+    },
+    "refit": {
+      "cell": "d1d4ab80f6f9",
+      "axes": {
+        "estimator.variant": "refit"
+      },
+      "amplitudes": [
+        {
+          "deformation_um": 0.0,
+          "n_mapped_mean": 5.166666666666667,
+          "n_true_mapped_mean": 5.0,
+          "features_surviving_all_three_mean": 4.791666666666667,
+          "true_surviving_mean": 4.791666666666667,
+          "false_surviving_mean": 0.0,
+          "by_kind": {
+            "blob": {
+              "mapped": 1.8333333333333333,
+              "true_mapped": 1.7083333333333333,
+              "true_surviving": 1.625,
+              "false_surviving": 0.0
+            },
+            "boundary": {
+              "mapped": 1.2916666666666667,
+              "true_mapped": 1.25,
+              "true_surviving": 1.1666666666666667,
+              "false_surviving": 0.0
+            },
+            "centroid": {
+              "mapped": 2.0416666666666665,
+              "true_mapped": 2.0416666666666665,
+              "true_surviving": 2.0,
+              "false_surviving": 0.0
+            }
+          },
+          "pass_rate": {
+            "heldout": 0.967741935483871,
+            "bootstrap": 0.9435483870967742,
+            "remount": 0.9516129032258065
+          },
+          "pass_rate_by_truth": {
+            "heldout": {
+              "true_features": 0.975,
+              "false_features": 0.75,
+              "n_true": 120,
+              "n_false": 4
+            },
+            "bootstrap": {
+              "true_features": 0.975,
+              "false_features": 0.0,
+              "n_true": 120,
+              "n_false": 4
+            },
+            "remount": {
+              "true_features": 0.9833333333333333,
+              "false_features": 0.0,
+              "n_true": 120,
+              "n_false": 4
+            }
+          },
+          "heldout_power_true_features_mean": 0.9796640332331972,
+          "bootstrap_agreement": {
+            "n_features": 0
+          },
+          "registration_rms_um": 1.795271490274607,
+          "decode_registration_rms_um": 2.11232587991176,
+          "decoder_accuracy_heldout_remount": 0.7889513888888889,
+          "decoder_accuracy_ci95": [
+            0.7523194808369181,
+            0.8255832969408597
+          ],
+          "decoder_accuracy_by_level": {
+            "0": 0.9978750000000001,
+            "1": 0.8174583333333333,
+            "2": 0.7781,
+            "3": 0.6939473684210525,
+            "4": 0.6501176470588235,
+            "5": 0.6193636363636363
+          },
+          "decoder_accuracy_by_snr": {
+            "6": 0.7889513888888889,
+            "0": 0.7174423611111113,
+            "3": 0.7557833333333334,
+            "9": 0.8211055555555555,
+            "12": 0.8523861111111112,
+            "18": 0.9165722222222223
+          },
+          "n_seeds_decoded": 24
+        },
+        {
+          "deformation_um": 0.7,
+          "n_mapped_mean": 5.166666666666667,
+          "n_true_mapped_mean": 5.0,
+          "features_surviving_all_three_mean": 4.791666666666667,
+          "true_surviving_mean": 4.791666666666667,
+          "false_surviving_mean": 0.0,
+          "by_kind": {
+            "blob": {
+              "mapped": 1.8333333333333333,
+              "true_mapped": 1.7083333333333333,
+              "true_surviving": 1.625,
+              "false_surviving": 0.0
+            },
+            "boundary": {
+              "mapped": 1.2916666666666667,
+              "true_mapped": 1.25,
+              "true_surviving": 1.1666666666666667,
+              "false_surviving": 0.0
+            },
+            "centroid": {
+              "mapped": 2.0416666666666665,
+              "true_mapped": 2.0416666666666665,
+              "true_surviving": 2.0,
+              "false_surviving": 0.0
+            }
+          },
+          "pass_rate": {
+            "heldout": 0.967741935483871,
+            "bootstrap": 0.9435483870967742,
+            "remount": 0.9516129032258065
+          },
+          "pass_rate_by_truth": {
+            "heldout": {
+              "true_features": 0.975,
+              "false_features": 0.75,
+              "n_true": 120,
+              "n_false": 4
+            },
+            "bootstrap": {
+              "true_features": 0.975,
+              "false_features": 0.0,
+              "n_true": 120,
+              "n_false": 4
+            },
+            "remount": {
+              "true_features": 0.9833333333333333,
+              "false_features": 0.0,
+              "n_true": 120,
+              "n_false": 4
+            }
+          },
+          "heldout_power_true_features_mean": 0.9796634782919464,
+          "bootstrap_agreement": {
+            "n_features": 0
+          },
+          "registration_rms_um": 1.8575144629714997,
+          "decode_registration_rms_um": 2.232543312469849,
+          "decoder_accuracy_heldout_remount": 0.7889493055555555,
+          "decoder_accuracy_ci95": [
+            0.7523109421218017,
+            0.8255876689893094
+          ],
+          "decoder_accuracy_by_level": {
+            "0": 0.9979583333333334,
+            "1": 0.817625,
+            "2": 0.7782,
+            "3": 0.6935263157894738,
+            "4": 0.6500588235294118,
+            "5": 0.6193636363636363
+          },
+          "decoder_accuracy_by_snr": {
+            "6": 0.7889493055555555,
+            "0": 0.7174145833333333,
+            "3": 0.7557354166666667,
+            "9": 0.8210326388888888,
+            "12": 0.8522319444444445,
+            "18": 0.9165180555555557
+          },
+          "n_seeds_decoded": 24
+        },
+        {
+          "deformation_um": 7.0,
+          "n_mapped_mean": 5.166666666666667,
+          "n_true_mapped_mean": 5.0,
+          "features_surviving_all_three_mean": 4.791666666666667,
+          "true_surviving_mean": 4.791666666666667,
+          "false_surviving_mean": 0.0,
+          "by_kind": {
+            "blob": {
+              "mapped": 1.8333333333333333,
+              "true_mapped": 1.7083333333333333,
+              "true_surviving": 1.625,
+              "false_surviving": 0.0
+            },
+            "boundary": {
+              "mapped": 1.2916666666666667,
+              "true_mapped": 1.25,
+              "true_surviving": 1.1666666666666667,
+              "false_surviving": 0.0
+            },
+            "centroid": {
+              "mapped": 2.0416666666666665,
+              "true_mapped": 2.0416666666666665,
+              "true_surviving": 2.0,
+              "false_surviving": 0.0
+            }
+          },
+          "pass_rate": {
+            "heldout": 0.967741935483871,
+            "bootstrap": 0.9435483870967742,
+            "remount": 0.9516129032258065
+          },
+          "pass_rate_by_truth": {
+            "heldout": {
+              "true_features": 0.975,
+              "false_features": 0.75,
+              "n_true": 120,
+              "n_false": 4
+            },
+            "bootstrap": {
+              "true_features": 0.975,
+              "false_features": 0.0,
+              "n_true": 120,
+              "n_false": 4
+            },
+            "remount": {
+              "true_features": 0.9833333333333333,
+              "false_features": 0.0,
+              "n_true": 120,
+              "n_false": 4
+            }
+          },
+          "heldout_power_true_features_mean": 0.9796084900539974,
+          "bootstrap_agreement": {
+            "n_features": 0
+          },
+          "registration_rms_um": 5.945531192462633,
+          "decode_registration_rms_um": 6.633914047620982,
+          "decoder_accuracy_heldout_remount": 0.7890298611111112,
+          "decoder_accuracy_ci95": [
+            0.7523725702708987,
+            0.8256871519513237
+          ],
+          "decoder_accuracy_by_level": {
+            "0": 0.9980833333333333,
+            "1": 0.8184999999999999,
+            "2": 0.77805,
+            "3": 0.6929473684210526,
+            "4": 0.6501764705882352,
+            "5": 0.6180909090909091
+          },
+          "decoder_accuracy_by_snr": {
+            "6": 0.7890298611111112,
+            "0": 0.7172958333333334,
+            "3": 0.7559166666666667,
+            "9": 0.8211861111111111,
+            "12": 0.8522291666666667,
+            "18": 0.9164270833333333
+          },
+          "n_seeds_decoded": 24
+        }
+      ],
+      "floors": [
+        {
+          "deformation_um": 0.0,
+          "within_acquisition_rms_um": 21.081498566159695,
+          "between_mounts_rms_um": 28.267244609182235,
+          "within_acquisition_excess_um": 0.0,
+          "within_acquisition_excess_ci95": [
+            0.0,
+            0.0
+          ],
+          "deformation_floor_um": 0.0,
+          "deformation_floor_ci95": [
+            0.0,
+            0.0
+          ],
+          "between_mounts_rms_precise_um": 1.7926038783899265,
+          "n_precise_shifts": 190,
+          "deformation_floor_precise_um": 0.0,
+          "deformation_floor_precise_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "deformation_um": 0.7,
+          "within_acquisition_rms_um": 21.081760717942018,
+          "between_mounts_rms_um": 28.303683505210792,
+          "within_acquisition_excess_um": 0.10513407425686828,
+          "within_acquisition_excess_ci95": [
+            0.06306729948563955,
+            0.13683079061445738
+          ],
+          "deformation_floor_um": 1.4357514296699314,
+          "deformation_floor_ci95": [
+            0.0,
+            2.4147271604376757
+          ],
+          "between_mounts_rms_precise_um": 1.826353792505853,
+          "n_precise_shifts": 190,
+          "deformation_floor_precise_um": 0.34948463568790306,
+          "deformation_floor_precise_ci95": [
+            0.0,
+            0.5971650603771659
+          ]
+        },
+        {
+          "deformation_um": 7.0,
+          "within_acquisition_rms_um": 21.107748833488056,
+          "between_mounts_rms_um": 28.492913330528253,
+          "within_acquisition_excess_um": 1.0523682922927335,
+          "within_acquisition_excess_ci95": [
+            0.6353637782719167,
+            1.3678303010207158
+          ],
+          "deformation_floor_um": 3.5789652506908305,
+          "deformation_floor_ci95": [
+            0.0,
+            8.884492176225924
+          ],
+          "between_mounts_rms_precise_um": 5.440185028869759,
+          "n_precise_shifts": 190,
+          "deformation_floor_precise_um": 5.136359068787934,
+          "deformation_floor_precise_ci95": [
+            3.662848283262834,
+            6.253481282660421
+          ]
+        }
+      ]
+    }
+  },
+  "amplitudes": [
+    {
+      "deformation_um": 0.0,
+      "n_mapped_mean": 5.166666666666667,
+      "n_true_mapped_mean": 5.0,
+      "features_surviving_all_three_mean": 4.791666666666667,
+      "true_surviving_mean": 4.791666666666667,
+      "false_surviving_mean": 0.0,
+      "by_kind": {
+        "blob": {
+          "mapped": 1.8333333333333333,
+          "true_mapped": 1.7083333333333333,
+          "true_surviving": 1.625,
+          "false_surviving": 0.0
+        },
+        "boundary": {
+          "mapped": 1.2916666666666667,
+          "true_mapped": 1.25,
+          "true_surviving": 1.1666666666666667,
+          "false_surviving": 0.0
+        },
+        "centroid": {
+          "mapped": 2.0416666666666665,
+          "true_mapped": 2.0416666666666665,
+          "true_surviving": 2.0,
+          "false_surviving": 0.0
+        }
+      },
+      "pass_rate": {
+        "heldout": 0.967741935483871,
+        "bootstrap": 0.9435483870967742,
+        "remount": 0.9516129032258065
+      },
+      "pass_rate_by_truth": {
+        "heldout": {
+          "true_features": 0.975,
+          "false_features": 0.75,
+          "n_true": 120,
+          "n_false": 4
+        },
+        "bootstrap": {
+          "true_features": 0.975,
+          "false_features": 0.0,
+          "n_true": 120,
+          "n_false": 4
+        },
+        "remount": {
+          "true_features": 0.9833333333333333,
+          "false_features": 0.0,
+          "n_true": 120,
+          "n_false": 4
+        }
+      },
+      "heldout_power_true_features_mean": 0.9796640332331972,
+      "bootstrap_agreement": {
+        "n_features": 0
+      },
+      "registration_rms_um": 1.795271490274607,
+      "decode_registration_rms_um": 2.11232587991176,
+      "decoder_accuracy_heldout_remount": 0.7889513888888889,
+      "decoder_accuracy_ci95": [
+        0.7523194808369181,
+        0.8255832969408597
+      ],
+      "decoder_accuracy_by_level": {
+        "0": 0.9978750000000001,
+        "1": 0.8174583333333333,
+        "2": 0.7781,
+        "3": 0.6939473684210525,
+        "4": 0.6501176470588235,
+        "5": 0.6193636363636363
+      },
+      "decoder_accuracy_by_snr": {
+        "6": 0.7889513888888889,
+        "0": 0.7174423611111113,
+        "3": 0.7557833333333334,
+        "9": 0.8211055555555555,
+        "12": 0.8523861111111112,
+        "18": 0.9165722222222223
+      },
+      "n_seeds_decoded": 24
+    },
+    {
+      "deformation_um": 0.7,
+      "n_mapped_mean": 5.166666666666667,
+      "n_true_mapped_mean": 5.0,
+      "features_surviving_all_three_mean": 4.791666666666667,
+      "true_surviving_mean": 4.791666666666667,
+      "false_surviving_mean": 0.0,
+      "by_kind": {
+        "blob": {
+          "mapped": 1.8333333333333333,
+          "true_mapped": 1.7083333333333333,
+          "true_surviving": 1.625,
+          "false_surviving": 0.0
+        },
+        "boundary": {
+          "mapped": 1.2916666666666667,
+          "true_mapped": 1.25,
+          "true_surviving": 1.1666666666666667,
+          "false_surviving": 0.0
+        },
+        "centroid": {
+          "mapped": 2.0416666666666665,
+          "true_mapped": 2.0416666666666665,
+          "true_surviving": 2.0,
+          "false_surviving": 0.0
+        }
+      },
+      "pass_rate": {
+        "heldout": 0.967741935483871,
+        "bootstrap": 0.9435483870967742,
+        "remount": 0.9516129032258065
+      },
+      "pass_rate_by_truth": {
+        "heldout": {
+          "true_features": 0.975,
+          "false_features": 0.75,
+          "n_true": 120,
+          "n_false": 4
+        },
+        "bootstrap": {
+          "true_features": 0.975,
+          "false_features": 0.0,
+          "n_true": 120,
+          "n_false": 4
+        },
+        "remount": {
+          "true_features": 0.9833333333333333,
+          "false_features": 0.0,
+          "n_true": 120,
+          "n_false": 4
+        }
+      },
+      "heldout_power_true_features_mean": 0.9796634782919464,
+      "bootstrap_agreement": {
+        "n_features": 0
+      },
+      "registration_rms_um": 1.8575144629714997,
+      "decode_registration_rms_um": 2.232543312469849,
+      "decoder_accuracy_heldout_remount": 0.7889493055555555,
+      "decoder_accuracy_ci95": [
+        0.7523109421218017,
+        0.8255876689893094
+      ],
+      "decoder_accuracy_by_level": {
+        "0": 0.9979583333333334,
+        "1": 0.817625,
+        "2": 0.7782,
+        "3": 0.6935263157894738,
+        "4": 0.6500588235294118,
+        "5": 0.6193636363636363
+      },
+      "decoder_accuracy_by_snr": {
+        "6": 0.7889493055555555,
+        "0": 0.7174145833333333,
+        "3": 0.7557354166666667,
+        "9": 0.8210326388888888,
+        "12": 0.8522319444444445,
+        "18": 0.9165180555555557
+      },
+      "n_seeds_decoded": 24
+    },
+    {
+      "deformation_um": 7.0,
+      "n_mapped_mean": 5.166666666666667,
+      "n_true_mapped_mean": 5.0,
+      "features_surviving_all_three_mean": 4.791666666666667,
+      "true_surviving_mean": 4.791666666666667,
+      "false_surviving_mean": 0.0,
+      "by_kind": {
+        "blob": {
+          "mapped": 1.8333333333333333,
+          "true_mapped": 1.7083333333333333,
+          "true_surviving": 1.625,
+          "false_surviving": 0.0
+        },
+        "boundary": {
+          "mapped": 1.2916666666666667,
+          "true_mapped": 1.25,
+          "true_surviving": 1.1666666666666667,
+          "false_surviving": 0.0
+        },
+        "centroid": {
+          "mapped": 2.0416666666666665,
+          "true_mapped": 2.0416666666666665,
+          "true_surviving": 2.0,
+          "false_surviving": 0.0
+        }
+      },
+      "pass_rate": {
+        "heldout": 0.967741935483871,
+        "bootstrap": 0.9435483870967742,
+        "remount": 0.9516129032258065
+      },
+      "pass_rate_by_truth": {
+        "heldout": {
+          "true_features": 0.975,
+          "false_features": 0.75,
+          "n_true": 120,
+          "n_false": 4
+        },
+        "bootstrap": {
+          "true_features": 0.975,
+          "false_features": 0.0,
+          "n_true": 120,
+          "n_false": 4
+        },
+        "remount": {
+          "true_features": 0.9833333333333333,
+          "false_features": 0.0,
+          "n_true": 120,
+          "n_false": 4
+        }
+      },
+      "heldout_power_true_features_mean": 0.9796084900539974,
+      "bootstrap_agreement": {
+        "n_features": 0
+      },
+      "registration_rms_um": 5.945531192462633,
+      "decode_registration_rms_um": 6.633914047620982,
+      "decoder_accuracy_heldout_remount": 0.7890298611111112,
+      "decoder_accuracy_ci95": [
+        0.7523725702708987,
+        0.8256871519513237
+      ],
+      "decoder_accuracy_by_level": {
+        "0": 0.9980833333333333,
+        "1": 0.8184999999999999,
+        "2": 0.77805,
+        "3": 0.6929473684210526,
+        "4": 0.6501764705882352,
+        "5": 0.6180909090909091
+      },
+      "decoder_accuracy_by_snr": {
+        "6": 0.7890298611111112,
+        "0": 0.7172958333333334,
+        "3": 0.7559166666666667,
+        "9": 0.8211861111111111,
+        "12": 0.8522291666666667,
+        "18": 0.9164270833333333
+      },
+      "n_seeds_decoded": 24
+    }
+  ],
+  "floors": [
+    {
+      "deformation_um": 0.0,
+      "within_acquisition_rms_um": 21.081498566159695,
+      "between_mounts_rms_um": 28.267244609182235,
+      "within_acquisition_excess_um": 0.0,
+      "within_acquisition_excess_ci95": [
+        0.0,
+        0.0
+      ],
+      "deformation_floor_um": 0.0,
+      "deformation_floor_ci95": [
+        0.0,
+        0.0
+      ],
+      "between_mounts_rms_precise_um": 1.7926038783899265,
+      "n_precise_shifts": 190,
+      "deformation_floor_precise_um": 0.0,
+      "deformation_floor_precise_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "deformation_um": 0.7,
+      "within_acquisition_rms_um": 21.081760717942018,
+      "between_mounts_rms_um": 28.303683505210792,
+      "within_acquisition_excess_um": 0.10513407425686828,
+      "within_acquisition_excess_ci95": [
+        0.06306729948563955,
+        0.13683079061445738
+      ],
+      "deformation_floor_um": 1.4357514296699314,
+      "deformation_floor_ci95": [
+        0.0,
+        2.4147271604376757
+      ],
+      "between_mounts_rms_precise_um": 1.826353792505853,
+      "n_precise_shifts": 190,
+      "deformation_floor_precise_um": 0.34948463568790306,
+      "deformation_floor_precise_ci95": [
+        0.0,
+        0.5971650603771659
+      ]
+    },
+    {
+      "deformation_um": 7.0,
+      "within_acquisition_rms_um": 21.107748833488056,
+      "between_mounts_rms_um": 28.492913330528253,
+      "within_acquisition_excess_um": 1.0523682922927335,
+      "within_acquisition_excess_ci95": [
+        0.6353637782719167,
+        1.3678303010207158
+      ],
+      "deformation_floor_um": 3.5789652506908305,
+      "deformation_floor_ci95": [
+        0.0,
+        8.884492176225924
+      ],
+      "between_mounts_rms_precise_um": 5.440185028869759,
+      "n_precise_shifts": 190,
+      "deformation_floor_precise_um": 5.136359068787934,
+      "deformation_floor_precise_ci95": [
+        3.662848283262834,
+        6.253481282660421
+      ]
+    }
+  ],
+  "features_surviving_all_three": [
+    4.791666666666667,
+    4.791666666666667,
+    4.791666666666667
+  ],
+  "decoder_accuracy_heldout_remount": [
+    0.7889513888888889,
+    0.7889493055555555,
+    0.7890298611111112
+  ],
+  "deformation_floor_um": [
+    0.0,
+    1.4357514296699314,
+    3.5789652506908305
+  ],
+  "claims": {},
+  "supports": [],
+  "refutes": [],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [
+      "estimator.variant"
+    ],
+    "n_cells": 2,
+    "n_resumed": 0,
+    "n_workers": 28,
+    "blas_threads": 1
+  },
+  "experiment": "E7",
+  "name": "E7_end_to_end",
+  "hash": "3abee1cd90ea"
+}
