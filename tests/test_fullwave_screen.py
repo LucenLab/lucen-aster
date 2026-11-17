@@ -107,3 +107,43 @@ def test_patch_means_and_bad_input():
         fit_screen(true, ref, np.linspace(0, 1, 30))
     with pytest.raises(ValueError, match="one shape"):
         fit_screen(true, ref[:, :10], idx)
+
+
+def test_registered_error_is_the_least_squares_residual_with_amplitude_and_tangent_free():
+    from asterism.fullwave.screen import registered_error
+
+    rng = np.random.default_rng(7)
+    a, b, db = responses(rng), responses(rng), responses(rng)
+    explicit = []
+    for j in range(a.shape[1]):
+        K1 = np.outer(b[:, j], b[:, j]).ravel()
+        K2 = (np.outer(db[:, j], b[:, j]) + np.outer(b[:, j], db[:, j])).ravel()
+        A = np.outer(a[:, j], a[:, j]).ravel()
+        coef, *_ = np.linalg.lstsq(np.stack([K1, K2], axis=1), A, rcond=None)
+        explicit.append(np.linalg.norm(A - coef[0] * K1 - coef[1] * K2) / np.linalg.norm(A))
+    assert np.allclose(registered_error(a, b, db), explicit, rtol=1e-9)
+    assert np.all(registered_error(a, b, db) <= scaled_error(a, b) * (1 + 1e-12))
+    assert np.all(registered_error(a, b, 2.5 * b) == pytest.approx(scaled_error(a, b), rel=1e-9))     # a tangent along b adds nothing
+
+
+def test_a_small_lateral_shift_is_absorbed_by_registration_and_by_nothing_else():
+    """A model whose point is 5 um off: the literal error and the scaled error see the shift,
+    the registered error only its second order."""
+    k, z = 2.0 * np.pi / 770.0, 40000.0                                      # rad per um, um
+    xm = np.linspace(-12600.0, 12600.0, 64)[:, None]
+    x = np.linspace(-3000.0, 3000.0, 21)[None, :]
+
+    def steer(shift):
+        d = np.sqrt((x + shift - xm) ** 2 + z**2)
+        return np.exp(-1j * k * d) / d
+
+    ref = steer(0.0)
+    dref = (steer(0.5) - steer(-0.5)) / 1.0
+    fit = fit_screen(steer(5.0), ref, np.arange(21), dref)                   # one screen per point: nothing to average
+    assert np.all(fit.eps_point < 1e-12)
+    from asterism.fullwave.screen import operator_error, registered_error
+    literal = operator_error(steer(5.0), ref)
+    assert literal.min() > 2e-3 and scaled_error(steer(5.0), ref).min() > 2e-3
+    assert registered_error(steer(5.0), ref, dref).max() < 0.02 * literal.min()
+    with pytest.raises(ValueError, match="shape of G_ref"):
+        fit_screen(ref, ref, np.arange(21), dref[:, :5])

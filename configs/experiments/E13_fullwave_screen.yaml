@@ -1,0 +1,52 @@
+# E13 -- Is a skull one per-element screen per patch?  Full-wave truth against the screen model.
+# Body: experiments/fullwave_seed.py. Design and limits: docs/fullwave_design.md.
+# One seed = one synthetic layered skull between the harness's array (z = 0) and the ROI line at
+# the focal depth; the 2-D Helmholtz solver gives every element's response to every ROI point,
+# with the skull and without, and the best per-element screen is fitted patch by patch.
+extends: ../patch_2mhz_na030.yaml
+name: E13_fullwave_screen
+experiment: E13
+question: Over what patch size does a layered skull act on the Tx-Rx operator as one per-element complex screen?
+fullwave:
+  dx_um: 100                    # model lattice and solver grid: 7.7 points per wavelength in the fluid at 2 MHz
+  refine: 1                     # solver grid = lattice / refine; the skull's voxels are not re-drawn (checks.refine)
+  stencil: nine_point           # nine_point (fourth-order compact) | five_point (comparison only)
+  pml_mm: 2.0                   # 20 cells at 100 um; given in mm so that a refined grid keeps the thickness
+  margin_mm: { lateral: 5.0, behind_array: 2.5, beyond_focus: 2.5 }     # around the ROI line and the array
+  obliquity: true               # elements radiate with the cos(theta) of forward/steering.py (z-dipoles)
+  roi_point_um: 100             # ROI points the screens are fitted on (on nodes)
+  patch_mm: [0.2, 0.3, 0.5, 1, 1.5, 2, 3, 4, 5, 7.5, 10, 15, 20, 30, 60]
+  fluid_rho_kg_m3: 1000.0       # the sound speed of the fluid is acoustics.sound_speed_m_s; it is lossless
+  skull:
+    kind: layered               # layered | slab (flat, homogeneous cortical bone: the control) | none
+    thickness_mm: 4.0
+    standoff_mm: 5.0            # depth of the outer surface below the array
+    layer_fractions: [0.230769, 0.615385, 0.153846]      # outer table : diploe : inner table = 1.5 : 4 : 1
+    cortical: { c_m_s: 2800.0, rho_kg_m3: 1850.0, alpha_db_cm_500khz: 4.0 }      # Aubry et al. 2022, Table I
+    trabecular: { c_m_s: 2300.0, rho_kg_m3: 1700.0, alpha_db_cm_500khz: 8.0 }
+    absorption_exponent: 1.1    # f**1.1 from 500 kHz: the appendix's own skull-loss exponent (D.3)
+    thickness_rms_fraction: 0.05
+    thickness_fwhm_mm: 3.3
+    roughness_rms_um: 50.0
+    roughness_fwhm_mm: 1.0
+  checks:                       # after the sweep, on the first seed(s): the two free-space curves at every patch
+    tolerance: 0.10             # size may move by this much (relative), fixed before the first run
+    refine:
+      seeds: 1
+      case: { fullwave.skull.kind: layered, fullwave.skull.thickness_mm: 4.0 }
+      override: { fullwave.refine: 2 }                   # 100 -> 50 um
+    pml:
+      seeds: 1
+      case: { fullwave.skull.kind: layered, fullwave.skull.thickness_mm: 4.0 }
+      override: { fullwave.pml_mm: 4.0 }                 # 20 -> 40 cells
+    lattice:                    # information only, never gates "passed": the skull DRAWN on a 50 um lattice
+      seeds: 1                  # (finer voxels: a slightly different skull model, see fullwave/skull.py)
+      case: { fullwave.skull.kind: layered, fullwave.skull.thickness_mm: 4.0 }
+      override: { fullwave.dx_um: 50 }
+sweep:
+  fullwave.skull.kind: [layered, slab]
+  fullwave.skull.thickness_mm: [2.5, 4.0, 6.5]
+run: { seeds: 8, n_workers: 12 }
+outputs: [eps_centred, eps_tiled, crossing_centred, crossing_tiled, eps_amplitude, eps_phase, checks]
+pass_condition: "every cell ran and the grid-refinement and PML checks move no eps_K by more than 10 %"
+supports: []

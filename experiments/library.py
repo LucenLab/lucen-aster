@@ -27,6 +27,7 @@ from .e11_seed import e11_channel_plumbing
 from .e12_seed import e12_speckle
 from .forward_data import acoustics, build_aperture, operating_point, psf_profile
 from .null_cost2d import e14_null_cost_2d
+from .fullwave_seed import e13_fullwave_screen
 from .registry import resolve_config
 
 QUOTED = {c.id: c.value for c in CLAIMS}          # the appendix number each claim id carries
@@ -752,5 +753,6 @@ EXPERIMENTS = {
     "E11": e11_channel_plumbing,
     "E12": e12_speckle,
     "E14": e14_null_cost_2d,
+    "E13": e13_fullwave_screen,
     "S0": e_scorecard,
 }

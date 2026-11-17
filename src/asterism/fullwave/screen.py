@@ -19,13 +19,18 @@ receive share the aperture (reciprocity gives one screen for both). To first ord
 one-way error v = b - a, eps_K^2 = 2 |v|^2 / |a|^2 + 2 |a^H v|^2 / |a|^4: between sqrt(2) and
 2 times the one-way relative error.
 
-Three more numbers per point say what the error is made of:
+More numbers per point say what the error is made of:
 
 * ``eps_amplitude``: the error with the model's phases replaced by the true ones;
 * ``eps_phase``: the error with the model's magnitudes replaced by the true ones
   (to first order eps_K^2 = eps_amplitude^2 + eps_phase^2);
 * ``eps_scaled``: the error left when the model may be rescaled by one free complex number
-  per point -- what a fit that estimates each source's complex amplitude would see.
+  per point -- what a fit that estimates each source's complex amplitude would see;
+* ``eps_registered`` (when the lateral derivative of the reference is given): the error left
+  when the model may also move along its own tangent d/dx, that is, when the point's
+  position is fitted as well as its amplitude. A plate in front of the array rescales the
+  lateral coordinate (the source looks deeper); a fit absorbs that as a position bias, and
+  this is the part of the error it cannot absorb.
 """
 
 from __future__ import annotations
@@ -44,6 +49,7 @@ class ScreenFit:
     eps_amplitude: np.ndarray    # (N,)
     eps_phase: np.ndarray        # (N,)
     eps_scaled: np.ndarray       # (N,)
+    eps_registered: np.ndarray | None = None      # (N,), when dG_ref was given
 
     @property
     def n_patches(self) -> int:
@@ -81,12 +87,43 @@ def scaled_error(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.sqrt(np.clip(one_minus_r2 * (2.0 - one_minus_r2), 0.0, None))
 
 
-def fit_screen(G_true: np.ndarray, G_ref: np.ndarray, patch_index) -> ScreenFit:
+def registered_error(a: np.ndarray, b: np.ndarray, db: np.ndarray) -> np.ndarray:
+    """min over complex (s, t) of || a a^T - s b b^T - t (db b^T + b db^T) ||_F / || a a^T ||_F
+    per column: the two-way error left once the model b b^T may be rescaled and moved along
+    its tangent, ``db`` being the derivative of b along the direction of the move.
+
+    Solved from the 2 x 2 normal equations in closed form; the inner products of the rank-one
+    matrices are products of inner products of their columns, so no (M, M) matrix is formed.
+    The squared residual is |a|^4 minus the projection: good to about 1e-7 in the error.
+    """
+    a = np.asarray(a, dtype=complex)
+    b = np.asarray(b, dtype=complex)
+    db = np.asarray(db, dtype=complex)
+    aa = np.sum(np.abs(a) ** 2, axis=0)
+    bb = np.sum(np.abs(b) ** 2, axis=0)
+    dd = np.sum(np.abs(db) ** 2, axis=0)
+    bd = np.sum(np.conj(b) * db, axis=0)
+    ba = np.sum(np.conj(b) * a, axis=0)
+    da = np.sum(np.conj(db) * a, axis=0)
+    g11, g12, g22 = bb**2, 2.0 * bd * bb, 2.0 * dd * bb + 2.0 * np.abs(bd) ** 2      # Gram matrix of the two templates
+    p1, p2 = ba**2, 2.0 * da * ba                                                # their inner products with a a^T
+    det = g11 * g22 - np.abs(g12) ** 2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        s = (g22 * p1 - g12 * p2) / det
+        t = (g11 * p2 - np.conj(g12) * p1) / det
+        projected = (np.conj(p1) * s + np.conj(p2) * t).real
+    independent = det > 1e-10 * g11 * g22                                        # a tangent parallel to b adds nothing
+    projected = np.where(independent, projected, np.abs(p1) ** 2 / g11)
+    return np.sqrt(np.clip(aa**2 - projected, 0.0, None)) / aa
+
+
+def fit_screen(G_true: np.ndarray, G_ref: np.ndarray, patch_index, dG_ref: np.ndarray | None = None) -> ScreenFit:
     """Least-squares per-element complex gains for each patch, and the errors they leave.
 
     ``G_true``, ``G_ref``: (M, N) one-way responses of M elements to N points;
     ``patch_index``: (N,) integers 0..P-1 naming the patch of each point (every patch needs
-    at least one point). Returns a :class:`ScreenFit`.
+    at least one point); ``dG_ref``: optionally the lateral derivative of ``G_ref`` at the
+    same points (any scale), which adds ``eps_registered``. Returns a :class:`ScreenFit`.
     """
     G_true = np.asarray(G_true, dtype=complex)
     G_ref = np.asarray(G_ref, dtype=complex)
@@ -110,8 +147,14 @@ def fit_screen(G_true: np.ndarray, G_ref: np.ndarray, patch_index) -> ScreenFit:
     with np.errstate(divide="ignore", invalid="ignore"):
         amplitude_only = np.where(mag_t > 0, G_true * (mag_m / mag_t), model)     # true phases, model magnitudes
         phase_only = np.where(mag_m > 0, model * (mag_t / mag_m), G_true)         # model phases, true magnitudes
+    registered = None
+    if dG_ref is not None:
+        dG_ref = np.asarray(dG_ref, dtype=complex)
+        if dG_ref.shape != G_ref.shape:
+            raise ValueError("dG_ref must have the shape of G_ref")
+        registered = registered_error(G_true, model, gains[idx].T * dG_ref)
     return ScreenFit(gains=gains, patch_index=idx, eps_point=eps,
                      eps_patch=(eps @ member) / member.sum(axis=0),
                      eps_amplitude=operator_error(G_true, amplitude_only),
                      eps_phase=operator_error(G_true, phase_only),
-                     eps_scaled=scaled_error(G_true, model))
+                     eps_scaled=scaled_error(G_true, model), eps_registered=registered)
