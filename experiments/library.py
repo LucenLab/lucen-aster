@@ -342,7 +342,10 @@ def e2_calibration(cfg, outdir: Path, rng) -> dict:
         return None
 
     claims = {}
-    rec0 = sweep["cells"][0]["records"][0]
+    # the quoted schedule figure is for the full integration: read it from the longest-T cell
+    # (the first cell is the 3 s one, where the same schedule gives 78.8 - 10 log10(200) dB)
+    longest = max(sweep["cells"], key=lambda c: float(c["cell"].get(T_AXIS, cfg["noise"]["integration_s"])))
+    rec0 = longest["records"][0]
     claims["C2-arfi-rho-pilot"] = _claim(78.8, rec0["schedule_rho_pilot_db"], [rec0["schedule_rho_pilot_db"] - 1, rec0["schedule_rho_pilot_db"] + 1],
                                          "schedule() from the 8 nm floor with kappa pinned to the design row; the simulated "
                                          "differenced pilot at this patch is reported per group as pilot_rho_agg_db (3 dB lower: "
