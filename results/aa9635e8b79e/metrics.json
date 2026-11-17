@@ -1,0 +1,974 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "hash": "83a059b7fbcf",
+      "n_seeds": 12,
+      "ell_realised_mean": 5.833333333333333,
+      "ell_realised_sd": 0.3892494720807615,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        5,
+        6,
+        6,
+        5
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 23.15153809652876,
+      "mean_null_loss_db_level0": -1.1946305057929862,
+      "case": "centroid_greedy_48",
+      "false_features_per_seed": 0.16666666666666666,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 0.9722222222222222,
+          "rms_um": 28.947686413468354,
+          "crb_um": 27.046258955871743,
+          "rms_over_crb": 1.0703027897758042
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 0.769485439333304
+    },
+    {
+      "hash": "6cd60c407391",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "residue: candidate within 3w of an accepted feature (split guard off)"
+      ],
+      "mean_abs_error_um": 6.295005478658106,
+      "mean_null_loss_db_level0": -1.1946305057929862,
+      "case": "centroid_greedy_72",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 1.0,
+          "rms_um": 9.517429242190733,
+          "crb_um": 1.9844319310926428,
+          "rms_over_crb": 4.796047217880821
+        }
+      },
+      "stop_counts": {
+        "residue: candidate within 3w of an accepted feature (split guard off)": 12
+      },
+      "seconds_per_seed": 0.8162505441666402
+    },
+    {
+      "hash": "cc1287694077",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 1.3427712652412918,
+      "mean_null_loss_db_level0": -1.1946305057929862,
+      "case": "centroid_refit_72",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 1.0,
+          "rms_um": 2.831738371587005,
+          "crb_um": 1.9831746305026319,
+          "rms_over_crb": 1.4278815027344849
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 2.044382336333323
+    },
+    {
+      "hash": "ed8c170657ae",
+      "n_seeds": 12,
+      "ell_realised_mean": 2.1666666666666665,
+      "ell_realised_sd": 1.8504708655481241,
+      "ell_realised": [
+        2,
+        5,
+        0,
+        1,
+        5,
+        1,
+        3,
+        2,
+        0,
+        3,
+        4,
+        0
+      ],
+      "ceiling_hit_fraction": 0.16666666666666666,
+      "n_levels": 6,
+      "stop_reasons": [
+        "degenerate template: candidate lies inside the clutter span",
+        "ell_max",
+        "gate",
+        "guard: 5 consecutive rejections"
+      ],
+      "mean_abs_error_um": 1480.7487330894232,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_greedy_48",
+      "false_features_per_seed": 4.5,
+      "false_features": [
+        3,
+        0,
+        6,
+        2,
+        4,
+        8,
+        1,
+        8,
+        8,
+        6,
+        2,
+        6
+      ],
+      "peels_per_seed": 8.333333333333334,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 0.38461538461538464,
+          "rms_um": 79.21177063890153,
+          "crb_um": 376.0057104029839,
+          "rms_over_crb": 0.21066640332139203
+        },
+        "boundary": {
+          "n": 19,
+          "located": 0.5263157894736842,
+          "rms_um": 37.72390858387728,
+          "crb_um": 98.08234122057812,
+          "rms_over_crb": 0.38461468307572
+        },
+        "centroid": {
+          "n": 27,
+          "located": 0.9259259259259259,
+          "rms_um": 28.019346647697976,
+          "crb_um": 88.8805532561491,
+          "rms_over_crb": 0.3152472123676783
+        }
+      },
+      "stop_counts": {
+        "degenerate template: candidate lies inside the clutter span": 1,
+        "ell_max": 2,
+        "gate": 2,
+        "guard: 5 consecutive rejections": 7
+      },
+      "seconds_per_seed": 24.143329583000007
+    },
+    {
+      "hash": "ef22aec9d661",
+      "n_seeds": 12,
+      "ell_realised_mean": 2.1666666666666665,
+      "ell_realised_sd": 1.8504708655481241,
+      "ell_realised": [
+        4,
+        5,
+        0,
+        1,
+        2,
+        1,
+        2,
+        5,
+        0,
+        3,
+        3,
+        0
+      ],
+      "ceiling_hit_fraction": 1.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "ell_max"
+      ],
+      "mean_abs_error_um": 960.4489852873544,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_greedy_72",
+      "false_features_per_seed": 8.25,
+      "false_features": [
+        7,
+        7,
+        11,
+        8,
+        8,
+        9,
+        7,
+        7,
+        9,
+        9,
+        8,
+        9
+      ],
+      "peels_per_seed": 12.0,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 0.34615384615384615,
+          "rms_um": 39.87574527033314,
+          "crb_um": 56.67159154198503,
+          "rms_over_crb": 0.7036284703737546
+        },
+        "boundary": {
+          "n": 19,
+          "located": 0.42105263157894735,
+          "rms_um": 51.92114303844029,
+          "crb_um": 5.095517343694717,
+          "rms_over_crb": 10.189572429321318
+        },
+        "centroid": {
+          "n": 27,
+          "located": 1.0,
+          "rms_um": 10.161266260112106,
+          "crb_um": 1.9402065958741088,
+          "rms_over_crb": 5.237208388900572
+        }
+      },
+      "stop_counts": {
+        "ell_max": 12
+      },
+      "seconds_per_seed": 20.236109393416637
+    },
+    {
+      "hash": "1824579b5fdd",
+      "n_seeds": 12,
+      "ell_realised_mean": 1.5,
+      "ell_realised_sd": 1.5075567228888183,
+      "ell_realised": [
+        2,
+        5,
+        0,
+        1,
+        2,
+        1,
+        0,
+        2,
+        0,
+        3,
+        2,
+        0
+      ],
+      "ceiling_hit_fraction": 0.5,
+      "n_levels": 6,
+      "stop_reasons": [
+        "degenerate template: candidate lies inside the clutter span",
+        "ell_max",
+        "gate"
+      ],
+      "mean_abs_error_um": 1246.660368767963,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_refit_48",
+      "false_features_per_seed": 5.583333333333333,
+      "false_features": [
+        2,
+        0,
+        11,
+        2,
+        8,
+        9,
+        10,
+        1,
+        10,
+        1,
+        3,
+        10
+      ],
+      "peels_per_seed": 8.583333333333334,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 0.2692307692307692,
+          "rms_um": 64.68388099180406,
+          "crb_um": 62.59695675006459,
+          "rms_over_crb": 1.0333390687038042
+        },
+        "boundary": {
+          "n": 19,
+          "located": 0.21052631578947367,
+          "rms_um": 61.912259493025054,
+          "crb_um": 22.776602100831038,
+          "rms_over_crb": 2.7182394994188397
+        },
+        "centroid": {
+          "n": 27,
+          "located": 0.9259259259259259,
+          "rms_um": 31.21115519606404,
+          "crb_um": 24.774345647940287,
+          "rms_over_crb": 1.2598175402731133
+        }
+      },
+      "stop_counts": {
+        "degenerate template: candidate lies inside the clutter span": 1,
+        "ell_max": 6,
+        "gate": 5
+      },
+      "seconds_per_seed": 111.64149682624999
+    },
+    {
+      "hash": "b2138a2d3e6d",
+      "n_seeds": 12,
+      "ell_realised_mean": 1.9166666666666667,
+      "ell_realised_sd": 1.8319554050414564,
+      "ell_realised": [
+        4,
+        5,
+        0,
+        3,
+        2,
+        1,
+        0,
+        4,
+        0,
+        3,
+        1,
+        0
+      ],
+      "ceiling_hit_fraction": 0.5833333333333334,
+      "n_levels": 6,
+      "stop_reasons": [
+        "ell_max",
+        "gate",
+        "guard: 5 consecutive rejections"
+      ],
+      "mean_abs_error_um": 1113.1205362871092,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_refit_60",
+      "false_features_per_seed": 6.25,
+      "false_features": [
+        7,
+        1,
+        11,
+        2,
+        9,
+        9,
+        10,
+        2,
+        10,
+        1,
+        3,
+        10
+      ],
+      "peels_per_seed": 9.416666666666666,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 0.2692307692307692,
+          "rms_um": 46.97851682910832,
+          "crb_um": 37.185477818730796,
+          "rms_over_crb": 1.2633565462871275
+        },
+        "boundary": {
+          "n": 19,
+          "located": 0.3157894736842105,
+          "rms_um": 60.59412836287613,
+          "crb_um": 6.795954494709281,
+          "rms_over_crb": 8.916205723574116
+        },
+        "centroid": {
+          "n": 27,
+          "located": 0.9259259259259259,
+          "rms_um": 10.858078413304622,
+          "crb_um": 7.031002947409814,
+          "rms_over_crb": 1.5443143025995578
+        }
+      },
+      "stop_counts": {
+        "ell_max": 7,
+        "gate": 3,
+        "guard: 5 consecutive rejections": 2
+      },
+      "seconds_per_seed": 128.22151879983332
+    },
+    {
+      "hash": "0c91658c17ef",
+      "n_seeds": 12,
+      "ell_realised_mean": 1.8333333333333333,
+      "ell_realised_sd": 1.898963034411309,
+      "ell_realised": [
+        4,
+        5,
+        0,
+        1,
+        2,
+        1,
+        0,
+        4,
+        0,
+        4,
+        1,
+        0
+      ],
+      "ceiling_hit_fraction": 0.6666666666666666,
+      "n_levels": 6,
+      "stop_reasons": [
+        "degenerate template: candidate lies inside the clutter span",
+        "ell_max",
+        "gate",
+        "guard: 5 consecutive rejections"
+      ],
+      "mean_abs_error_um": 1231.992543695832,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_refit_72",
+      "false_features_per_seed": 7.333333333333333,
+      "false_features": [
+        7,
+        1,
+        11,
+        10,
+        9,
+        9,
+        8,
+        4,
+        9,
+        5,
+        5,
+        10
+      ],
+      "peels_per_seed": 10.75,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 0.2692307692307692,
+          "rms_um": 37.90035770832681,
+          "crb_um": 5.964216525621009,
+          "rms_over_crb": 6.354624709803025
+        },
+        "boundary": {
+          "n": 19,
+          "located": 0.3684210526315789,
+          "rms_um": 20.38079693733761,
+          "crb_um": 4.184347561455945,
+          "rms_over_crb": 4.870722768126391
+        },
+        "centroid": {
+          "n": 27,
+          "located": 1.0,
+          "rms_um": 8.782675491453883,
+          "crb_um": 1.9890758917318496,
+          "rms_over_crb": 4.415455201061724
+        }
+      },
+      "stop_counts": {
+        "degenerate template: candidate lies inside the clutter span": 2,
+        "ell_max": 8,
+        "gate": 1,
+        "guard: 5 consecutive rejections": 1
+      },
+      "seconds_per_seed": 163.13575871425
+    },
+    {
+      "hash": "88fa505f8c9b",
+      "n_seeds": 12,
+      "ell_realised_mean": 2.0,
+      "ell_realised_sd": 2.174229226018436,
+      "ell_realised": [
+        1,
+        4,
+        0,
+        6,
+        1,
+        1,
+        0,
+        5,
+        0,
+        4,
+        2,
+        0
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "oracle: all levels"
+      ],
+      "mean_abs_error_um": 161.16297006014807,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_oracle_72",
+      "false_features_per_seed": 2.4166666666666665,
+      "false_features": [
+        1,
+        1,
+        5,
+        0,
+        4,
+        2,
+        4,
+        1,
+        3,
+        2,
+        3,
+        3
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 0.2692307692307692,
+          "rms_um": 29.495328560790313,
+          "crb_um": 3.8885491677692126,
+          "rms_over_crb": 7.585175675613542
+        },
+        "boundary": {
+          "n": 19,
+          "located": 0.47368421052631576,
+          "rms_um": 41.30019273749862,
+          "crb_um": 17.098501240245643,
+          "rms_over_crb": 2.415427653991578
+        },
+        "centroid": {
+          "n": 27,
+          "located": 1.0,
+          "rms_um": 22.545977127631996,
+          "crb_um": 1.921980916959683,
+          "rms_over_crb": 11.730593643612611
+        }
+      },
+      "stop_counts": {
+        "oracle: all levels": 12
+      },
+      "seconds_per_seed": 12.143003564666648
+    },
+    {
+      "hash": "f8146c6ae99c",
+      "n_seeds": 12,
+      "ell_realised_mean": 10.083333333333334,
+      "ell_realised_sd": 0.28867513459481287,
+      "ell_realised": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        11,
+        10,
+        10,
+        10,
+        10
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 12,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 13.028257093212718,
+      "mean_null_loss_db_level0": -0.7488108005196964,
+      "case": "helmet_refit_72",
+      "false_features_per_seed": 0.08333333333333333,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 10.166666666666666,
+      "kinds": {
+        "centroid": {
+          "n": 144,
+          "located": 0.8402777777777778,
+          "rms_um": 6.723577863981468,
+          "crb_um": 6.395482851844299,
+          "rms_over_crb": 1.0513010541561463
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 16.498099360916722
+    },
+    {
+      "hash": "5a40089c3ade",
+      "n_seeds": 12,
+      "ell_realised_mean": 12.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 12,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 1.1759184723224119,
+      "mean_null_loss_db_level0": -0.7488108005196964,
+      "case": "helmet_refit_90",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 12.0,
+      "kinds": {
+        "centroid": {
+          "n": 144,
+          "located": 1.0,
+          "rms_um": 3.182405056658266,
+          "crb_um": 2.7475215627657628,
+          "rms_over_crb": 1.15828210405553
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 21.314224073416767
+    },
+    {
+      "hash": "5252e2b6c46c",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 1.097230812656616,
+      "mean_null_loss_db_level0": -1.386483598465338,
+      "case": "leak_eps_0p0019",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 1.0,
+          "rms_um": 2.039066233003862,
+          "crb_um": 2.034308522158074,
+          "rms_over_crb": 1.0023387361326792
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 36.46532361908324
+    },
+    {
+      "hash": "12a819fb6abc",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.08333333333333333,
+      "n_levels": 6,
+      "stop_reasons": [
+        "ell_max",
+        "gate"
+      ],
+      "mean_abs_error_um": 430.3092634921567,
+      "mean_null_loss_db_level0": -1.3855909705314629,
+      "case": "leak_eps_0p01",
+      "false_features_per_seed": 0.9166666666666666,
+      "false_features": [
+        1,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        6
+      ],
+      "peels_per_seed": 6.916666666666667,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 1.0,
+          "rms_um": 8.865096543083574,
+          "crb_um": 2.050032288562025,
+          "rms_over_crb": 4.324369227033936
+        }
+      },
+      "stop_counts": {
+        "ell_max": 1,
+        "gate": 11
+      },
+      "seconds_per_seed": 47.428570208166626
+    },
+    {
+      "hash": "e999ba29cca8",
+      "n_seeds": 12,
+      "ell_realised_mean": 0.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 0,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": NaN,
+      "mean_null_loss_db_level0": NaN,
+      "case": "empty_14",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 0.0,
+      "kinds": {},
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 0.8077492929999153
+    },
+    {
+      "hash": "15b829356bda",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 2.9964203244521093,
+      "mean_null_loss_db_level0": -1.4565430586273935,
+      "case": "separation_1w",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 1.0,
+          "rms_um": 5.539611960527609,
+          "crb_um": 5.765677778237672,
+          "rms_over_crb": 0.9607911114000613
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 3.286417254749987
+    }
+  ],
+  "claims": {},
+  "supports": [],
+  "refutes": [],
+  "violation_allowed": true,
+  "sweep": {
+    "swept": [
+      "scorecard.case"
+    ],
+    "n_cells": 15,
+    "n_resumed": 0,
+    "n_workers": 32,
+    "blas_threads": 1
+  },
+  "experiment": "S0",
+  "name": "S0_scorecard",
+  "hash": "aa9635e8b79e"
+}
