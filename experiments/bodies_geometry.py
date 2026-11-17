@@ -15,17 +15,25 @@ E26  the precision of a border in two lateral dimensions (experiments/border_see
      The claim agrees only if (b) and (c) both hold. Nothing is judged unless the config lists
      the claim, runs at 48.3 dB and has all seven lengths of the reference group.
 
+E25  depth (experiments/depth_seed.py): what a source off the focal plane does to the
+     focal-plane estimator (a finding: where the residue crosses the gate), what a fit in x and
+     z delivers (pass mark: rms / CRB <= 1.10 on each axis in every cell), and an off-plane
+     scatterer through the channel path against the x-z operator (pass mark: 1e-6). Judges no
+     claim.
+
 Nothing here imports experiments.library at module level: library imports this module.
 """
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 
 import numpy as np
 
 from asterism.units import amplitude_ratio_from_db
 
+from . import depth_seed
 from .border_seed import N_BOOT
 from .forward_data2d import require_dim2
 
@@ -176,4 +184,114 @@ def e26_border_precision(cfg, outdir: Path, rng) -> dict:
             "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
 
 
-BODIES = {"E26": e26_border_precision}
+# ---- E25: depth ----------------------------------------------------------------------------------
+
+XZ_ATTAIN = 1.10                              # x-z fit: rms / CRB on each axis
+DESIGN_ESTIMATES = {"gate_crossing_mm_at_48.3_db": 0.22, "mismatch_per_mm": 0.17, "bias_per_dz_at_10_mm": 0.21}
+SMALL_DZ_MM = 1.0                             # slopes "per mm of dz" are read on 0 < dz <= this
+
+
+def gate_crossing(dz_mm, residue_db, gate_db: float):
+    """The dz at which a residue curve first exceeds the gate: 0.0 if it starts above it, None
+    if it never does, else interpolated between the two sweep points that bracket the gate --
+    linearly in log(dz) (a residue grows as a power of dz), linearly in dz from dz = 0 or from a
+    point that is not finite."""
+    dz, res = np.asarray(dz_mm, dtype=float), np.asarray(residue_db, dtype=float)
+    above = np.flatnonzero(res > gate_db)
+    if not above.size:
+        return None
+    i = int(above[0])
+    if i == 0:
+        return 0.0
+    lo, hi = float(res[i - 1]), float(res[i])
+    if not np.isfinite(lo):
+        return float(dz[i])
+    f = (gate_db - lo) / (hi - lo)
+    if dz[i - 1] <= 0:
+        return float(dz[i - 1] + f * (dz[i] - dz[i - 1]))
+    return float(dz[i - 1] * (dz[i] / dz[i - 1]) ** f)
+
+
+def _slope_through_origin(x, y) -> float:
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    ok = np.isfinite(x) & np.isfinite(y) & (x > 0)
+    return float(np.sum(x[ok] * y[ok]) / np.sum(x[ok] ** 2)) if ok.any() else float("nan")
+
+
+def _focal_report(cells: list, cfg: dict) -> dict:
+    """Curves against dz for every (SNR, lateral position): residue, bias, loss, mismatch, and
+    where the residue crosses the gate."""
+    d = cfg["depth"]
+    grouped: dict = {}
+    for c in cells:
+        key = (float(c["axes"].get("noise.rho_agg_db", cfg["noise"]["rho_agg_db"])),
+               float(c["axes"].get("depth.x_mm", d["x_mm"])))
+        grouped.setdefault(key, []).append(c)
+    curves = []
+    for (rho, x_mm), cs in sorted(grouped.items()):
+        cs.sort(key=lambda c: c["dz_mm"])
+        dz = [c["dz_mm"] for c in cs]
+        gate = float(cs[0]["gate_z_db"])
+        small = [c for c in cs if 0 < c["dz_mm"] <= SMALL_DZ_MM]
+        curves.append({
+            "rho_agg_db": rho, "x_mm": x_mm, "gate_z_db": gate,
+            "dz_mm": [c["axes"].get("depth.dz_mm", c["dz_mm"]) for c in cs], "cells": [c["hash"] for c in cs],
+            "located_fraction": [c["located_fraction"] for c in cs],
+            "residue_db_mean": [c["residue_db_mean"] for c in cs],
+            "residue_db_p05": [c["residue_db_p05"] for c in cs], "residue_db_p95": [c["residue_db_p95"] for c in cs],
+            "above_gate_fraction": [c["above_gate_fraction"] for c in cs],
+            "residue_db_noise_free": [c["noise_free"]["residue_db_mean"] for c in cs],
+            "bias_um": [c["bias_um"] for c in cs], "bias_se_um": [c["bias_se_um"] for c in cs],
+            "rms_error_um": [c["rms_error_um"] for c in cs], "crb_rms_um": [c["crb_rms_um"] for c in cs],
+            "loss_db_mean": [c["loss_db_mean"] for c in cs],
+            "loss_db_noise_free": [c["noise_free"]["loss_db_mean"] for c in cs],
+            "mismatch_noise_free": [c["noise_free"]["mismatch_mean"] for c in cs],
+            "bias_um_noise_free": [c["noise_free"]["error_um_mean"] for c in cs],
+            # the findings
+            "gate_crossing_mm": gate_crossing(dz, [c["residue_db_mean"] for c in cs], gate),
+            "gate_crossing_noise_free_mm": gate_crossing(dz, [c["noise_free"]["residue_db_mean"] for c in cs], gate),
+            "half_above_gate_mm": gate_crossing(dz, [c["above_gate_fraction"] for c in cs], 0.5),
+            "mismatch_per_mm": _slope_through_origin([c["dz_mm"] for c in small],
+                                                     [c["noise_free"]["mismatch_mean"] for c in small]),
+            "bias_um_per_mm": _slope_through_origin([c["dz_mm"] for c in small],
+                                                    [c["noise_free"]["error_um_mean"] for c in small]),
+        })
+    return {"cells": cells, "curves": curves, "estimate_mm": DESIGN_ESTIMATES["gate_crossing_mm_at_48.3_db"],
+            "design_estimates": DESIGN_ESTIMATES}
+
+
+def _xz_report(cells: list) -> dict:
+    ratios = [(c["rms_over_crb"][a], c["axes"], a) for c in cells for a in ("x", "z")]
+    worst = max(ratios, key=lambda t: t[0]) if ratios else (float("nan"), None, None)
+    return {"cells": cells, "bound": XZ_ATTAIN,
+            "attained": bool(ratios and all(r[0] <= XZ_ATTAIN for r in ratios)),
+            "worst": {"rms_over_crb": float(worst[0]), "axis": worst[2], "cell": worst[1]},
+            "n_within": int(sum(r[0] <= XZ_ATTAIN for r in ratios)), "n_ratios": len(ratios)}
+
+
+def e25_depth(cfg, outdir: Path, rng) -> dict:
+    """E25: the focal-plane estimator on an off-plane source, a fit in x and z, and the channel
+    path off the plane. Judges no claim."""
+    from experiments.sweep import run_sweep
+
+    workers = int(cfg.get("_workers", cfg["run"].get("n_workers", 1)))
+    base = {k: v for k, v in cfg.items() if k != "sweep"}
+    arms = {}
+    for arm in depth_seed.ARMS:
+        sub = copy.deepcopy(base)
+        sub["depth"]["arm"] = arm
+        sub["sweep"] = copy.deepcopy(cfg["depth"][arm]["sweep"])
+        sweep = run_sweep(sub, Path(outdir) / arm, n_workers=workers, body="experiments.depth_seed")
+        arms[arm] = ([{"axes": c["cell"], "hash": c["hash"], **c["summary"]} for c in sweep["cells"]],
+                     {k: v for k, v in sweep.items() if k != "cells"})
+    focal = _focal_report(arms["focal_plane"][0], cfg)
+    xz = _xz_report(arms["xz_fit"][0])
+    channel = depth_seed.channel_plumbing(cfg, rng)
+    return {"passed": bool(xz["attained"] and channel["passed"]),
+            "focal_plane": {**focal, "sweep": arms["focal_plane"][1]},
+            "xz_fit": {**xz, "sweep": arms["xz_fit"][1]},
+            "channel": channel, "axial": depth_seed.axial_report(cfg),
+            "claims": {}, "supports": [], "refutes": [], "violation_allowed": False}
+
+
+BODIES = {"E25": e25_depth, "E26": e26_border_precision}

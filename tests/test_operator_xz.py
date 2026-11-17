@@ -123,9 +123,15 @@ def test_no_null_is_a_whitener_that_changes_nothing(xz):
 
 @pytest.mark.parametrize("null", ["none", "focal_sheet"])
 def test_a_lone_off_plane_source_attains_its_bound_in_x_and_z(op1, xz, null):
-    """60 dB (the source's own matched-filter SNR), 200 noise draws, the unchanged detect2d /
-    fit2d / crb2d on the stretched grid. ``focal_sheet`` is the 1-D harness's clutter null (a
-    sheet at the focal depth): the off-plane source goes through it like any other matrix."""
+    """60 dB (the source's own matched-filter SNR), the unchanged detect2d / fit2d / crb2d on the
+    stretched grid. ``focal_sheet`` is the 1-D harness's clutter null (a sheet at the focal
+    depth): the off-plane source goes through it like any other matrix.
+
+    800 noise draws: a ratio of rms to bound has a standard error of 1 / sqrt(2 n), so the 1.10
+    mark is four standard errors from an efficient fit. As first written this test drew 200
+    (two standard errors) and read 1.102 on z without a null; 2,000 draws of the same stream
+    read 0.960 / 1.012 (x / z) without a null and 0.976 / 0.981 with the focal sheet. The mark
+    did not move."""
     W = no_null(xz.shape) if null == "none" else make_whitener(op1)
     theta = dataclasses.replace(THETA, amplitude=12.0 * np.exp(0.7j))
     Y0 = xz.K(theta)
@@ -134,7 +140,7 @@ def test_a_lone_off_plane_source_attains_its_bound_in_x_and_z(op1, xz, null):
     grid = Q_(xz.grid, "um")
     rng = np.random.default_rng(25)
     err, crb = [], []
-    for _ in range(200):
+    for _ in range(800):
         r = W.apply(Y0 + sample(Y0.shape, sigma, rng))
         em = detect2d.evidence_map(r, xz, W, grid, sigma, "centroid")
         cand = detect2d.strongest_isolated({"centroid": em}, grid, W_UM, ("centroid",))
