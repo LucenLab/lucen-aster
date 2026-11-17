@@ -1,0 +1,41 @@
+# E36 -- P08's sealed set: the frozen analysis, run once, answers written and nothing read back.
+# Question: what does the analysis of experiments/recording_analysis.py answer on the 12 sealed
+# scenarios of the blind rehearsal (docs/protocols/P08_blind_rehearsal.md: 8 with patches, 3 empty,
+# 1 artefact, order hidden)? Every scenario of rehearsal.folder is analysed once and answers.json
+# is written into the run folder: per scenario the features with their stated sigma, strength and
+# three verdicts, and the noise per block. NO TRUTH IS READ: the score is made at the reveal, by
+# experiments/rehearsal_score.py with the open set's share (E30) as mark 2's reference. A scenario
+# that crashes is answered by its error ("a crash is the answer") and the others still run.
+#
+# FIXED BEFORE ANY REHEARSAL RECORDING EXISTS: the analysis settings are E30's, key for key
+# (tests/test_rehearsal_score.py holds them equal). See E30_rehearsal_open.yaml for what they are.
+# Expected: the body runs on every scenario; the marks are for the reveal.
+extends: ../patch_2mhz_na030.yaml
+experiment: E36
+name: E36_rehearsal_sealed
+reading: tissue
+question: What does the frozen analysis answer on the sealed rehearsal set (scored at the reveal, not here)?
+scene: { kinds: [centroid] }
+estimator: { variant: refit, split_guard: true, on_reject: suppress, ell_max: 30, gate_z_db: 14.0 }
+analysis:
+  focal_depth_mm: 40.0
+  roi_mm: 60.0                # centred on x = 0
+  w_um: 1084.0                # P08's w: the two-way width at this operating point (E1)
+  tau_s: 0.05                 # the ASSUMED response time constant
+  settle_tau: 5.0
+  noise_blocks: 512
+  cluster_radius_w: 1.5
+  suppressed_radius_w: 3.0    # peels this close to a candidate the split guard suppressed are one feature with it
+validate:
+  heldout_fraction: 0.1
+  heldout_alpha: 0.01
+  n_bootstrap: 200
+  pose_shift_um: 300.0
+  remount_match_w: 0.5
+  seed: 20261117
+rehearsal:
+  folder: data/rehearsal/sealed
+run: { seeds: 1 }
+outputs: [answers]
+pass_condition: "the body analyses every scenario of the folder and writes answers.json; nothing is scored"
+supports: []

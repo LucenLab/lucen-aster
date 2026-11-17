@@ -1,0 +1,63 @@
+# E30 -- P08's open set: the whole pipeline on recordings someone else wrote, scored.
+# Question: on the open set of the blind rehearsal (docs/protocols/P08_blind_rehearsal.md: 6
+# scenarios with public seeds, 3 with patches, 2 empty, 1 artefact), does the analysis of
+# experiments/recording_analysis.py return no false map, find the patches, state honest
+# uncertainties and the right noise? Every scenario of rehearsal.folder is analysed once
+# (experiments/bodies_rehearsal.py writes answers.json into the run folder), then scored against
+# rehearsal.truth by experiments/rehearsal_score.py: the four marks of P08 exactly as written there,
+# and the table of every mapped feature against the truth. The open set is where the plumbing is
+# fixed before the freeze; its share of patches found is the reference of mark 2 for the sealed set
+# (E36). rehearsal.reference_share stays null here.
+#
+# FIXED BEFORE ANY REHEARSAL RECORDING EXISTS. The analysis settings below (analysis, estimator,
+# scene, validate, operator) are the same in E36, and tests/test_rehearsal_score.py holds them so:
+#   - the response is the command through a first-order lag of 0.05 s, no latency; a block is a
+#     clean stimulus-off block 5 such time constants after the stimulus;
+#   - the lock-in regresses every entry of the frames on [1, reference, bulk course, its square];
+#   - the noise per entry and block is read outside the template range (median eigenvalue against
+#     the Marchenko-Pastur median); the null is learned inside it from the clean-off blocks;
+#   - the estimator block of the tissue ladder (refit, split guard, suppress, 30 peels, 14 dB gate)
+#     with centroid displacement kernels; peels within 1.5 w of the strongest are one feature, and
+#     peels within 3 w (the peel's isolation window) of a candidate the split guard suppressed are
+#     one feature with it (added after a development scenario in which a patch so suppressed was
+#     peeled from its shoulders, 2 w out, as two false features);
+#   - a feature's stated sigma is its fit's (the members' CRBs through the weighted mean) joined
+#     with 0.466 x max(w, the peels' spread / 0.300): where the brightness of a speckle patch up to
+#     a resolution cell sits, 95 % interval +-0.914 of its extent (docs/rehearsal_analysis.md);
+#   - validation: a tenth of the live receive channels held out of the map, one-sided z test at
+#     alpha 0.01; 200 bootstrap resamples against the null-calibrated threshold; found within w / 2
+#     on a majority of the remounts after registration, poses within +-300 um.
+# Expected (not measured on rehearsal data; development numbers on the harness's own tissue
+# recordings are in docs/rehearsal_analysis.md): marks 1, 3 and 4 hold on the open set. Mark 2 has
+# no pass mark here: the open set sets its reference.
+extends: ../patch_2mhz_na030.yaml
+experiment: E30
+name: E30_rehearsal_open
+reading: tissue
+question: Does the analysis return no false map, honest uncertainties and the right noise on the open rehearsal set?
+scene: { kinds: [centroid] }
+estimator: { variant: refit, split_guard: true, on_reject: suppress, ell_max: 30, gate_z_db: 14.0 }
+analysis:
+  focal_depth_mm: 40.0
+  roi_mm: 60.0                # centred on x = 0
+  w_um: 1084.0                # P08's w: the two-way width at this operating point (E1)
+  tau_s: 0.05                 # the ASSUMED response time constant
+  settle_tau: 5.0
+  noise_blocks: 512
+  cluster_radius_w: 1.5
+  suppressed_radius_w: 3.0    # peels this close to a candidate the split guard suppressed are one feature with it
+validate:
+  heldout_fraction: 0.1
+  heldout_alpha: 0.01
+  n_bootstrap: 200
+  pose_shift_um: 300.0
+  remount_match_w: 0.5
+  seed: 20261117
+rehearsal:
+  folder: data/rehearsal/open
+  truth: data/rehearsal/open_truth.json
+  reference_share: null
+run: { seeds: 1 }
+outputs: [marks, table, answers]
+pass_condition: "the body analyses every scenario and scores it; the four marks are reported whatever they say"
+supports: []
