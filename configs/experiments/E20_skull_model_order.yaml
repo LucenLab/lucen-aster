@@ -1,0 +1,46 @@
+# E20 -- How many unknowns does it take to represent a skull?  No estimator.
+# Body: experiments/bodies_skull.py (per seed: experiments/skull_models.py). One seed = one
+# synthetic skull of E13 between the harness's array and the ROI line; the wave solver gives the
+# transfer table T = G_true / G_ref on the ROI nodes (asterism.fullwave.tabulate), and calibration
+# models of rising order are fitted to the TRUE table by least squares. These are oracle fits:
+# what is left is what the model cannot represent, not what a calibration fails to estimate.
+#   M0        free space (no skull in the model)                              0 unknowns
+#   M1        one screen: a complex gain per element                          128
+#   M2        one screen on the nominal flat plate (the skull without its
+#             randomness, known to the model)                                 128
+#   M3_<s>    a cubic spline in x per element, knots every s mm               128 x (28 mm / s + 3)
+#   M4_<n>    n thin screens at fitted depths: the gain of element m for a source at x is
+#             h(x_m (1 - z_s / D) + x z_s / D), h a cubic spline with knots every 250 um on the
+#             screen (about 105 unknowns each on this aperture and ROI), n of them multiplied
+#   M4p_<n>   the same n thin screens times the nominal flat plate (n = 1, 2). NOT in the brief's
+#             list: added after the first full-size seed was timed (three bare screens left 0.31
+#             on the rough 4 mm skull); a plate's phase depends on the angle of the ray
+#   M5        the table itself                                                128 x 280
+# The model family (`models:`) is in the operating point, so that E22 hands its estimator the
+# same models. Reported per skull: the two-way error of a point source's matrix, averaged over
+# the ROI, plain and after registration (a free complex amplitude and a free position per
+# point), against the number of unknowns; and the smallest model under each bar.
+# No pass mark (the brief). The bars are the nulled template residues at which false features
+# start under a data-given null, derived by the mismatch track before any run: 3.8e-2 at
+# 48.3 dB and 2.5e-3 at 72 dB. `passed` says only that every cell ran and that the table is
+# what it is taken to be, at this operating point, on the first seed of the 4 mm rough skull
+# (tolerances fixed in the brief, before the code): the solver's free-space field is the
+# harness's steering within 2e-2 per entry, and the table's spline is the solver between the
+# nodes within 1e-3 of the two-way matrix.
+# Prediction, written before any model was fitted: E13 gave 0.10 for one screen over 28 mm, so
+# M1 and M2 are above 3.8e-2 for the rough skull; a spline per element needs knots near the
+# 5.7 mm that a 1 mm roughness at 7 mm depth projects onto the ROI, so M3 crosses 3.8e-2 between
+# 5 and 2 mm; whether one to three thin screens reach either bar is the open question.
+# (Correction, after the first seed was timed and before the run: 0.10 is E13's figure for a
+# 1 mm patch, misread; for a 30 mm patch it gave 1.06. The prediction is left as written.)
+extends: ../patch_2mhz_na030_fullwave.yaml
+name: E20_skull_model_order
+experiment: E20
+question: How many unknowns does a calibration model need to represent a wave-simulated skull to 3.8e-2 and to 2.5e-3 of the two-way operator?
+sweep:
+  fullwave.skull.kind: [layered, smooth, slab]
+  fullwave.skull.thickness_mm: [2.5, 4.0, 6.5]
+run: { seeds: 8, n_workers: 6 }
+outputs: [eps_plain, eps_registered, n_unknowns, selected, checks]
+pass_condition: "every cell ran; the free-space reference is the harness steering within 2e-2 and the table's spline is the solver between nodes within 1e-3 (no pass mark on the models)"
+supports: []

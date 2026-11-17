@@ -35,3 +35,12 @@ fullwave:
     thickness_fwhm_mm: 3.3
     roughness_rms_um: 50.0
     roughness_fwhm_mm: 1.0
+models:                         # the calibration models of E20 (experiments/skull_models.py); E22 runs the estimator on them
+  spline_knot_mm: [10, 5, 2, 1, 0.5]                      # M3: a cubic spline in x per element
+  screens: [1, 2, 3]            # M4: thin screens at fitted depths
+  screens_on_plate: [1, 2]      # M4p: the same on the nominal flat plate (an addition to the brief's list)
+  screen_knot_um: 250.0         # knots on a screen: about 105 unknowns each on this aperture and ROI
+  screen_depth_mm: { min: 1.0, max: 20.0, step: 1.0 }     # the grid a screen's depth is first scanned on
+  search_iterations: 6          # Gauss-Newton steps on the screens for one trial depth during the search
+  fit_iterations: 40            # and for the final fit, at most
+  refine_rounds: 2              # rounds of bounded search over each depth in turn after the scan
