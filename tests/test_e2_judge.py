@@ -90,3 +90,29 @@ def test_the_residue_claim_and_the_no_pilot_leak_are_read_from_the_longest_cell_
     assert leak == pytest.approx(cells[("no_pilot", longest)]["leak_ratio_db"]["mean"], abs=1e-12)
     assert all(abs(cells[("pilot", t)]["leak_ratio_db"]["mean"] - leak) > 1e-6 for t in TIMES)
 
+
+
+def test_the_harmonic_remedy_repairs_the_pilot_solve_at_a_commensurate_harmonic(tmp_path):
+    """E2 in small with an 8 nm harmonic at 0.72 Hz and no jitter: without the remedy the screen
+    solved from the pilot pairs is useless (eps of order one); with it the solve is where it is
+    without any harmonic. The arms share every draw."""
+    cfg = resolve_config(ROOT / "configs" / "experiments" / "E2_harmonic.yaml")
+    cfg["array"]["n_elements"] = 16
+    cfg["run"].update({"seeds": 2, "seed_base": 0, "save_raw_matrices": False})
+    cfg["sweep"] = {"calibration.arm": ["pilot"], "clutter.harmonic_hz": [0.72], "calibration.arfi.jitter": [0.0],
+                    "calibration.harmonic_remedy": ["none", "regress"]}
+    out = e2_calibration(cfg, tmp_path, None)
+    eps = {g["axes"]["calibration.harmonic_remedy"]: g["achieved_eps_cal"]["mean"][-1] for g in out["groups"]}
+    assert eps["none"] > 0.3 and eps["regress"] < 0.1 * eps["none"]
+    quiet = resolve_config(ROOT / "configs" / "experiments" / "E2_harmonic.yaml")
+    quiet["array"]["n_elements"] = 16
+    quiet["run"].update({"seeds": 2, "seed_base": 0, "save_raw_matrices": False})
+    quiet["clutter"]["harmonic_rms_nm"] = 0.0
+    quiet["sweep"] = {"calibration.arm": ["pilot"], "clutter.harmonic_hz": [0.72], "calibration.arfi.jitter": [0.0],
+                      "calibration.harmonic_remedy": ["none"]}
+    ref = e2_calibration(quiet, tmp_path / "quiet", None)["groups"][0]["achieved_eps_cal"]["mean"][-1]
+    assert eps["regress"] == pytest.approx(ref, rel=0.2)
+    cfg["calibration"]["harmonic_remedy"] = "nonsense"
+    cfg["sweep"] = {"calibration.arm": ["pilot"]}
+    with pytest.raises(ValueError, match="harmonic_remedy"):
+        e2_calibration(cfg, tmp_path / "bad", None)

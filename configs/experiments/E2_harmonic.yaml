@@ -1,17 +1,24 @@
-# E2, differencing pitfall: a pulsatile clutter component commensurate with the pilot's
-# visit rate (72/s over 100 patches = one visit per 1.389 s -> 0.72 Hz, cardiac) does not
-# average down under pilot-on / pilot-off differencing unless the push train's jitter spans
-# the harmonic's cycle.
+# E2_harmonic -- A pulsatile clutter term at the heart rate, the pilot train, and a remedy.
+# A harmonic that is commensurate with the pilot visits (0.72 Hz against 0.72 visits per second
+# and patch) is at the same phase at every visit, so what it leaves between a pilot block and
+# its partner does not average: run 632276ffb484 found the solve failing (eps 2.1-2.6) unless
+# the jitter spans the cycle. Per-visit pilot samples do not exist to regress it out of, and
+# a commensurate harmonic is collinear with the pilot there anyway. The pilot-free blocks hold
+# the harmonic alone: calibration.harmonic_remedy: regress fits its amplitude and phase on
+# them, entry by entry, and subtracts what it leaves in the pair difference. The frequency is
+# taken as known. 1.44 Hz is the second commensurate case; 1.0 Hz is not commensurate.
 extends: E2_calibration.yaml
 name: E2_harmonic
-question: Does a cardiac-rate clutter harmonic survive pilot differencing, and does jitter fix it?
+question: Does a cardiac-rate clutter harmonic survive pilot differencing, and does regressing it out of the pilot-free blocks fix it?
 clutter: { harmonic_rms_nm: 8.0 }
 noise: { integration_s: 600 }
 sweep:
   calibration.arm: [pilot, pilot_leak]
-  clutter.harmonic_hz: [0.72, 1.0]
-  calibration.arfi.jitter: [0.0, 0.1, 0.5]   # +-10 % of the spacing is +-36 deg of phase: no cure; +-50 % is
+  clutter.harmonic_hz: [0.72, 1.0, 1.44]
+  calibration.arfi.jitter: [0.0, 0.1, 0.5]
+  calibration.harmonic_remedy: [none, regress]
+  skull.drift_rms: [0.0, 1.0e-3]
 run: { seeds: 16 }
 outputs: [eps_cal_by_jitter, leak_ratio_by_jitter]
-pass_condition: "harmonic residue measured with and without jitter"
+pass_condition: "harmonic residue measured with and without jitter, with and without the remedy"
 supports: []

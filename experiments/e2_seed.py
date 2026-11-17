@@ -101,6 +101,9 @@ def _measure(cfg, seed, arm, use_pilot, use_leak, rng, pm, op0, op_true, op_eps,
              Y_clean, Y_agg, noise_agg, sigma_block, sigma_agg, kc, kmax, grid, w, eps) -> tuple:
     M, Q = op0.shape
     arfi = cfg["calibration"]["arfi"]
+    remedy = str(cfg["calibration"].get("harmonic_remedy", "none"))
+    if remedy not in ("none", "regress"):
+        raise ValueError(f"calibration.harmonic_remedy must be none or regress, got {remedy!r}")
     sched = schedule(Q_(float(arfi["push_us"]), "us"), Q_(float(arfi["rate_per_s"]), "1/s"),
                      Q_(float(cfg["noise"]["integration_s"]), "s"), ISPTA_CAP,
                      n_patches=int(cfg["isoplanatic"]["n_patches"]), jitter=float(arfi.get("jitter", 0.0)))
@@ -112,6 +115,14 @@ def _measure(cfg, seed, arm, use_pilot, use_leak, rng, pm, op0, op_true, op_eps,
     if pm.n_on > 0:
         sigma_pair = sigma_block * np.sqrt(2.0 / pm.n_on)
         D = pm.pilot_difference(K_pilot, Y_static, Y_h) + sample((M, Q), sigma_pair, rng)
+        if remedy == "regress" and Y_h is not None:
+            # The harmonic's amplitude and phase, entry by entry, from the pilot-free blocks; what
+            # it leaves between a pilot block and its partner is then subtracted. Drawn after
+            # everything else, so the arms without the remedy see the data they always saw.
+            C_cos, C_sin, G_inv = pm.harmonic_fit(Y_static, Y_h)
+            L = np.linalg.cholesky(G_inv[1:, 1:])
+            z = [sample((M, Q), sigma_block, rng) for _ in range(2)]
+            D = D - pm.harmonic_in_difference(C_cos + L[0, 0] * z[0], C_sin + L[1, 0] * z[0] + L[1, 1] * z[1])
         pilot_rho_db = float(db_from_amplitude_ratio(abs(np.vdot(_unit(K_pilot), D.reshape(-1))) / sigma_pair))
         gains, solves = solve_operator([D], [x_pilot], d_pilot, op0)
         op_pilot = op0.with_gains(*gains)
@@ -137,6 +148,7 @@ def _measure(cfg, seed, arm, use_pilot, use_leak, rng, pm, op0, op_true, op_eps,
         "n_blocks": int(pm.n_blocks), "n_off_blocks": int(pm.off_blocks.size), "n_pilot_visits": int(pm.n_on),
         "drift_rms": float(cfg["skull"].get("drift_rms", 0.0)),
         "harmonic_hz": cfg["clutter"].get("harmonic_hz"), "jitter": float(arfi.get("jitter", 0.0)),
+        "harmonic_remedy": remedy,
         "sigma_block": float(sigma_block), "sigma_agg": float(sigma_agg),
         "signal_db": signal_db, "leak_db": float(leak_db), "noise_only_db": float(noise_only_db),
         "total_residual_db": float(total_db),

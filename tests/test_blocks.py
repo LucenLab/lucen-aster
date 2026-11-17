@@ -75,3 +75,41 @@ def test_off_blocks_exclude_every_pilot_block_and_partner():
     off = set(pm.off_blocks.tolist())
     assert not (off & set(pm.on_blocks.tolist())) and not (off & set(pm.partners.tolist()))
     assert len(off) == pm.n_blocks - 2 * pm.n_on
+
+
+def test_the_harmonic_fitted_on_the_pilot_free_blocks_is_what_the_pair_difference_holds():
+    """No drift: every pilot-free block is static + Y_h cos(wt + phi), the regression on
+    [1, cos, sin] is exact, and subtracting what the fitted harmonic leaves between a pilot
+    block and its partner returns the pilot alone, for a commensurate harmonic and with no
+    jitter (the case in which the uncorrected difference is useless)."""
+    pm = build_pair_model(_cfg(60, drift=0.0, jitter=0.0, harmonic=0.72), 5, 4, np.random.default_rng(3))
+    rng = np.random.default_rng(4)
+    Ys, Yh, Kp = (rng.normal(size=(5, 4)) + 1j * rng.normal(size=(5, 4)) for _ in range(3))
+    C_cos, C_sin, G_inv = pm.harmonic_fit(Ys, 50.0 * Yh)
+    assert np.allclose(C_cos, 50.0 * Yh * np.cos(pm.harmonic_phase)) and np.allclose(C_sin, -50.0 * Yh * np.sin(pm.harmonic_phase))
+    D = pm.pilot_difference(Kp, Ys, 50.0 * Yh)
+    assert np.linalg.norm(D - Kp) > 0.5 * np.linalg.norm(Kp)                    # the harmonic swamps the pilot
+    assert np.allclose(D - pm.harmonic_in_difference(C_cos, C_sin), Kp)        # and is gone
+    # the noise of the two coefficients: sigma^2 times this block; about 2 / n_off each for many cycles
+    n_off = pm.off_blocks.size
+    assert G_inv[1, 1] == pytest.approx(2.0 / n_off, rel=0.05) and G_inv[2, 2] == pytest.approx(2.0 / n_off, rel=0.05)
+
+
+def test_the_harmonic_fit_equals_a_block_by_block_regression_under_drift():
+    """With a drifting screen the closed form is still the least-squares fit of the blocks
+    themselves, and the corrected difference is much nearer the pilot than the raw one."""
+    pm = build_pair_model(_cfg(20, drift=1e-3, jitter=0.0, harmonic=0.72), 5, 4, np.random.default_rng(6))
+    rng = np.random.default_rng(7)
+    Ys, Yh, Kp = (rng.normal(size=(5, 4)) + 1j * rng.normal(size=(5, 4)) for _ in range(3))
+    off = pm.off_blocks
+    t = pm.times_s[off]
+    blocks = np.stack([np.diag(1 + pm.delta_tx[b]) @ Ys @ np.diag(1 + pm.delta_rx[b])
+                       + Yh * np.cos(2 * np.pi * 0.72 * pm.times_s[b] + pm.harmonic_phase) for b in off])
+    X = np.stack([np.ones(off.size), np.cos(2 * np.pi * 0.72 * t), np.sin(2 * np.pi * 0.72 * t)], axis=1)
+    coef, *_ = np.linalg.lstsq(X, blocks.reshape(off.size, -1), rcond=None)
+    C_cos, C_sin, _ = pm.harmonic_fit(Ys, Yh)
+    assert np.allclose(C_cos.reshape(-1), coef[1]) and np.allclose(C_sin.reshape(-1), coef[2])
+    D = pm.pilot_difference(Kp, Ys, Yh)
+    raw = np.linalg.norm(D - Kp * pm.screen_factor(pm.on_blocks, 5, 4))
+    fixed = np.linalg.norm(D - pm.harmonic_in_difference(C_cos, C_sin) - Kp * pm.screen_factor(pm.on_blocks, 5, 4))
+    assert fixed < 0.2 * raw

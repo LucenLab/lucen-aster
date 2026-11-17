@@ -97,6 +97,8 @@ noise:
 calibration:
   arfi: { push_us: 10, rate_per_s: 72, jitter: 0.1 }   # the displacement follows from the push (calibration/arfi.py)
   epsilon_cal: 0.0                # realised as a perturbed ESTIMATOR screen (op_est)
+  harmonic_remedy: none           # E2: none | regress (fit the clutter harmonic on the pilot-free blocks and
+                                  # take what it leaves out of the pilot pair difference)
 
 estimator:
   gate_z_db: 14.0                 # 5x the complex-noise std, amplitude dB. E6: no feature in 200 empty

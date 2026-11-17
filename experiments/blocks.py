@@ -67,6 +67,44 @@ class PairModel:
             return 0.0
         return float(np.mean(np.cos(2 * np.pi * self.harmonic_hz * self.times_s[blocks] + self.harmonic_phase)))
 
+    # -- the harmonic, estimated from the pilot-free blocks ------------------------------------
+    def _regressors(self, blocks: np.ndarray) -> np.ndarray:
+        """(n, 3): 1, cos, sin of the harmonic at the centre times of ``blocks``."""
+        ph = 2 * np.pi * self.harmonic_hz * self.times_s[blocks]
+        return np.stack([np.ones(blocks.size), np.cos(ph), np.sin(ph)], axis=1)
+
+    def _weighted_screen(self, blocks: np.ndarray, w: np.ndarray, M: int, Q: int) -> np.ndarray:
+        """sum over ``blocks`` of w_b (1 + d_tx,b)(1 + d_rx,b)^T (a sum, not a mean)."""
+        if self.delta_tx is None:
+            return np.full((M, Q), float(w.sum()), dtype=complex)
+        dt, dr = self.delta_tx[blocks], self.delta_rx[blocks]
+        return w.sum() + (w @ dt)[:, None] + (w @ dr)[None, :] + (dt.T * w) @ dr
+
+    def harmonic_fit(self, Y_static: np.ndarray, Y_h: np.ndarray) -> tuple:
+        """(C_cos, C_sin, G_inv): the least-squares cos and sin coefficient matrices of the
+        harmonic over the pilot-free blocks, before noise, and the inverse normal matrix whose
+        (cos, sin) block times sigma_block^2 is the covariance of their noise.
+
+        Every pilot-free block is regressed, entry by entry, on [1, cos, sin] at the harmonic's
+        frequency (taken as known: it is the heart rate). With no drift the model is exact and
+        the coefficients are Y_h cos(phi) and -Y_h sin(phi); a drifting screen adds what of its
+        own spectrum falls at that frequency. Closed form, like everything in this model: the
+        right-hand sides are the static matrix times weighted screen sums plus scalar sums."""
+        off = self.off_blocks
+        M, Q = Y_static.shape
+        X = self._regressors(off)
+        G_inv = np.linalg.inv(X.T @ X)
+        tone = np.cos(2 * np.pi * self.harmonic_hz * self.times_s[off] + self.harmonic_phase)
+        rhs = [Y_static * self._weighted_screen(off, X[:, j], M, Q) + Y_h * float(X[:, j] @ tone) for j in range(3)]
+        C = [sum(G_inv[i, j] * rhs[j] for j in range(3)) for i in range(3)]
+        return C[1], C[2], G_inv
+
+    def harmonic_in_difference(self, C_cos: np.ndarray, C_sin: np.ndarray) -> np.ndarray:
+        """What a harmonic with those coefficients leaves in the pilot pair difference: the term
+        to subtract from it."""
+        on, pt = self._regressors(self.on_blocks), self._regressors(self.partners)
+        return C_cos * float(on[:, 1].mean() - pt[:, 1].mean()) + C_sin * float(on[:, 2].mean() - pt[:, 2].mean())
+
     def aggregate(self, Y_static: np.ndarray, Y_h: np.ndarray | None = None) -> np.ndarray:
         """Block mean over the pilot-free blocks, before noise."""
         off = self.off_blocks
