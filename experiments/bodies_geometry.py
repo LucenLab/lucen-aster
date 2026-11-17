@@ -261,12 +261,20 @@ def _focal_report(cells: list, cfg: dict) -> dict:
 
 
 def _xz_report(cells: list) -> dict:
+    """The pass mark is on EVERY fitted draw. The same ratio over the fits that reported
+    convergence is reported beside it and judges nothing: it says whether a miss is the bound's
+    or the search's (fit2d's coordinate search on a lobe that is tilted in x and z off the axis)."""
     ratios = [(c["rms_over_crb"][a], c["axes"], a) for c in cells for a in ("x", "z")]
     worst = max(ratios, key=lambda t: t[0]) if ratios else (float("nan"), None, None)
+    conv = [c["rms_over_crb_converged"][a] for c in cells for a in ("x", "z")]
     return {"cells": cells, "bound": XZ_ATTAIN,
             "attained": bool(ratios and all(r[0] <= XZ_ATTAIN for r in ratios)),
             "worst": {"rms_over_crb": float(worst[0]), "axis": worst[2], "cell": worst[1]},
-            "n_within": int(sum(r[0] <= XZ_ATTAIN for r in ratios)), "n_ratios": len(ratios)}
+            "n_within": int(sum(r[0] <= XZ_ATTAIN for r in ratios)), "n_ratios": len(ratios),
+            "converged_fits_only": {"worst": float(max(conv)) if conv else float("nan"),
+                                    "n_within": int(sum(v <= XZ_ATTAIN for v in conv)),
+                                    "cells_with_unconverged_fits": [c["axes"] for c in cells
+                                                                    if c["seeds_with_unconverged_fits"]]}}
 
 
 def e25_depth(cfg, outdir: Path, rng) -> dict:

@@ -218,7 +218,7 @@ def _xz_seed(cfg: dict, seed: int) -> tuple:
         "bound_x_um": float(np.sqrt(cov[0, 0])), "bound_z_um": float(np.sqrt(cov[1, 1]) * s["stretch"]),
         "corr_xz": float(cov[0, 1] / np.sqrt(cov[0, 0] * cov[1, 1])),
         "isolated_fraction": float(np.mean(isolated)), "converged_fraction": float(np.mean(converged)),
-        "error_x_um": ex, "error_z_um": ez, "crb_x_um": cx, "crb_z_um": cz,
+        "error_x_um": ex, "error_z_um": ez, "crb_x_um": cx, "crb_z_um": cz, "converged": converged,
         "sha256_Y": sha256(Y0),
     }
     return record, {"error_x_um": np.asarray(ex, dtype=float), "error_z_um": np.asarray(ez, dtype=float)}
@@ -290,6 +290,7 @@ def _summarise_xz(records: list) -> dict:
     cx = np.concatenate([np.asarray(r["crb_x_um"], dtype=float) for r in records])
     cz = np.concatenate([np.asarray(r["crb_z_um"], dtype=float) for r in records])
     ok = np.isfinite(ex) & np.isfinite(ez)
+    conv = np.concatenate([np.asarray(r["converged"], dtype=bool) for r in records])
     bx, bx_se = _mean_se(ex)
     bz, bz_se = _mean_se(ez)
     first = records[0]
@@ -298,9 +299,13 @@ def _summarise_xz(records: list) -> dict:
         "dz_mm": first["dz_um"] / 1000.0, "rho_agg_db": first["rho_agg_db"], "stretch": first["stretch"],
         "isolated_fraction": float(np.mean([r["isolated_fraction"] for r in records])),
         "converged_fraction": float(np.mean([r["converged_fraction"] for r in records])),
+        "seeds_with_unconverged_fits": [int(r["seed"]) for r in records if r["converged_fraction"] < 1.0],
         "rms_error_um": {"x": _rms(ex), "z": _rms(ez)},
         "crb_rms_um": {"x": _rms(cx), "z": _rms(cz)},
-        "rms_over_crb": {"x": _rms(ex) / _rms(cx), "z": _rms(ez) / _rms(cz)},
+        "rms_over_crb": {"x": _rms(ex) / _rms(cx), "z": _rms(ez) / _rms(cz)},      # EVERY fitted draw: the judged ratio
+        # beside it, never judged: the fits that reported convergence (fit2d's own flag)
+        "rms_over_crb_converged": {"x": _rms(ex[conv]) / _rms(cx[conv]), "z": _rms(ez[conv]) / _rms(cz[conv])}
+        if conv.any() else {"x": float("nan"), "z": float("nan")},
         "bias_um": {"x": bx, "z": bz}, "bias_se_um": {"x": bx_se, "z": bz_se},
         "sigma_x_um": _rms([r["bound_x_um"] for r in records]),          # the bound at the truth, RMS over screens
         "sigma_z_um": _rms([r["bound_z_um"] for r in records]),

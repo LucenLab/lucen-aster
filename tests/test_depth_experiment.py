@@ -81,6 +81,9 @@ def test_the_xz_arm_reports_errors_and_bounds_on_both_axes():
     assert -1.0 <= rec["corr_xz"] <= 1.0
     s = depth_seed.summarise([rec, depth_seed.run_seed(small("xz_fit", dz_mm=1.0, x_mm=0.0), 2)[0]])
     assert s["n_draws"] == 6 and set(s["rms_over_crb"]) == {"x", "z"} and s["sigma_z_um"] > s["sigma_x_um"]
+    # every fitted draw is in the judged ratio; the fits that reported convergence are beside it
+    assert rec["converged"] == [True, True, True] and s["seeds_with_unconverged_fits"] == []
+    assert s["rms_over_crb_converged"] == s["rms_over_crb"]
     sheet, _ = depth_seed.run_seed(small("xz_fit", dz_mm=1.0, x_mm=0.0, clutter_null="focal_sheet"), 1)
     assert sheet["n_clutter_modes"] == 21 and rec["n_clutter_modes"] == 0
     with pytest.raises(ValueError, match="arm"):
