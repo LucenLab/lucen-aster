@@ -21,3 +21,9 @@ data/external/*
 !data/external/README.md
 !data/external/fetch.py
 !data/external/.gitkeep
+
+# Agent worktrees and local tool state.
+.claude/
+
+# Public recordings are fetched, not committed (data/external/fetch_recordings.py).
+!data/external/fetch_recordings.py
