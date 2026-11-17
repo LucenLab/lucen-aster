@@ -28,8 +28,10 @@ def tiny() -> dict:
                "margin_mm": {"lateral": 5.0, "behind_array": 2.4, "beyond_focus": 2.4}})
     fw["skull"]["roughness_rms_um"] = 200.0
     fw["checks"] = {"tolerance": 0.10,
-                    "refine": {"seeds": 1, "case": {"fullwave.skull.kind": "layered"}, "override": {"fullwave.refine": 2}},
-                    "pml": {"seeds": 1, "case": {"fullwave.skull.kind": "layered"}, "override": {"fullwave.pml_mm": 12.0}}}
+                    "refine": {"gates": True, "seeds": 1, "case": {"fullwave.skull.kind": "layered"}, "override": {"fullwave.refine": 2}},
+                    "pml": {"gates": True, "seeds": 1, "case": {"fullwave.skull.kind": "layered"}, "override": {"fullwave.pml_mm": 12.0}},
+                    "lattice": {"gates": False, "seeds": 1, "case": {"fullwave.skull.kind": "smooth"},
+                                "override": {"fullwave.dx_um": 200}}}
     cfg["sweep"] = {"fullwave.skull.kind": ["layered", "slab"]}
     cfg["run"].update({"seeds": 2, "seed_base": 0, "n_workers": 1, "save_raw_matrices": False})
     return cfg
@@ -46,11 +48,13 @@ def test_the_config_sweeps_three_thicknesses_and_the_slab_control_and_judges_not
     assert cfg["experiment"] == "E13" and EXPERIMENTS["E13"] is fs.e13_fullwave_screen
     assert cfg["supports"] == []
     cells = [c for c, _ in cells_of(cfg)]
-    assert len(cells) == 6
-    assert {c["fullwave.skull.kind"] for c in cells} == {"layered", "slab"}
+    assert len(cells) == 9
+    assert {c["fullwave.skull.kind"] for c in cells} == {"layered", "smooth", "slab"}
     assert {c["fullwave.skull.thickness_mm"] for c in cells} == {2.5, 4.0, 6.5}
     assert min(cfg["fullwave"]["patch_mm"]) <= 0.5 and max(cfg["fullwave"]["patch_mm"]) == 60
-    assert cfg["fullwave"]["checks"]["tolerance"] == 0.10
+    checks = cfg["fullwave"]["checks"]
+    assert checks["tolerance"] == 0.10
+    assert {k for k, v in checks.items() if k != "tolerance" and v["gates"]} == {"refine", "pml"}      # the solver checks
     assert "fullwave" not in resolve_config(ROOT / "configs" / "base.yaml")          # nothing added to base.yaml
 
 
@@ -127,6 +131,21 @@ def test_no_skull_leaves_no_error_and_a_skull_leaves_one_that_grows_with_the_pat
     assert raw["eps_point"].shape == (4, 150) and raw["interfaces_um"].shape[0] == 4 and raw["screen_1mm"].shape == (16,)
 
 
+def test_the_smooth_skull_is_the_layered_one_without_its_roughness():
+    cfg = tiny()
+    geom = fs.geometry(with_kind(cfg, "smooth"))
+    smooth = fs.medium(with_kind(cfg, "smooth"), geom, 5)
+    no_rough = with_kind(cfg, "layered")
+    no_rough["fullwave"]["skull"]["roughness_rms_um"] = 0.0
+    rough = fs.medium(with_kind(cfg, "layered"), geom, 5)
+    assert np.array_equal(smooth.c.magnitude, fs.medium(no_rough, geom, 5).c.magnitude)
+    assert not np.array_equal(smooth.c.magnitude, rough.c.magnitude)
+    thickness = lambda m: m.interfaces.magnitude[3] - m.interfaces.magnitude[0]          # noqa: E731
+    assert np.std(thickness(smooth)) < np.std(thickness(rough))                # the same thickness function, less the roughness
+    with pytest.raises(ValueError, match="layered, smooth, slab or none"):
+        fs.medium(with_kind(cfg, "rough"), geom, 5)
+
+
 def test_a_seed_is_reproducible_and_the_slab_does_not_depend_on_it():
     cfg = tiny()
     a, raw_a = fs.run_seed(with_kind(cfg, "layered"), 3)
@@ -170,7 +189,7 @@ def test_the_experiment_runs_its_cells_and_both_checks(tmp_path):
     assert slab["eps_tiled"]["min"] == slab["eps_tiled"]["max"]               # the control has no realisation
     assert max(slab["eps_plate_tiled"]["max"]) < 1e-12 and min(slab["eps_tiled"]["mean"]) > 1e-4      # it is its own plate
     assert max(layered["eps_plate_tiled"]["mean"]) > 1e-3                     # a rough skull is not
-    assert set(m["checks"]) == {"refine", "pml"}
+    assert set(m["checks"]) == {"refine", "pml", "lattice"} and not m["checks"]["lattice"]["gates_pass"]
     refine, pml = m["checks"]["refine"], m["checks"]["pml"]
     assert refine["seeds"][0]["n_unknowns"][1] > 3.5 * refine["seeds"][0]["n_unknowns"][0]     # a grid twice as fine
     assert refine["tolerance"] == 0.10 and refine["passed"] == (refine["max_abs_change"] <= 0.10)

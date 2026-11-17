@@ -36,8 +36,8 @@ tiled figures describe the fluid model more than a skull.
 is the experiment. Checks run after the sweep on one case and seed (``fullwave.checks``): the
 same voxelised skull on a grid twice as fine and a PML twice as thick, each against a fixed
 tolerance on the relative change of both free-space curves at every patch size; and, for
-information only, the same skull drawn on a lattice twice as fine (the voxel pitch is part
-of the skull model, so that one measures the model, not the solver).
+information only, skulls drawn on a lattice twice as fine (the voxel pitch is part of the
+skull model, so those measure the model, not the solver).
 """
 
 from __future__ import annotations
@@ -138,7 +138,9 @@ def materials(cfg: dict) -> tuple:
 
 
 def medium(cfg: dict, geom: Geometry, seed: int) -> fw_skull.Medium:
-    """The seed's medium on the model lattice: a layered skull, the flat slab, or no skull."""
+    """The seed's medium on the model lattice: ``layered`` (thickness variation and interface
+    roughness), ``smooth`` (the same skull drawn without the roughness: what the roughness
+    assumption contributes is the difference), ``slab`` (the flat homogeneous control) or ``none``."""
     sk = cfg["fullwave"]["skull"]
     fluid, cortical, trabecular, exponent = materials(cfg)
     x, z = Q_(geom.x_um, "um"), Q_(geom.z_um, "um")
@@ -148,13 +150,14 @@ def medium(cfg: dict, geom: Geometry, seed: int) -> fw_skull.Medium:
     thickness, standoff = Q_(float(sk["thickness_mm"]), "mm"), Q_(float(sk["standoff_mm"]), "mm")
     if kind == "slab":
         return fw_skull.flat_slab(x, z, thickness, standoff, geom.frequency, fluid=fluid, bone=cortical, exponent=exponent)
-    if kind == "layered":
+    if kind in ("layered", "smooth"):
+        roughness = 0.0 if kind == "smooth" else float(sk["roughness_rms_um"])
         return fw_skull.layered_skull(
             x, z, thickness, standoff, geom.frequency, np.random.default_rng(int(seed)), fluid=fluid,
             cortical=cortical, trabecular=trabecular, exponent=exponent, fractions=tuple(sk["layer_fractions"]),
             thickness_rms_fraction=float(sk["thickness_rms_fraction"]), thickness_fwhm=Q_(float(sk["thickness_fwhm_mm"]), "mm"),
-            roughness_rms=Q_(float(sk["roughness_rms_um"]), "um"), roughness_fwhm=Q_(float(sk["roughness_fwhm_mm"]), "mm"))
-    raise ValueError(f"fullwave.skull.kind must be layered, slab or none; got {kind!r}")
+            roughness_rms=Q_(roughness, "um"), roughness_fwhm=Q_(float(sk["roughness_fwhm_mm"]), "mm"))
+    raise ValueError(f"fullwave.skull.kind must be layered, smooth, slab or none; got {kind!r}")
 
 
 def one_way(cfg: dict, geom: Geometry, med: fw_skull.Medium) -> tuple:
@@ -402,21 +405,21 @@ def _check(cfg: dict, case: dict, override: dict, seeds: list, tolerance: float,
 
 
 def grid_checks(cfg: dict) -> dict:
-    """The checks named in ``fullwave.checks`` (any may be absent or null). ``refine`` and
-    ``pml`` test the solver and gate ``passed``; ``lattice`` re-draws the skull on a finer
-    lattice, which changes the skull model itself (its voxel pitch), and is reported only."""
+    """The checks named in ``fullwave.checks`` (each: a case, an override, how many seeds, and
+    whether it gates ``passed``). A check that tests the solver on the same medium (a finer
+    grid, a thicker PML) gates; one that re-draws the skull on a finer lattice changes the
+    skull model itself (its voxel pitch) and is reported only."""
     from experiments.registry import seeds as seed_list
 
     ck = cfg["fullwave"].get("checks", {}) or {}
     tol = float(ck.get("tolerance", 0.10))
     out = {}
-    for name in ("refine", "pml", "lattice"):
-        spec = ck.get(name)
-        if not spec:
+    for name, spec in ck.items():
+        if name == "tolerance" or not spec:
             continue
         seeds = seed_list(cfg)[: int(spec.get("seeds", 1))]
         out[name] = _check(cfg, dict(spec["case"]), dict(spec["override"]), seeds, tol)
-        out[name]["gates_pass"] = name != "lattice"
+        out[name]["gates_pass"] = bool(spec.get("gates", True))
     return out
 
 

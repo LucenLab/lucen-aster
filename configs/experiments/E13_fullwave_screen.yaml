@@ -18,7 +18,7 @@ fullwave:
   patch_mm: [0.2, 0.3, 0.5, 1, 1.5, 2, 3, 4, 5, 7.5, 10, 15, 20, 30, 60]
   fluid_rho_kg_m3: 1000.0       # the sound speed of the fluid is acoustics.sound_speed_m_s; it is lossless
   skull:
-    kind: layered               # layered | slab (flat, homogeneous cortical bone: the control) | none
+    kind: layered               # layered | smooth (no interface roughness) | slab (flat cortical bone) | none
     thickness_mm: 4.0
     standoff_mm: 5.0            # depth of the outer surface below the array
     layer_fractions: [0.230769, 0.615385, 0.153846]      # outer table : diploe : inner table = 1.5 : 4 : 1
@@ -31,22 +31,30 @@ fullwave:
     roughness_fwhm_mm: 1.0
   checks:                       # after the sweep, on the first seed(s): the two free-space curves at every patch
     tolerance: 0.10             # size may move by this much (relative), fixed before the first run
-    refine:
+    refine:                     # the same voxels on a 50 um grid
+      gates: true
       seeds: 1
       case: { fullwave.skull.kind: layered, fullwave.skull.thickness_mm: 4.0 }
-      override: { fullwave.refine: 2 }                   # 100 -> 50 um
-    pml:
+      override: { fullwave.refine: 2 }
+    pml:                        # 20 -> 40 cells of PML
+      gates: true
       seeds: 1
       case: { fullwave.skull.kind: layered, fullwave.skull.thickness_mm: 4.0 }
-      override: { fullwave.pml_mm: 4.0 }                 # 20 -> 40 cells
-    lattice:                    # information only, never gates "passed": the skull DRAWN on a 50 um lattice
-      seeds: 1                  # (finer voxels: a slightly different skull model, see fullwave/skull.py)
+      override: { fullwave.pml_mm: 4.0 }
+    lattice:                    # information only: the skull DRAWN on a 50 um lattice (finer voxels are a
+      gates: false              # slightly different skull model, see fullwave/skull.py)
+      seeds: 1
       case: { fullwave.skull.kind: layered, fullwave.skull.thickness_mm: 4.0 }
       override: { fullwave.dx_um: 50 }
+    lattice_smooth:             # information only: the same for the skull without roughness, where the
+      gates: false              # voxel steps are the only small-scale structure
+      seeds: 1
+      case: { fullwave.skull.kind: smooth, fullwave.skull.thickness_mm: 4.0 }
+      override: { fullwave.dx_um: 50 }
 sweep:
-  fullwave.skull.kind: [layered, slab]
+  fullwave.skull.kind: [layered, smooth, slab]
   fullwave.skull.thickness_mm: [2.5, 4.0, 6.5]
 run: { seeds: 8, n_workers: 12 }
 outputs: [eps_centred, eps_tiled, crossing_centred, crossing_tiled, eps_amplitude, eps_phase, checks]
-pass_condition: "every cell ran and the grid-refinement and PML checks move no eps_K by more than 10 %"
+pass_condition: "every cell ran and the grid-refinement and PML checks move no free-space eps_K by more than 10 %"
 supports: []

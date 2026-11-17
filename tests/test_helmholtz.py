@@ -1,8 +1,13 @@
 """The wave solver against problems with a known answer.
 
 Every tolerance here was fixed before the test was first run (the reasoning is beside each
-constant); the measured values are recorded in docs/fullwave_design.md. Grids are small: the
-operating-point sizes are checked by the experiment and by scripts/fullwave_checks.py.
+constant), with two exceptions that are said where they occur: the Green's-function
+amplitude tolerances were set after a first comparison exposed the source normalisation of
+the compact scheme (helmholtz.py, "Sources and receivers"), and the 100 um slab figure is
+pinned after the fact. The measuring functions (``measure_*``, ``slab_error``) return the
+numbers; experiments/probes/fullwave_checks.py prints them, and docs/fullwave_design.md
+records them. Grids are small: the operating-point size is checked by that script and by
+the experiment's own refinement and PML checks.
 
 Working sampling: 100 um at 2 MHz in the 1540 m/s fluid, k h = 0.816, 7.7 points per wavelength.
 """
@@ -47,12 +52,6 @@ def um(points):
     return Q_(np.asarray(points, dtype=float), "um")
 
 
-@pytest.fixture(scope="module")
-def square():
-    """30 x 30 mm of homogeneous fluid with a source on the node at (5, 3) mm."""
-    return homogeneous(300, 300), np.array([5000.0, 3000.0])
-
-
 def folded_angle(d):
     """Direction of each ray (n, 2) from the nearest grid axis, in [0, pi/4]."""
     a = np.arctan2(np.abs(d[:, 1]), np.abs(d[:, 0]))
@@ -64,60 +63,31 @@ def corrected_wavenumber(d, stencil="nine_point"):
     return np.array([hz.numerical_wavenumber(KH, a, stencil) for a in folded_angle(d)]) / H_UM
 
 
-# ---- reciprocity -----------------------------------------------------------------------------
+# ---- measurements (also printed by experiments/probes/fullwave_checks.py) ------------------------
 
-def test_discrete_reciprocity_in_a_heterogeneous_lossy_medium():
-    """G(a -> b) = G(b -> a) for off-node points in a rough random medium with density and
-    absorption contrast: the matrix is complex symmetric, so the two differ by roundoff only."""
-    rng = np.random.default_rng(0)
+def measure_reciprocity(stencil="nine_point", periodic_x=False, seed=0) -> dict:
+    """Largest |G(a -> b) - G(b -> a)| over |G| for off-node points in a rough random medium
+    with density and absorption contrast, and the same for an obliquity source against the
+    dipole reception it is the reciprocal of."""
+    rng = np.random.default_rng(seed)
     nx, nz = 90, 70
     c = Q_(C0 * (1.0 + 0.8 * rng.uniform(size=(nx, nz))), "m/s")
     rho = Q_(RHO0 * (1.0 + 0.9 * rng.uniform(size=(nx, nz))), "kg/m**3")
     alpha = Q_(300.0 * rng.uniform(size=(nx, nz)), "1/m")
-    fact = hz.factorise(c, rho, alpha, Q_(H_UM, "um"), Q_(F0, "Hz"), pml_cells=12)
+    fact = hz.factorise(c, rho, alpha, Q_(H_UM, "um"), Q_(F0, "Hz"), pml_cells=12, stencil=stencil, periodic_x=periodic_x)
     a = um(rng.uniform([300.0, 300.0], [8600.0, 6600.0], size=(6, 2)))
     b = um(rng.uniform([300.0, 300.0], [8600.0, 6600.0], size=(7, 2)))
     G_ab, G_ba = hz.greens(fact, a, b), hz.greens(fact, b, a)
-    assert np.abs(G_ab - G_ba.T).max() <= RECIPROCITY_TOL * np.abs(G_ab).max()
-    # an obliquity source is the reciprocal of a dipole receiver: (1 / (i k)) d/dz_a of the field of b
     G_obl = hz.greens(fact, a, b, obliquity=True)
     X = fact.solve(fact.weights(b).T.toarray())
-    dipole_received = fact.source_scale * (fact.weights(a, obliquity=True) @ X)
-    assert np.abs(G_obl - dipole_received).max() <= RECIPROCITY_TOL * np.abs(G_obl).max()
+    received = fact.source_scale * (fact.weights(a, obliquity=True) @ X)       # (1 / (i k)) d/dz_a of the field of b
+    return {"monopole": float(np.abs(G_ab - G_ba.T).max() / np.abs(G_ab).max()),
+            "obliquity": float(np.abs(G_obl - received).max() / np.abs(G_obl).max())}
 
 
-def test_reciprocity_holds_for_the_five_point_stencil_and_a_periodic_grid():
-    rng = np.random.default_rng(1)
-    c = Q_(C0 * (1.0 + 0.5 * rng.uniform(size=(40, 60))), "m/s")
-    rho = Q_(RHO0 * (1.0 + 0.5 * rng.uniform(size=(40, 60))), "kg/m**3")
-    alpha = Q_(100.0 * rng.uniform(size=(40, 60)), "1/m")
-    a = um(rng.uniform([0.0, 300.0], [3900.0, 5600.0], size=(4, 2)))
-    b = um(rng.uniform([0.0, 300.0], [3900.0, 5600.0], size=(5, 2)))
-    for kw in ({"stencil": "five_point"}, {"periodic_x": True}):
-        fact = hz.factorise(c, rho, alpha, Q_(H_UM, "um"), Q_(F0, "Hz"), pml_cells=10, **kw)
-        G_ab, G_ba = hz.greens(fact, a, b), hz.greens(fact, b, a)
-        assert np.abs(G_ab - G_ba.T).max() <= RECIPROCITY_TOL * np.abs(G_ab).max()
-
-
-# ---- dispersion ------------------------------------------------------------------------------
-
-def test_phase_velocity_error_of_the_stencils_at_the_working_sampling():
-    nine = hz.phase_velocity_error(KH, "nine_point")
-    five = hz.phase_velocity_error(KH, "five_point")
-    assert nine < PHASE_VELOCITY_BAR
-    assert nine == pytest.approx(9.5e-4, rel=0.02)          # the design review's probe figure
-    assert five == pytest.approx(3.0e-2, rel=0.05)          # and its five-point figure
-    # the compact scheme is fourth order: halving the spacing divides the error by about 16
-    assert hz.phase_velocity_error(KH / 2, "nine_point") == pytest.approx(nine / 16, rel=0.1)
-    assert hz.phase_velocity_error(KH / 2, "five_point") == pytest.approx(five / 4, rel=0.1)
-
-
-@pytest.mark.parametrize("stencil", ["nine_point", "five_point"])
-@pytest.mark.parametrize("direction", ["axis", "diagonal"])
-def test_the_solver_carries_waves_at_the_phase_velocity_of_its_stencil(stencil, direction):
-    """The wavenumber read off the computed field (phase slope against the exact Hankel
-    function over 6 to 34 mm) is the one the dispersion relation predicts, and for the
-    nine-point scheme it is within the bar."""
+def measure_phase_velocity(stencil: str, direction: str) -> tuple:
+    """(measured, predicted) c_num / c - 1: the wavenumber read off the computed field (phase
+    slope against the exact Hankel function over 6 to 34 mm) and the dispersion relation's."""
     if direction == "axis":
         fact, src = homogeneous(400, 120, stencil), np.array([2000.0, 6000.0])
         rec = np.column_stack([np.arange(80, 381) * H_UM, np.full(301, 6000.0)])
@@ -130,80 +100,46 @@ def test_the_solver_carries_waves_at_the_phase_velocity_of_its_stencil(stencil, 
     r = np.linalg.norm(rec - src, axis=1)
     G = hz.greens(fact, um(src[None, :]), um(rec))[0]
     slope = np.polyfit(r, np.unwrap(np.angle(G / hz.free_space(K_UM * r))), 1)[0]      # -(k_num - k)
-    measured = K_UM / (K_UM - slope) - 1.0
-    predicted = KH / hz.numerical_wavenumber(KH, angle, stencil) - 1.0
-    assert measured == pytest.approx(predicted, abs=WAVENUMBER_TOL)
-    if stencil == "nine_point":
-        assert abs(measured) < PHASE_VELOCITY_BAR
+    return float(K_UM / (K_UM - slope) - 1.0), float(KH / hz.numerical_wavenumber(KH, angle, stencil) - 1.0)
 
 
-# ---- the homogeneous Green's function --------------------------------------------------------
+def measure_greens(fact, src, n_x: int, n_z: int, seed=0) -> dict:
+    """Relative errors of the homogeneous Green's function on an n_x by n_z grid with a
+    source on the node ``src``: against the exact Hankel function (``plain``: the largest
+    value, and the largest excess over dispersion * k r), and against the Hankel function at
+    the stencil's own wavenumber along each ray for points on nodes, points off nodes, a
+    source off its node, and the obliquity source (``corrected_*``); all beyond 2.6 wavelengths."""
+    rng = np.random.default_rng(seed)
 
-def test_free_space_is_the_conjugate_of_the_textbook_greens_function():
-    kr = np.linspace(0.5, 300.0, 50)
-    assert np.allclose(hz.free_space(kr), np.conj(0.25j * hankel1(0, kr)), rtol=1e-13, atol=0)
-    # far away the obliquity source is the monopole times cos(theta)
-    assert np.allclose(hz.free_space(3000.0, 0.6), 0.6 * hz.free_space(3000.0), rtol=1e-3)
+    def beyond(p, s):
+        return p[np.linalg.norm(p - s, axis=1) > 2000.0]
 
+    def err(G, d, cos_t=None):
+        r = np.linalg.norm(d, axis=1)
+        return np.abs(G / hz.free_space(corrected_wavenumber(d, fact.stencil) * r, cos_t) - 1.0)
 
-def test_homogeneous_greens_function_matches_the_hankel_function(square):
-    """Against -(i/4) H0^(2)(k r), the conjugate of (i/4) H0^(1)(k r).
-
-    Expected before running: the plain difference is the accumulated dispersion, at most
-    (phase-velocity error) * k r = 9.5e-4 * k r (0.2 at 27 mm), plus the amplitude error; with
-    the stencil's own wavenumber along each ray in the Hankel function only the amplitude
-    error is left."""
-    fact, src = square
-    rng = np.random.default_rng(0)
-    on = np.column_stack([rng.integers(2, 298, 500), rng.integers(2, 298, 500)]) * H_UM
-    on = on[np.linalg.norm(on - src, axis=1) > 2000.0]            # beyond 2.6 wavelengths
-    d = on - src
-    r = np.linalg.norm(d, axis=1)
-    G = hz.greens(fact, um(src[None, :]), um(on))[0]
-    eps = hz.phase_velocity_error(KH)
-    plain = np.abs(G / hz.free_space(K_UM * r) - 1.0)
-    assert np.all(plain <= eps * K_UM * r + AMPLITUDE_TOL)
-    assert plain.max() > 0.05                                    # the dispersion is really there
-    corrected = np.abs(G / hz.free_space(corrected_wavenumber(d) * r) - 1.0)
-    assert corrected.max() <= AMPLITUDE_TOL
-
-
-def test_points_off_the_nodes_are_interpolated_to_the_stated_accuracy(square):
-    fact, src = square
-    rng = np.random.default_rng(1)
-    off = rng.uniform(300.0, 29600.0, size=(500, 2))
-    off = off[np.linalg.norm(off - src, axis=1) > 2000.0]
-    d = off - src
-    r = np.linalg.norm(d, axis=1)
-    G = hz.greens(fact, um(src[None, :]), um(off))[0]
-    assert np.abs(G / hz.free_space(corrected_wavenumber(d) * r) - 1.0).max() <= OFF_NODE_TOL
-    # and a source off the nodes radiates as one at that position
+    on = beyond(np.column_stack([rng.integers(2, n_x - 2, 500), rng.integers(2, n_z - 2, 500)]) * H_UM, src)
+    off = beyond(rng.uniform([300.0, 300.0], [(n_x - 4) * H_UM, (n_z - 4) * H_UM], size=(500, 2)), src)
+    r_on = np.linalg.norm(on - src, axis=1)
+    G_on = hz.greens(fact, um(src[None, :]), um(on))[0]
+    plain = np.abs(G_on / hz.free_space(K_UM * r_on) - 1.0)
+    eps = hz.phase_velocity_error(KH, fact.stencil)
     src_off = src + np.array([37.0, -21.0])
-    on = np.column_stack([rng.integers(2, 298, 300), rng.integers(2, 298, 300)]) * H_UM
-    on = on[np.linalg.norm(on - src_off, axis=1) > 2000.0]
-    d = on - src_off
-    G = hz.greens(fact, um(src_off[None, :]), um(on))[0]
-    assert np.abs(G / hz.free_space(corrected_wavenumber(d) * np.linalg.norm(d, axis=1)) - 1.0).max() <= OFF_NODE_TOL
+    on2 = beyond(on, src_off)
+    below = on[on[:, 1] > src[1] + 1000.0]
+    d_below = below - src
+    cos_t = d_below[:, 1] / np.linalg.norm(d_below, axis=1)
+    G_obl = hz.greens(fact, um(src[None, :]), um(below), obliquity=True)[0]
+    G_mono = hz.greens(fact, um(src[None, :]), um(below))[0]
+    far = np.linalg.norm(d_below, axis=1) > 15000.0
+    return {"plain_max": float(plain.max()), "plain_excess_max": float(np.max(plain - eps * K_UM * r_on)),
+            "kr_max": float(K_UM * r_on.max()),
+            "corrected_on_node": float(err(G_on, on - src).max()),
+            "corrected_off_node": float(err(hz.greens(fact, um(src[None, :]), um(off))[0], off - src).max()),
+            "corrected_source_off_node": float(err(hz.greens(fact, um(src_off[None, :]), um(on2))[0], on2 - src_off).max()),
+            "corrected_obliquity": float(err(G_obl, d_below, cos_t).max()),
+            "obliquity_over_monopole_cosine_far": float(np.abs(G_obl[far] / (G_mono[far] * cos_t[far]) - 1.0).max())}
 
-
-def test_the_obliquity_source_radiates_with_the_cosine_of_steering(square):
-    """(1 / (i k)) d/dz of the monopole: -(1/4) H1^(2)(k r) cos(theta), which is the monopole
-    times cos(theta) in the far field -- the obliquity law of forward/steering.py."""
-    fact, src = square
-    rng = np.random.default_rng(2)
-    on = np.column_stack([rng.integers(2, 298, 500), rng.integers(40, 298, 500)]) * H_UM     # below the source
-    on = on[np.linalg.norm(on - src, axis=1) > 2000.0]
-    d = on - src
-    r = np.linalg.norm(d, axis=1)
-    cos_t = d[:, 1] / r
-    G = hz.greens(fact, um(src[None, :]), um(on), obliquity=True)[0]
-    assert np.abs(G / hz.free_space(corrected_wavenumber(d) * r, cos_t) - 1.0).max() <= OBLIQUITY_TOL
-    far = r > 15000.0
-    G_mono = hz.greens(fact, um(src[None, :]), um(on))[0]
-    assert np.abs(G[far] / (G_mono[far] * cos_t[far]) - 1.0).max() <= OBLIQUITY_TOL
-
-
-# ---- a slab at normal incidence ---------------------------------------------------------------
 
 SLABS = {
     "cortical 2.5 mm lossless": (Material(Q_(2800.0, "m/s"), Q_(1850.0, "kg/m**3"), 0.0), 25),
@@ -237,8 +173,91 @@ def slab_error(name, factor=1):
     p_slab = hz.greens(with_slab, line, um([[x[0], j_rec * H_UM]])).sum()
     p_free = hz.greens(without, line, um([[x[0], (j_rec - n_voxels) * H_UM]])).sum()
     analytic = plane_wave_transmission([(material, Q_(n_voxels * H_UM, "um"))], FLUID, f)
-    return abs(p_slab / p_free / analytic - 1.0)
+    return float(abs(p_slab / p_free / analytic - 1.0))
 
+
+def measure_born(obliquity: bool) -> float:
+    """Relative Frobenius distance between the scattered Tx-Rx matrix of an explicit inclusion
+    (one node, sound speed lowered by 0.05 %) and the Born product strength * a a^T, a the
+    one-way responses to that node, strength the continuum value delta(k^2) h^2: nothing fitted."""
+    nx, nz, node = 120, 110, (61, 85)
+    c, rho, alpha = uniform(nx, nz)
+    c1 = c.magnitude.copy()
+    c1[node] = C0 * (1.0 - 5e-4)
+    f, h = Q_(F0, "Hz"), Q_(H_UM, "um")
+    free = hz.factorise(c, rho, alpha, h, f)
+    with_inclusion = hz.factorise(Q_(c1, "m/s"), rho, alpha, h, f)
+    rng = np.random.default_rng(3)
+    elements = um(np.column_stack([np.sort(rng.uniform(2000.0, 10000.0, 16)), np.full(16, 1500.0)]))
+    S = free.weights(elements, obliquity=obliquity)
+
+    def two_way(fact):                              # transmit and receive through the same element response
+        return fact.source_scale * (S @ fact.solve(S.T.toarray()))
+
+    scattered = two_way(with_inclusion) - two_way(free)
+    a = hz.greens(free, elements, um([[node[0] * H_UM, node[1] * H_UM]]), obliquity=obliquity)[:, 0]
+    born = (KH**2) * ((C0 / c1[node]) ** 2 - 1.0) * np.outer(a, a)                 # delta(k^2) h^2 a a^T
+    return float(np.linalg.norm(scattered - born) / np.linalg.norm(born))
+
+
+# ---- reciprocity -----------------------------------------------------------------------------
+
+@pytest.mark.parametrize("kw", [{}, {"stencil": "five_point"}, {"periodic_x": True}], ids=["nine_point", "five_point", "periodic"])
+def test_discrete_reciprocity_in_a_heterogeneous_lossy_medium(kw):
+    """The matrix is complex symmetric, so G(a -> b) and G(b -> a) differ by roundoff only --
+    for monopoles, and for an obliquity source against the dipole reception it is the reciprocal of."""
+    measured = measure_reciprocity(**kw)
+    assert measured["monopole"] <= RECIPROCITY_TOL and measured["obliquity"] <= RECIPROCITY_TOL
+
+
+# ---- dispersion ------------------------------------------------------------------------------
+
+def test_phase_velocity_error_of_the_stencils_at_the_working_sampling():
+    nine = hz.phase_velocity_error(KH, "nine_point")
+    five = hz.phase_velocity_error(KH, "five_point")
+    assert nine < PHASE_VELOCITY_BAR
+    assert nine == pytest.approx(9.5e-4, rel=0.02)          # the design review's probe figure
+    assert five == pytest.approx(3.0e-2, rel=0.05)          # and its five-point figure
+    # the compact scheme is fourth order: halving the spacing divides the error by about 16
+    assert hz.phase_velocity_error(KH / 2, "nine_point") == pytest.approx(nine / 16, rel=0.1)
+    assert hz.phase_velocity_error(KH / 2, "five_point") == pytest.approx(five / 4, rel=0.1)
+
+
+@pytest.mark.parametrize("stencil", ["nine_point", "five_point"])
+@pytest.mark.parametrize("direction", ["axis", "diagonal"])
+def test_the_solver_carries_waves_at_the_phase_velocity_of_its_stencil(stencil, direction):
+    measured, predicted = measure_phase_velocity(stencil, direction)
+    assert measured == pytest.approx(predicted, abs=WAVENUMBER_TOL)
+    if stencil == "nine_point":
+        assert abs(measured) < PHASE_VELOCITY_BAR
+
+
+# ---- the homogeneous Green's function --------------------------------------------------------
+
+def test_free_space_is_the_conjugate_of_the_textbook_greens_function():
+    kr = np.linspace(0.5, 300.0, 50)
+    assert np.allclose(hz.free_space(kr), np.conj(0.25j * hankel1(0, kr)), rtol=1e-13, atol=0)
+    # far away the obliquity source is the monopole times cos(theta)
+    assert np.allclose(hz.free_space(3000.0, 0.6), 0.6 * hz.free_space(3000.0), rtol=1e-3)
+
+
+def test_homogeneous_greens_function_matches_the_hankel_function():
+    """Against -(i/4) H0^(2)(k r), the conjugate of (i/4) H0^(1)(k r), on 30 x 30 mm.
+
+    Expected before running: the plain difference is the accumulated dispersion, at most
+    (phase-velocity error) * k r = 9.5e-4 * k r (0.25 at 33 mm), plus the amplitude error; with
+    the stencil's own wavenumber along each ray in the Hankel function only the amplitude
+    error is left (points on nodes), plus the interpolation error (points off nodes) or the
+    difference error of the z-dipole (obliquity source)."""
+    m = measure_greens(homogeneous(300, 300), np.array([5000.0, 3000.0]), 300, 300)
+    assert m["plain_excess_max"] <= AMPLITUDE_TOL
+    assert m["plain_max"] > 0.05                                 # the dispersion is really there
+    assert m["corrected_on_node"] <= AMPLITUDE_TOL
+    assert m["corrected_off_node"] <= OFF_NODE_TOL and m["corrected_source_off_node"] <= OFF_NODE_TOL
+    assert m["corrected_obliquity"] <= OBLIQUITY_TOL and m["obliquity_over_monopole_cosine_far"] <= OBLIQUITY_TOL
+
+
+# ---- a slab at normal incidence ---------------------------------------------------------------
 
 THIN_SLAB = pytest.mark.xfail(strict=True, reason="1.3 % and 1.1 % at 100 um: the interface error is second order "
                               "and the transmitted amplitude comes out low; 0.3 % at 50 um (next test)")
@@ -260,7 +279,8 @@ def test_slab_transmission_at_normal_incidence_matches_the_three_layer_formula(n
 def test_slab_transmission_converges_and_meets_the_bar_at_50_um(name):
     """The same voxels on a grid twice as fine (the experiment's refinement check uses the
     same construction): the error falls at least threefold (second order would be four) and
-    is inside the bar. The 100 um figure is pinned at 1.5 % so that a change for the worse shows."""
+    is inside the bar. The 100 um figure is pinned at 1.5 % (after the fact) so that a change
+    for the worse shows."""
     coarse, fine = slab_error(name, 1), slab_error(name, 2)
     assert fine <= SLAB_TOL
     assert fine < coarse / 3.0
@@ -282,29 +302,9 @@ def test_the_three_layer_formula_is_the_textbook_one():
 
 @pytest.mark.parametrize("obliquity", [False, True])
 def test_an_explicit_small_inclusion_scatters_as_the_born_product(obliquity):
-    """One node with its sound speed lowered by 0.05 %: the scattered Tx-Rx matrix of a line of
-    elements is strength * a a^T with a the one-way responses to that node and the strength the
-    continuum Born value delta(k^2) h^2 -- nothing fitted. This is the harness's premise that a
-    point source's matrix is the outer product of the one-way columns."""
-    nx, nz, node = 120, 110, (61, 85)
-    c, rho, alpha = uniform(nx, nz)
-    c1 = c.magnitude.copy()
-    c1[node] = C0 * (1.0 - 5e-4)
-    f, h = Q_(F0, "Hz"), Q_(H_UM, "um")
-    free = hz.factorise(c, rho, alpha, h, f)
-    with_inclusion = hz.factorise(Q_(c1, "m/s"), rho, alpha, h, f)
-    rng = np.random.default_rng(3)
-    elements = um(np.column_stack([np.sort(rng.uniform(2000.0, 10000.0, 16)), np.full(16, 1500.0)]))
-    S = free.weights(elements, obliquity=obliquity)
-
-    def two_way(fact):                              # transmit and receive through the same element response
-        return fact.source_scale * (S @ fact.solve(S.T.toarray()))
-
-    scattered = two_way(with_inclusion) - two_way(free)
-    a = hz.greens(free, elements, um([[node[0] * H_UM, node[1] * H_UM]]), obliquity=obliquity)[:, 0]
-    strength = (KH**2) * ((C0 / c1[node]) ** 2 - 1.0)             # delta(k^2) * h^2
-    born = strength * np.outer(a, a)
-    assert np.linalg.norm(scattered - born) <= BORN_TOL * np.linalg.norm(born)
+    """This is the harness's premise that a point source's Tx-Rx matrix is the outer product
+    of the one-way columns, with the continuum strength and nothing fitted."""
+    assert measure_born(obliquity) <= BORN_TOL
 
 
 # ---- the interface ---------------------------------------------------------------------------
