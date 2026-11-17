@@ -33,7 +33,7 @@ from ..forward.primitives import kind_of, position, width_of, with_amplitude
 from ..metrics.crb import crb_position_std
 from ..units import Q_, Quantity
 from . import detect, fit
-from .decode import decode
+from .decode import decode, template
 
 
 @dataclass
@@ -46,8 +46,7 @@ class RefitResult:
     shifts_um: list               # max shift per pass
 
 
-def _template(operator, whitener, theta) -> np.ndarray:
-    return whitener.apply_model(operator.K(operator.unit_amplitude(theta))).reshape(-1)
+_template = template        # one definition, shared with the decoder's basis (decode.py)
 
 
 def joint_refit(Y, fits: list, operator, whitener, sigma: float, w: Quantity, *,

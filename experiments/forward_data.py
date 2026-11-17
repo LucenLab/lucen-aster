@@ -9,6 +9,13 @@ and a whitener built from it; the data are generated with ``op_true``.
 ``clutter_leak_snr_db`` records how much clutter an imperfect null lets
 through, so an eps_cal miss is attributable.
 
+E7 adds two things, both off by default and drawing nothing unless asked for (every other
+run is bitwise unchanged): a REMOUNT (``scene`` given, everything else drawn from
+``mount_seed``: fresh screen, clutter and noise for the same scene) and non-rigid
+DEFORMATION (E.8 floor 3) -- ``static_shift_um`` displaces each primitive once per mount,
+``deformation_um`` block-averages its response over zero-mean displacements within the
+acquisition (forward.motion.averaged_K).
+
 The PSF profile (w at seven offsets across the ROI, the local-w rule's input)
 is measured once per operating point and cached per process.
 """
@@ -23,6 +30,7 @@ import numpy as np
 from asterism.estimator import detect
 from asterism.estimator.whiten import build_whitener, extend_with_leak
 from asterism.forward.clutter import sample_field
+from asterism.forward.motion import averaged_K, nonrigid, shifted
 from asterism.forward.noise import measured_rho_agg_db, sample, sigma_for_rho_agg
 from asterism.forward.operator import Operator
 from asterism.forward.primitives import Centroid, Scene, WProfile, generate_scene
@@ -128,6 +136,7 @@ class ForwardData:
     mf_snr_db: list = field(default_factory=list)        # per primitive, nulled, own template
     clutter_leak_snr_db: float = float("-inf")
     sensitivity_db: list = field(default_factory=list)   # per primitive (off-axis roll-off)
+    static_offsets_um: list = field(default_factory=list)   # per primitive: this mount's static displacement (E7)
 
     @property
     def truth_x_um(self) -> np.ndarray:
@@ -138,7 +147,8 @@ def sha256(a: np.ndarray) -> str:
     return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
 
 
-def assemble(cfg: dict, seed: int) -> ForwardData:
+def assemble(cfg: dict, seed: int, *, scene: Scene | None = None, mount_seed: int | None = None,
+             deformation_um: float = 0.0, static_shift_um: float = 0.0) -> ForwardData:
     lam, z, na = acoustics(cfg)
     ap = build_aperture(cfg, lam, z, na)
     w_prof, prof = w_profile_for(cfg, ap, lam, z, na)
@@ -147,8 +157,13 @@ def assemble(cfg: dict, seed: int) -> ForwardData:
     grid = Q_(op0.grid, "um")
     rng = np.random.default_rng(int(seed))
 
-    # 1. scene
-    scene = generate_scene(cfg, w, rng, w_profile=w_prof)
+    # 1. scene -- or a given one on a fresh mount (validate.remount)
+    if scene is None:
+        scene = generate_scene(cfg, w, rng, w_profile=w_prof)
+    else:
+        if mount_seed is None:
+            raise ValueError("a fixed scene needs mount_seed: the mount's screen, clutter and noise are drawn from it")
+        rng = np.random.default_rng(int(mount_seed))
     # 2. screen: one flat lateral patch (steps 2-3; bitwise unchanged), or a smooth field of
     #    skull.spatial_modes Fourier modes across the ROI (step 4). The estimator sees the field
     #    through the same eps_cal perturbation of its base gains.
@@ -197,7 +212,29 @@ def assemble(cfg: dict, seed: int) -> ForwardData:
         raise AssertionError(f"invariant 6: measured rho_agg {measured:.3f} dB vs configured {rho} dB")
     noise = sample(Y0.shape, sigma, rng)
 
-    Y_signal = sum((op_true.K(p) for p in prims), np.zeros(Y0.shape, dtype=complex))
+    # E7 only: non-rigid deformation, drawn AFTER the noise so that nothing above moves.
+    # The within-acquisition offsets are de-meaned per primitive: motion.n_samples (32) blocks
+    # stand in for 30,000, whose mean displacement is rms / sqrt(30000), not rms / sqrt(32).
+    static = [0.0] * len(prims)
+    offsets = None
+    if prims and (static_shift_um > 0 or deformation_um > 0):
+        mo = cfg.get("motion", {})
+        corr = Q_(float(mo.get("correlation_mm", 1.0)), "mm")
+        x_um, g_um = scene.positions().to("um").magnitude, grid.to("um").magnitude
+        if static_shift_um > 0:
+            fld = nonrigid(grid, Q_(float(static_shift_um), "um"), corr, rng).to("um").magnitude[0]
+            static = [float(v) for v in np.interp(x_um, g_um, fld)]
+        if deformation_um > 0:
+            fld = nonrigid(grid, Q_(float(deformation_um), "um"), corr, rng,
+                           n_blocks=int(mo.get("n_samples", 32))).to("um").magnitude
+            offsets = np.stack([np.interp(x_um, g_um, f) for f in fld], axis=1)        # (K, n_samples)
+            offsets = offsets - offsets.mean(axis=1, keepdims=True)
+
+    def signal(i: int, p) -> np.ndarray:
+        q = shifted(p, static[i]) if static[i] else p
+        return op_true.K(q) if offsets is None else averaged_K(op_true, q, offsets[i])
+
+    Y_signal = sum((signal(i, p) for i, p in enumerate(prims)), np.zeros(Y0.shape, dtype=complex))
     Y = Y_signal + Y_clutter + noise
 
     # Step 4: null the first-order clutter leak of a mis-calibrated screen using the data's
@@ -225,4 +262,5 @@ def assemble(cfg: dict, seed: int) -> ForwardData:
     return ForwardData(Y=Y, Y_signal=Y_signal, noise=noise, sigma=sigma, rho_agg_db=rho,
                        measured_rho_agg_db=float(measured), scene=scene, op_true=op_true, op_est=op_est,
                        whitener=whitener, grid=grid, w=w, w_profile=w_prof, reference=ref,
-                       null_loss_db=null_loss, mf_snr_db=mf_snr, clutter_leak_snr_db=leak, sensitivity_db=sens)
+                       null_loss_db=null_loss, mf_snr_db=mf_snr, clutter_leak_snr_db=leak, sensitivity_db=sens,
+                       static_offsets_um=static)

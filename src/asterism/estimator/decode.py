@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from .. import NotBuiltYet
-
 
 def decode(Phi: np.ndarray, y: np.ndarray, R: np.ndarray | None = None) -> np.ndarray:
     """GLS estimate of the K latent amplitudes. ``R=None`` means white noise."""
@@ -28,6 +26,15 @@ def decode(Phi: np.ndarray, y: np.ndarray, R: np.ndarray | None = None) -> np.nd
     return np.linalg.solve(A, b)
 
 
+def template(operator, whitener, theta) -> np.ndarray:
+    """(M*Q,) nulled unit-amplitude model of one feature: the column the refit and the
+    decoder both fit against (same projector as the data, invariant 3)."""
+    return whitener.apply_model(operator.K(operator.unit_amplitude(theta))).reshape(-1)
+
+
 def basis_from_features(thetas: list, operator, whitener) -> np.ndarray:
     """Phi: (M*Q, K) vectorised nulled model matrices of the validated features."""
-    raise NotBuiltYet("estimator.decode.basis_from_features", step=5)
+    M, Q = whitener.shape
+    if not thetas:
+        return np.zeros((M * Q, 0), dtype=complex)
+    return np.stack([template(operator, whitener, t) for t in thetas], axis=1)

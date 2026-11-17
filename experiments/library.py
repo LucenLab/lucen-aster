@@ -1,6 +1,6 @@
 """Experiment bodies E0-E7. Each takes (cfg, outdir, rng) and returns a metrics dict.
 
-E0-E5 and E8 are real (build steps 1-4). E6 and E7 raise NotBuiltYet until step 5.
+E0-E5 and E8 are real from build steps 1-4, E6 and E7 from step 5.
 A failed pass condition is a RESULT (spec 5): it goes into metrics.json as
 ``passed: false`` and the run still counts.
 """
@@ -13,7 +13,6 @@ from pathlib import Path
 
 import numpy as np
 
-from asterism import NotBuiltYet
 from asterism.constants import L_INDEP
 from asterism.forward.psf import measure_psf
 from asterism.geometry.na import k_max
@@ -370,10 +369,82 @@ def e2_calibration(cfg, outdir: Path, rng) -> dict:
             "violation_allowed": False, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
 
 
-def _not_built(step):
-    def f(cfg, outdir, rng):
-        raise NotBuiltYet(f"experiment {cfg['experiment']}", step=step)
-    return f
+GATE_AXIS = "estimator.gate_z_db"
+
+
+def e6_false_alarm(cfg, outdir: Path, rng) -> dict:
+    """K = 0 scenes against the gate: how many features does the peel find in clutter and noise?"""
+    from asterism.validate.falsealarm import rate_ci
+    from experiments.sweep import run_sweep
+
+    if GATE_AXIS not in cfg.get("sweep", {}):
+        raise ValueError(f"E6 needs {GATE_AXIS} in the sweep")
+    if int(cfg["scene"]["n_levels"]) != 0:
+        raise ValueError("E6 needs an empty scene (scene.n_levels: 0)")
+    sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))))
+    rows = []
+    for c in sorted(sweep["cells"], key=lambda c: float(c["cell"][GATE_AXIS])):
+        recs = c["records"]
+        counts = [int(r["n_peeled"]) for r in recs]          # every peel on an empty scene is a false feature
+        peaks = [float(r["residual_snr_db"][0]) for r in recs]
+        stops = [r["stop_reason"] for r in recs]
+        ci = rate_ci(counts)
+        rows.append({"gate_z_db": float(c["cell"][GATE_AXIS]), "hash": c["hash"],
+                     "false_features_per_scene": ci["rate"], "ci95": ci["ci95"],
+                     "n_scenes": ci["n_scenes"], "n_features": ci["n_features"],
+                     "scenes_with_a_feature": float(np.mean([k > 0 for k in counts])),
+                     "noise_peak_db": {"mean": float(np.mean(peaks)), "p99": float(np.percentile(peaks, 99)),
+                                       "max": float(np.max(peaks))},
+                     "stop_reasons": {s: stops.count(s) for s in set(stops)}})
+    # the lowest swept gate from which the measured rate stays at or below 1 % per scene. With n
+    # scenes and no feature found the upper bound is 3.69 / n, so the bound itself reaches 1 %
+    # only from 369 scenes up: the point estimate is what is reported, its interval beside it.
+    ok = [r["false_features_per_scene"] <= 0.01 for r in rows]
+    first = next((i for i in range(len(rows)) if all(ok[i:])), None)
+    operating = float(cfg["estimator"]["gate_z_db"])
+    at_gate = next((r for r in rows if abs(r["gate_z_db"] - operating) < 1e-9), None)
+    claims = {}
+    if at_gate is not None:
+        claims["S5-false-feature-rate"] = _claim(
+            0.0, at_gate["false_features_per_scene"], at_gate["ci95"],
+            f"{at_gate['n_features']} features in {at_gate['n_scenes']} empty scenes at the {operating:g} dB operating gate; "
+            f"noise-only map peak {at_gate['noise_peak_db']['mean']:.1f} dB mean, {at_gate['noise_peak_db']['max']:.1f} dB max")
+    claims = _listed(claims, cfg)
+    return {"passed": at_gate is not None, "rows": rows, "operating_gate_z_db": operating,
+            "gate_for_1pct": None if first is None else rows[first]["gate_z_db"],
+            "claims": claims,
+            "supports": [k for k, c in claims.items() if c["agrees"]],
+            "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
+            "violation_allowed": False, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
+def e7_end_to_end(cfg, outdir: Path, rng) -> dict:
+    """Map -> validate -> decode with remount, at each non-rigid deformation amplitude."""
+    from experiments.sweep import run_sweep
+
+    sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))),
+                      body="experiments.e7_seed")
+    cell = sweep["cells"][0]                       # no sweep block: one cell, every seed in it
+    amps, floors = cell["summary"]["amplitudes"], cell["summary"]["floors"]
+    claims = {}
+    top = max(floors, key=lambda f: f["deformation_um"]) if floors else None
+    if top is not None and abs(top["deformation_um"] - 7.0) < 1e-9:
+        claims["E8-floor3-deformation"] = _claim(
+            7.0, top["deformation_floor_um"], top["deformation_floor_ci95"],
+            "measured = excess RMS shift of validated true features between mounts under a 7 um static non-rigid "
+            "deformation, over the 0 um baseline (interval: seeds resampled); within one acquisition the excess is "
+            f"{top['within_acquisition_excess_um']:.2f} um (zero-mean motion broadens a primitive without moving it)")
+    claims = _listed(claims, cfg)
+    base = amps[0] if amps else {}
+    return {"passed": bool(amps) and bool(np.isfinite(base.get("decoder_accuracy_heldout_remount", float("nan")))),
+            "cell": cell["hash"], "amplitudes": amps, "floors": floors,
+            "features_surviving_all_three": [a["features_surviving_all_three_mean"] for a in amps],
+            "decoder_accuracy_heldout_remount": [a["decoder_accuracy_heldout_remount"] for a in amps],
+            "deformation_floor_um": [f["deformation_floor_um"] for f in floors],
+            "claims": claims,
+            "supports": [k for k, c in claims.items() if c["agrees"]],
+            "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
+            "violation_allowed": False, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
 
 
 EXPERIMENTS = {
@@ -383,7 +454,7 @@ EXPERIMENTS = {
     "E3": e3_depth_vs_snr,
     "E4": e4_gamma_sensitivity,
     "E5": e5_algorithm_variants,
-    "E6": _not_built(5),
-    "E7": _not_built(5),
+    "E6": e6_false_alarm,
+    "E7": e7_end_to_end,
     "E8": e8_separation_violation,
 }
