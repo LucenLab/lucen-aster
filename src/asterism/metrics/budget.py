@@ -183,8 +183,9 @@ def pulse_durations(frequency: Quantity, fractional_bandwidth: float) -> tuple:
 
 @quantities(lateral="[length]", elevation="[length]", axial="[length]")
 def cell_volume(lateral: Quantity, elevation: Quantity, axial: Quantity) -> Quantity:
-    """The resolution cell as the product of its three widths (a shape factor of 0.75 to 1.06 per
-    dimension, under 1.5 dB in all, is not carried)."""
+    """The resolution cell as the product of its three widths. The energy-equivalent width of a
+    two-way sinc^2 response is 0.75 of its width at half maximum, so in the two lateral
+    dimensions together this overstates the echo's SNR by up to 2.5 dB; that is not carried."""
     return (lateral * elevation * axial).to("mm**3")
 
 
