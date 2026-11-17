@@ -1,0 +1,178 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "gate_z_db": 8.0,
+      "hash": "9fa9ae5eb97e",
+      "false_features_per_scene": 0.405,
+      "ci95": [
+        0.3216284599707268,
+        0.5033780209006452
+      ],
+      "n_scenes": 200,
+      "n_features": 81,
+      "scenes_with_a_feature": 0.25,
+      "noise_peak_db": {
+        "mean": 7.356632547158702,
+        "p99": 10.008003959707542,
+        "max": 11.032010777567198
+      },
+      "stop_reasons": {
+        "residue: candidate within 3w of an accepted feature (split guard off)": 14,
+        "gate": 177,
+        "not isolated: comparable same-kind peak within 3w (split guard off)": 9
+      }
+    },
+    {
+      "gate_z_db": 10.0,
+      "hash": "ae894c92eeaf",
+      "false_features_per_scene": 0.01,
+      "ci95": [
+        0.0012110463927198249,
+        0.0361234383386198
+      ],
+      "n_scenes": 200,
+      "n_features": 2,
+      "scenes_with_a_feature": 0.01,
+      "noise_peak_db": {
+        "mean": 7.356632547158702,
+        "p99": 10.008003959707542,
+        "max": 11.032010777567198
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    },
+    {
+      "gate_z_db": 12.0,
+      "hash": "ebd63693993a",
+      "false_features_per_scene": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "n_scenes": 200,
+      "n_features": 0,
+      "scenes_with_a_feature": 0.0,
+      "noise_peak_db": {
+        "mean": 7.356632547158702,
+        "p99": 10.008003959707542,
+        "max": 11.032010777567198
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    },
+    {
+      "gate_z_db": 14.0,
+      "hash": "f05566cd7e93",
+      "false_features_per_scene": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "n_scenes": 200,
+      "n_features": 0,
+      "scenes_with_a_feature": 0.0,
+      "noise_peak_db": {
+        "mean": 7.356632547158702,
+        "p99": 10.008003959707542,
+        "max": 11.032010777567198
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    },
+    {
+      "gate_z_db": 16.0,
+      "hash": "d58c7e986ce4",
+      "false_features_per_scene": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "n_scenes": 200,
+      "n_features": 0,
+      "scenes_with_a_feature": 0.0,
+      "noise_peak_db": {
+        "mean": 7.356632547158702,
+        "p99": 10.008003959707542,
+        "max": 11.032010777567198
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    },
+    {
+      "gate_z_db": 18.0,
+      "hash": "be1773d6259f",
+      "false_features_per_scene": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "n_scenes": 200,
+      "n_features": 0,
+      "scenes_with_a_feature": 0.0,
+      "noise_peak_db": {
+        "mean": 7.356632547158702,
+        "p99": 10.008003959707542,
+        "max": 11.032010777567198
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    },
+    {
+      "gate_z_db": 20.0,
+      "hash": "afaa282f04eb",
+      "false_features_per_scene": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "n_scenes": 200,
+      "n_features": 0,
+      "scenes_with_a_feature": 0.0,
+      "noise_peak_db": {
+        "mean": 7.356632547158702,
+        "p99": 10.008003959707542,
+        "max": 11.032010777567198
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    }
+  ],
+  "operating_gate_z_db": 14.0,
+  "gate_for_1pct": 10.0,
+  "claims": {
+    "S5-false-feature-rate": {
+      "quoted": 0.0,
+      "measured": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "agrees": true,
+      "note": "0 features in 200 empty scenes at the 14 dB operating gate; noise-only map peak 7.4 dB mean, 11.0 dB max"
+    }
+  },
+  "supports": [
+    "S5-false-feature-rate"
+  ],
+  "refutes": [],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [
+      "estimator.gate_z_db"
+    ],
+    "n_cells": 7,
+    "n_resumed": 0,
+    "n_workers": 32,
+    "blas_threads": 1
+  },
+  "experiment": "E6",
+  "name": "E6_false_alarm",
+  "hash": "f074681c0d3e"
+}
