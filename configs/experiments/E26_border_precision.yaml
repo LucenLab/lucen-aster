@@ -1,0 +1,71 @@
+# E26 -- How precisely is a known border located, and does a longer border help as sqrt(L / w)?
+# (C.3, C.4: sigma_e = C_e w / (rho sqrt(L / w)), quoted 0.32 um for a 10 mm border at the patch.)
+#
+# THE OBJECT (decided before this run, docs/ASSUMPTIONS.md answer 8): one side of a known
+# rectangular active region at the focal depth, L long and about 3 w wide, displaced by one
+# height; the other three sides are known. Scope: the PRECISION of that side's offset e -- the
+# Cramer-Rao bound and Monte-Carlo fits started within w of the truth -- not the detection of an
+# edge in two dimensions (forward/border2d.py, estimator/fit_border.py).
+#
+# Axes: L x SNR reading x phase x null x transition width, 1,000 draws per cell
+# (run.seeds screens x border.draws fits; every draw has its own truth within +-jitter_um, carrier
+# phase, start and (M, Q) noise matrix).
+#   snr     per_cell: rho is the matched-filter SNR of ONE RESOLUTION CELL (a w x w square at the
+#           border's middle) filled at the step height -- the reading that is JUDGED. total: rho
+#           is the matched-filter SNR of the whole region.
+#   phase   unknown: a complex step height. known: one real, signed height on a known carrier.
+#   clutter_null
+#           none: no clutter, no null. modelled: the 2-D band-limited null of
+#           estimator/whiten2d.py (37 modes on the patch), with one 8 nm clutter field per screen
+#           in the data.
+#
+# FIXED BEFORE THE RUN (the track's brief; nothing below was tuned to it):
+#   (a) fits attain the bound: rms error / CRB in [0.9, 1.1] in every cell ("passed").
+#   (b) per-cell reading: the exponent of sigma_e in L, fitted over the seven lengths, is
+#       -0.5 +- 0.05. Judged on the Monte-Carlo RMS errors of the reference group (phase unknown,
+#       modelled null, 50 um transition); the bound's exponent is reported beside it. Total
+#       reading: the bound is expected NOT to improve with L; its exponent is reported.
+#   (c) the claim's number: 0.32 um at L = 10 mm, rho = 260 (48.3 dB) per cell, on the axis, phase
+#       unknown, with the null, two-sided against the 95 % Monte-Carlo interval of the RMS error.
+#   C4-boundary-precision agrees only if (b) holds and 0.32 um lies in the interval of (c).
+# Prediction recorded beside the mark, not a mark: the quoted 0.32 um assumed w = 654 um; with
+# the measured 1,323 um the same formula gives 0.93 um. The constant
+# C_e = sigma_e rho sqrt(L / w) / w is reported with the measured w beside the appendix's 0.5.
+# First-order expectation for (b), derived before the run: a uniformly displaced border is a
+# coherent line, each element pair sees it only near the pair's midpoint, and the density of
+# midpoints falls to zero at the aperture's radius (12.6 mm), so the information per unit length
+# falls off along a border longer than a few mm: about L**-0.37 over 2.5-20 mm, not L**-0.5.
+extends: ../patch2d_2mhz_na030.yaml
+name: E26_border_precision
+experiment: E26
+reading: tissue                    # the per-cell SNR is answer 8 of docs/ASSUMPTIONS.md
+question: How precisely is one side of a known region located, and does its precision scale as the appendix's sqrt(L / w)?
+border:
+  x_mm: 0.0                        # the border's nominal position across: on the axis
+  y_mm: 0.0                        # the middle of the border along
+  width_mm: 4.0                    # the region runs from the border to x_mm + width_mm: 3.02 w at 1,323 um
+  length_mm: 10.0                  # L (swept)
+  transition_um: 50.0              # sigma of the rise across the border (swept); 50 um is the 1-D edge's
+  snr: per_cell                    # per_cell | total (swept)
+  phase: unknown                   # unknown | known (swept)
+  clutter_null: modelled           # none | modelled (swept)
+  height_nm: 12.0                  # the step height; sets units only, sigma is solved from noise.rho_agg_db
+  draws: 50                        # fits per screen: run.seeds x draws = 1,000 per cell
+  jitter_um: 50.0                  # the true border is uniform within this of its nominal position
+  start_w: 1.0                     # a fit starts uniformly within this many w of the truth and searches that far
+  strip_um: 25.0                   # quadrature step across the border, inside the strip
+  body_um: 100.0                   # ... across, in the rest of the region
+  along_um: 100.0                  # ... along the border
+  cell_um: 25.0                    # lattice step of the reference resolution cell
+  # The strip is x_mm +- the smallest multiple of 100 um that holds jitter_um + start_w * w + five
+  # transition widths (1.7 / 1.9 / 2.9 mm for 50 / 100 / 300 um at w = 1,323 um); recorded per cell.
+sweep:
+  border.length_mm: [2.5, 3.5, 5, 7, 10, 14, 20]
+  border.snr: [per_cell, total]
+  border.phase: [unknown, known]
+  border.clutter_null: [none, modelled]
+  border.transition_um: [50, 100, 300]
+run: { seeds: 20, seed_base: 2600 }
+outputs: [rms_error_um, crb_rms_um, rms_over_crb, exponent, C_e]
+pass_condition: "fits attain the bound in every cell (rms / CRB in [0.9, 1.1]); the claim by (b) and (c), fixed above"
+supports: [C4-boundary-precision]
