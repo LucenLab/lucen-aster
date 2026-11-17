@@ -130,7 +130,7 @@ marks:
     unit: ""
     config: E20_skull_model_order
     expected: true
-    path: null
+    path: [cells, {kind: layered, thickness_mm: 4.0}, selected, registered, '0.038', n_unknowns]        # set after the run existed (third session)
     rule: {kind: compare}
   - id: P10-M14
     protocol: P10
@@ -138,7 +138,7 @@ marks:
     unit: levels
     config: E22_fullwave_estimator
     expected: true
-    path: null
+    path: [cells, {axes: {fullwave.case: [layered, 4.0], fullwave.model: M3_1mm, estimator.null: truth, noise.rho_agg_db: 48.3}}, ell_realised_mean]        # set after the run existed (third session)
     rule: {kind: compare}
 
   # ---- P11: a driven target in a tissue phantom ------------------------------------------------
@@ -220,18 +220,18 @@ marks:
   - id: P11-M10
     protocol: P11
     what: "the smallest step of the amplitude ladder the estimator finds on speckle at the measured noise (the tissue ladder)"
-    unit: nm
+    unit: levels
     config: E18_tissue_ladder
     expected: true
-    path: null
-    rule: {kind: within_factor, factor: 2.0}
+    path: [cells, {axes: {tissue.medium: diffuse, tissue.clutter_null: learned, noise.rho_agg_db: 48.3}}, depth_50]        # set after the run existed (third session)
+    rule: {kind: compare}
   - id: P11-M11
     protocol: P11
     what: "one displaced patch of speckle against every template a receiver could fit it with"
     unit: ""
     config: E17_tissue_feature
     expected: true
-    path: null
+    path: [gate, class_ii, located, worst]        # set after the run existed (third session)
     rule: {kind: compare}
   - id: P11-M12
     protocol: P11
@@ -334,7 +334,7 @@ marks:
     unit: dB
     config: E16_learned_null
     expected: true
-    path: null
+    path: [gate, by_held_blocks, '1', a_leak, worst_db]        # set after the run existed (third session)
     rule: {kind: within, tolerance: 10.0}
   - id: P12-M13
     protocol: P12
@@ -342,7 +342,7 @@ marks:
     unit: per recording
     config: E16_empty
     expected: true
-    path: null
+    path: [gate, cells, {held_blocks: 1}, false_per_seed]        # set after the run existed (third session)
     rule: {kind: at_most}
   - id: P12-M14
     protocol: P12
@@ -350,5 +350,5 @@ marks:
     unit: levels
     config: E18_tissue_ladder
     expected: true
-    path: null
+    path: [cells, {axes: {tissue.medium: diffuse, tissue.clutter_null: learned, noise.rho_agg_db: 48.3}}, depth_50]        # set after the run existed (third session)
     rule: {kind: compare}

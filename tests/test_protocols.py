@@ -175,7 +175,7 @@ def test_committed_marks_resolve_against_the_committed_results():
     bad = [(r["id"], r["status"], r["note"]) for r in resolved if r["status"] in (p.ERROR, p.SUPERSEDED)]
     assert not bad, bad
     by_status = {s: sum(r["status"] == s for r in resolved) for s in (p.OK, p.PENDING, p.FIXED)}
-    assert by_status[p.OK] >= 15 and by_status[p.PENDING] >= 3 and by_status[p.FIXED] >= 3
+    assert by_status[p.OK] >= 15 and by_status[p.PENDING] >= 1 and by_status[p.FIXED] >= 3
     for r in resolved:
         if r["status"] == p.OK:
             assert r["run"] and r["bound"], r["id"]
