@@ -1,0 +1,206 @@
+acoustics:
+  focal_depth_mm: 40.0
+  frequency_mhz: 2.0
+  na: 0.3
+  sound_speed_m_s: 1540.0
+  w_paraxial_um: 654
+appendix:
+  boundary_nm: 274
+  centroid_nm: 1513
+  discovery_floor_um: 40.6
+array:
+  kind: random_sparse
+  layout_seed: 0
+  n_elements: 128
+  optimise_draws: 64
+calibration:
+  arfi:
+    jitter: 0.1
+    push_us: 10
+    rate_per_s: 72
+  epsilon_cal: 0.0
+clutter:
+  above_band_floor_db: -40
+  amplitude_nm: 8.0
+  coherence_time_s: null
+  harmonic_hz: null
+  harmonic_rms_nm: 0.0
+  k_c_cycles_per_mm: 0.18
+db_convention: amplitude
+decode:
+  latent_dim: 10
+  n_trials: 200
+  snr_db: 6.0
+estimator:
+  ell_max: 12
+  gate_z_db: 14.0
+  kind_reselect: true
+  leak_projection: 0
+  on_reject: stop
+  project_accepted_gains: false
+  refit: false
+  refit_max_passes: 5
+  split_guard: false
+  variant: greedy
+  width_nuisance: none
+experiment: S0
+isoplanatic:
+  lateral_patches: 1
+  n_patches: 100
+motion:
+  correlation_mm: 1.0
+  drift_um_per_s: 0.0
+  n_samples: 32
+  nonrigid_um:
+  - 0.7
+  - 7.0
+name: S0_scorecard
+noise:
+  block_ms: 20
+  integration_s: 600
+  rho_agg_db: 48.3
+operator:
+  quadrature_um: 50
+outputs:
+- ell_by_case
+- false_features_per_seed
+- located_by_kind
+- rms_over_crb
+- seconds_per_seed
+pass_condition: every case ran; the comparison against the previous scorecard is the
+  result
+question: Does an estimator change move depth, false features, precision or run time
+  on a fixed set of scenes?
+run:
+  save_raw_matrices: false
+  seed_base: 1000
+  seeds: 12
+scene:
+  allow_violation: false
+  amplitude_model: ladder
+  blob_width_um: 300.0
+  boundary_dc: 0.0
+  boundary_sigma_um: 50.0
+  gamma: 0.5
+  kinds:
+  - centroid
+  - boundary
+  - blob
+  margin_w: 2
+  min_separation_w: 6
+  n_levels: 6
+  physical:
+    active_fraction: 0.05
+    coherent: false
+  roi_mm: 60
+scorecard:
+  case: mixed_greedy_72
+  cases:
+    centroid_greedy_48:
+      noise.rho_agg_db: 48.3
+      scene.kinds:
+      - centroid
+    centroid_greedy_72:
+      noise.rho_agg_db: 72.0
+      scene.kinds:
+      - centroid
+    centroid_refit_72:
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      estimator.variant: refit
+      noise.rho_agg_db: 72.0
+      scene.kinds:
+      - centroid
+    empty_14:
+      scene.n_levels: 0
+    helmet_refit_72:
+      acoustics.na: 0.85
+      acoustics.w_paraxial_um: 231
+      array.n_elements: 256
+      estimator.ell_max: 14
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      estimator.variant: refit
+      noise.rho_agg_db: 72.0
+      scene.kinds:
+      - centroid
+      scene.n_levels: 12
+    helmet_refit_90:
+      acoustics.na: 0.85
+      acoustics.w_paraxial_um: 231
+      array.n_elements: 256
+      estimator.ell_max: 14
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      estimator.variant: refit
+      noise.rho_agg_db: 90.0
+      scene.kinds:
+      - centroid
+      scene.n_levels: 12
+    leak_eps_0p0019:
+      calibration.epsilon_cal: 0.0019
+      estimator.leak_projection: 2
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      estimator.variant: refit
+      noise.rho_agg_db: 72.0
+      scene.kinds:
+      - centroid
+    leak_eps_0p01:
+      calibration.epsilon_cal: 0.01
+      estimator.leak_projection: 2
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      estimator.variant: refit
+      noise.rho_agg_db: 72.0
+      scene.kinds:
+      - centroid
+    mixed_greedy_48:
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      noise.rho_agg_db: 48.3
+    mixed_greedy_72:
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      noise.rho_agg_db: 72.0
+    mixed_oracle_72:
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      estimator.variant: oracle_position
+      noise.rho_agg_db: 72.0
+    mixed_refit_48:
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      estimator.variant: refit
+      noise.rho_agg_db: 48.3
+    mixed_refit_60:
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      estimator.variant: refit
+      noise.rho_agg_db: 60.0
+    mixed_refit_72:
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      estimator.variant: refit
+      noise.rho_agg_db: 72.0
+    separation_1w:
+      estimator.on_reject: suppress
+      estimator.split_guard: true
+      estimator.variant: refit
+      noise.rho_agg_db: 62.8
+      scene.allow_violation: true
+      scene.kinds:
+      - centroid
+      scene.separation_w: 1
+skull:
+  drift_rms: 0.0
+  drift_time_s: 10.0
+  gain_lognormal_sigma: 0.3
+  phase: uniform
+  spatial_modes: 0
+  spatial_rms: 0.1
+supports: []
+validate:
+  heldout_fraction: 0.1
+  n_bootstrap: 200
+  n_remounts: 5
