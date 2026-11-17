@@ -1,7 +1,16 @@
-# E0 -- Do the invariants hold?  Pass: all of spec section 6 pass.
+# E0 -- Do the invariants hold?  Pass: the whole test suite (spec section 6) passes.
+# The body also MEASURES the two E.7 numbers the ledger quotes, at this operating point, so
+# that they resolve to a run instead of to a test: the rank of a point source through a severe
+# screen, and the dilution of an incoherent per-pair phase error at the matched filter.
 extends: ../patch_2mhz_na030.yaml
 name: E0_invariants
 experiment: E0
 question: Do the invariants hold?
 pytest_args: ["-q", "tests", "-p", "no:cacheprovider"]
-pass_condition: "every non-xfail test passes; every xfail fails with NotBuiltYet (nothing passes silently)"
+invariants:
+  rank1_draws: 24            # point sources across the ROI, each through a fresh screen
+  rank1_gain_sigma: 1.0      # log-normal element-gain spread of those screens ("severe")
+  phase_sigma_deg: 2.0       # the appendix's "two-degree channel-phase mismatch"
+  phase_draws: 2000
+pass_condition: "every test passes; rank-1 ratio and phase dilution measured"
+supports: [E7-rank1, E7-phase-dilution]

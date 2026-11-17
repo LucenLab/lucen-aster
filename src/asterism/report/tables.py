@@ -43,9 +43,13 @@ def _version(run_dir: Path) -> tuple:
 
 
 def pick(results: Path, name: str):
-    """(hash, metrics) of the newest run of the config called ``name``, or None."""
+    """(hash, metrics) of the newest run of the config called ``name`` that has not been
+    superseded (results/SUPERSEDED.yaml), or None."""
     best = None
+    gone = claims.superseded(Path(results))
     for f in sorted(Path(results).glob("*/metrics.json")):
+        if f.parent.name in gone:
+            continue
         try:
             m = json.loads(f.read_text(encoding="utf-8"))
         except json.JSONDecodeError:

@@ -1,0 +1,6 @@
+# Runs that a later run replaces. Results are write-once, so these stay on disk; the ledger
+# (report/claims.py) and the tables (report/tables.py::pick) ignore them.
+#   <hash>: { by: <hash of the replacement, or null>, why: <one line> }
+9fa299c355f1: { by: 919acce1b938, why: "E5_schur: greedy cells ran the refit (estimator.refit was true in the config)" }
+6769e396713d: { by: 69fb89ab6b81, why: "E2_calibration: the 600 s schedule figure was judged at the 3 s cell" }
+45d13ed8d43c: { by: null, why: "E4 with mixed kinds: its plateau came from the pre-0.3.0 edge and blob fit" }

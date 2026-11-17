@@ -11,4 +11,6 @@ sweep:
   scene.kinds: [[centroid]]
 estimator: { leak_projection: 2 }
 run: { seeds: 24 }
-supports: [C3-eps-cal-p1]
+# Evidence only. C3-eps-cal-p1 ("5 um at eps_cal 1.9e-3") cannot be read off a ladder: the
+# level-0 error here is 7-9 um at every eps and SNR (the ladder bias). E2 and E9 judge it.
+supports: []

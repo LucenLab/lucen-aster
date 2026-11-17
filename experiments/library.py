@@ -14,21 +14,70 @@ from pathlib import Path
 import numpy as np
 
 from asterism.constants import L_INDEP
+from asterism.forward import skull
 from asterism.forward.psf import measure_psf
+from asterism.forward.steering import point_source_matrix
 from asterism.geometry.na import k_max
 from asterism.metrics.discovery import db_needed, db_per_octave, discovery_curve
+from asterism.metrics.invariants import phase_dilution_db, rank_ratio
+from asterism.report.claims import CLAIMS
 from asterism.units import Q_
 
-from .forward_data import operating_point, psf_profile
+from .forward_data import acoustics, build_aperture, operating_point, psf_profile
 from .registry import resolve_config
+
+QUOTED = {c.id: c.value for c in CLAIMS}          # the appendix number each claim id carries
+RANK1_TOL = 1e-15                                 # invariant 1 (spec 6.1)
+W_REL_TOL = 0.05                                  # E1: a deterministic width agrees within 5 %
+FLOOR_CLAIMS = ("C4-discovery-floor", "D2-helmet-2mhz-floor", "D2-helmet-3mhz-floor", "D2-helmet-1mhz-floor")
+S4_MIN_GAP = 0.5                                  # levels: below this there is no depth gap for a refit to close
 
 
 def e0_invariants(cfg, outdir: Path, rng) -> dict:
     args = [sys.executable, "-m", "pytest", *cfg.get("pytest_args", ["-q", "tests"])]
     proc = subprocess.run(args, capture_output=True, text=True, cwd=Path(cfg["_source"]).parents[2])
     (outdir / "pytest.txt").write_text(proc.stdout + proc.stderr, encoding="utf-8")
+    measured = _e7_invariants(cfg, rng)
+    claims = _listed(measured.pop("claims"), cfg)
     return {"passed": proc.returncode == 0, "returncode": proc.returncode,
-            "summary": proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""}
+            "summary": proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else "",
+            **measured, "claims": claims,
+            "supports": [k for k, c in claims.items() if c["agrees"]],
+            "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])]}
+
+
+def _e7_invariants(cfg: dict, rng) -> dict:
+    """The two E.7 numbers, measured at this config's operating point (invariants.* sets the draws)."""
+    inv = cfg.get("invariants", {}) or {}
+    lam, z, na = acoustics(cfg)
+    ap = build_aperture(cfg, lam, z, na)
+    n = ap.n_elements
+    z_um, half = float(z.to("um").magnitude), 1000.0 * float(cfg["scene"]["roi_mm"]) / 2
+    gain_sigma = float(inv.get("rank1_gain_sigma", 1.0))
+    ratios = []
+    for _ in range(int(inv.get("rank1_draws", 24))):
+        Y = point_source_matrix(ap, ap, Q_([float(rng.uniform(-half, half)), 0.0, z_um], "um"), lam)
+        ratios.append(rank_ratio(skull.apply(skull.sample_screen(1, n, n, gain_sigma, rng), Y, 0)))
+    worst = float(np.max(ratios))
+    claims = {"E7-rank1": {
+        "quoted": QUOTED["E7-rank1"], "measured": worst, "ci95": [float(np.min(ratios)), worst],
+        "agrees": bool(worst <= RANK1_TOL),
+        "note": f"largest s2/s1 over {len(ratios)} point sources across the ROI, each through a fresh screen with unit "
+                f"log-normal gain spread ({n} x {n}); agrees if <= {RANK1_TOL:g} (invariant 1): the quoted 1e-16 is the "
+                "roundoff floor, not a bound"}}
+    Y0 = point_source_matrix(ap, ap, Q_([0.0, 0.0, z_um], "um"), lam)
+    sigma_phi = float(np.deg2rad(float(inv.get("phase_sigma_deg", 2.0))))
+    draws = int(inv.get("phase_draws", 2000))
+    dilution, ci = phase_dilution_db(Y0, sigma_phi, draws, rng)
+    gained = skull.apply(skull.sample_screen(1, n, n, float(cfg["skull"]["gain_lognormal_sigma"]), rng), Y0, 0)
+    with_gains, _ = phase_dilution_db(gained, sigma_phi, draws, rng)
+    claims["E7-phase-dilution"] = _claim(
+        QUOTED["E7-phase-dilution"], dilution, list(ci),
+        f"{draws} draws of an independent {float(inv.get('phase_sigma_deg', 2.0)):g} deg phase error on every Tx-Rx pair "
+        f"of an on-axis point source, read at the matched filter ({n} x {n}, ungained); with this config's element "
+        f"gains (log-normal sigma {cfg['skull']['gain_lognormal_sigma']}) the dilution is {with_gains:.1f} dB")
+    return {"rank_ratio": {"max": worst, "median": float(np.median(ratios)), "n": len(ratios)},
+            "phase_dilution_db": dilution, "phase_dilution_with_gains_db": with_gains, "claims": claims}
 
 
 def e1_psf_metrology(cfg, outdir: Path, rng) -> dict:
@@ -62,7 +111,20 @@ def e1_psf_metrology(cfg, outdir: Path, rng) -> dict:
                  offsets_um=np.array(prof["offsets_um"]),
                  profiles=np.stack([prof["profiles"][x] for x in prof["offsets_um"]]))
     passed = all(np.isfinite(v["w_2way_um"]) and v["w_2way_um"] > 0 for v in out.values())
-    return {"passed": passed, "operating_points": out, "supports": cfg.get("supports", []) if passed else []}
+    # The two width claims quote the paraxial 0.51 lambda / (2 NA); the run measures the two-way
+    # FWHM. Until 0.3.0 this body listed its config's claims whenever the widths were finite.
+    claims = {}
+    for cid, point in (("C1-w-patch", "patch_2mhz_na030"), ("D2-helmet-2mhz-w", "helmet_2mhz_na085")):
+        if point in out:
+            w = float(out[point]["w_2way_um"])
+            claims[cid] = _claim(QUOTED[cid], w, [w * (1 - W_REL_TOL), w * (1 + W_REL_TOL)],
+                                 f"measured two-way FWHM at {point} (deterministic; agrees within {100 * W_REL_TOL:g} %); "
+                                 f"the quoted figure is the paraxial formula, {out[point]['w_paraxial_um']:.0f} um, "
+                                 f"{out[point]['paraxial_discrepancy']:.2f} times narrower")
+    claims = _listed(claims, cfg)
+    return {"passed": passed, "operating_points": out, "claims": claims,
+            "supports": [k for k, c in claims.items() if c["agrees"]],
+            "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])]}
 
 
 RHO_AXIS = "noise.rho_agg_db"
@@ -93,6 +155,50 @@ def _listed(claims: dict, cfg: dict) -> dict:
     no no_pilot arm): everything else a body can compute is dropped here."""
     listed = set(cfg.get("supports", []) or [])
     return {k: v for k, v in claims.items() if k in listed}
+
+
+def _floor_claims(cfg: dict, items: list, rho: np.ndarray, ell: np.ndarray) -> dict:
+    """The discovery-floor claims this config lists, judged on the reference group (gamma 0.5,
+    eps_cal 0, centroids) at the config's operating SNR: floor = measured w / 2**(mean depth),
+    with the seed interval on the depth. A floor is a statement at the ASSUMED gamma; the
+    ledger attaches that caveat (claims.resolve)."""
+    listed = [c for c in FLOOR_CLAIMS if c in set(cfg.get("supports", []) or [])]
+    if not listed:
+        return {}
+    target = float(cfg["noise"]["rho_agg_db"])
+    i = int(np.argmin(np.abs(rho - target)))
+    if abs(rho[i] - target) > 1.0:
+        return {}
+    n_levels = int(cfg["scene"]["n_levels"])
+    w_um = float(np.mean([r["w_um"] for r in items[i][1]["records"]]))
+    e = ell[i]
+    m = float(e.mean())
+    half = 1.96 * float(e.std(ddof=1)) / np.sqrt(e.size) if e.size > 1 else float("nan")
+    note = (f"measured w {w_um:.0f} um over 2**(mean depth {m:.2f} of {n_levels}) at {rho[i]:g} dB, gamma 0.5 assumed"
+            + ("; the ladder is exhausted, so the measured floor is an upper bound" if m > n_levels - 0.25 else ""))
+    return {cid: _claim(QUOTED[cid], w_um / 2.0**m, [w_um / 2.0 ** (m + half), w_um / 2.0 ** (m - half)], note) for cid in listed}
+
+
+def _s4_claim(ell_greedy, ell_refit, ell_oracle, cause: str = "") -> dict:
+    """S4, "refit recovers the depth": the share of the greedy-to-oracle gap that the refit
+    closes, per-seed paired, with a seed-bootstrap interval. No verdict (measured nan) unless
+    there is a gap: at least S4_MIN_GAP levels and two standard errors."""
+    g, r, o = (np.asarray(v, dtype=float) for v in (ell_greedy, ell_refit, ell_oracle))
+    gap = o - g
+    mean = float(gap.mean())
+    se = float(gap.std(ddof=1) / np.sqrt(gap.size)) if gap.size > 1 else float("nan")
+    if not (mean >= S4_MIN_GAP and mean >= 2 * se):
+        return {"quoted": QUOTED["S4-refit-gain"], "measured": float("nan"), "ci95": [float("nan")] * 2, "agrees": False,
+                "note": f"no verdict: the greedy-to-oracle gap at 72 dB is {mean:.2f} +- {se:.2f} levels; a verdict needs "
+                        f">= {S4_MIN_GAP:g} levels and two standard errors. {cause}".strip()}
+    idx = np.random.default_rng(0).integers(0, gap.size, size=(2000, gap.size))
+    den = gap[idx].sum(axis=1)
+    boot = (r - g)[idx].sum(axis=1)[den > 0] / den[den > 0]
+    share = float((r - g).sum() / gap.sum())
+    return {"quoted": QUOTED["S4-refit-gain"], "measured": share,
+            "ci95": [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))], "agrees": bool(share >= 0.5),
+            "note": f"measured = share of the greedy-to-oracle gap ({mean:.2f} +- {se:.2f} levels at 72 dB) closed by the "
+                    f"refit, seed-paired; agrees if at least half. {cause}".strip()}
 
 
 def e_ladder_sweep(cfg, outdir: Path, rng, *, floors: bool = False) -> dict:
@@ -134,8 +240,7 @@ def e_ladder_sweep(cfg, outdir: Path, rng, *, floors: bool = False) -> dict:
             claims["C3-octave-rate"] = _claim(db_per_octave(0.5), curve["db_per_level"], curve["db_per_level_ci95"],
                                              f"srf-independent branch {db_per_octave(0.5, conditioning_term=False):.2f} dB; "
                                              f"secondary estimate {curve['db_per_level_secondary']:.2f} dB")
-            if floors:
-                pass
+            claims.update(_floor_claims(cfg, items, rho, ell))
     if floors:
         # E4's deliverable is the floor-vs-gamma curve at the operating points, not a rate
         # (two rho values cannot give three crossings).
@@ -235,6 +340,7 @@ def e5_algorithm_variants(cfg, outdir: Path, rng) -> dict:
                 "hash": c["hash"],
                 "ell_mean": c["summary"]["ell_realised_mean"],
                 "ell_sd": c["summary"]["ell_realised_sd"],
+                "ell": c["summary"]["ell_realised"],
                 **_residue_stats(recs),
                 # the oracle branch never enters the peel, so the accepted-gain projection
                 # cannot apply to it: its cells are identical along that axis
@@ -266,11 +372,9 @@ def e5_algorithm_variants(cfg, outdir: Path, rng) -> dict:
              and "share_of_gap_closed_by_refit" in g]
     if cands:
         g = sorted(cands, key=lambda g: not bool(g["axes"].get("estimator.split_guard", False)))[0]
-        share = g["share_of_gap_closed_by_refit"]
-        claims["S4-refit-gain"] = {"quoted": 9.0, "measured": float(share), "ci95": [float("nan")] * 2,
-                                  "agrees": bool(np.isfinite(share) and share >= 0.5),
-                                  "note": "measured value is the share of the greedy-to-oracle gap closed by refit at 72 dB; "
-                                          f"cause: {g.get('named_cause', '')}"}
+        v = g["variants"]
+        claims["S4-refit-gain"] = _s4_claim(v["greedy"]["ell"], v["refit"]["ell"], v["oracle_position"]["ell"],
+                                            cause=f"cause: {g.get('named_cause', '')}")
     claims = _listed(claims, cfg)
     return {"passed": bool(out), "groups": out, "claims": claims,
             "supports": [k for k, c in claims.items() if c["agrees"]],
