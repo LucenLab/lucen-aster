@@ -1,0 +1,81 @@
+# E19 -- Time: what survives the stimulus-locked average when the tissue moves with the heart?
+# The tissue ladder of E18, but the matrix the peel gets is what a lock-in returns from 30,000
+# blocks of 20 ms in which the whole medium moves with the heartbeat and with breathing by
+# micrometres, a smooth clutter field of 8 nm rides on that, the patches respond to a stimulus
+# switched on and off in jittered epochs, and every block carries white noise
+# (experiments/e19_seed.py; frames are exact in the bulk motion: tissue/frames.py).
+# noise.rho_agg_db sets the noise per block: a balanced on/off difference of these blocks, with
+# nothing else in them, would give a level-0 patch that SNR.
+#
+# One factor is changed at a time from the baseline (time_axis.cases).
+# The sizes of the motions are ASSUMPTIONS, not measurements: 5 um rms with the heart at 1.1 Hz,
+# 10 um rms with breathing at 0.25 Hz, both with a rate that wanders by 5 %; the published
+# range for pulsatile brain motion is micrometres to tens of micrometres. bulk_scale spans
+# 0.1 to 3 times that.
+#
+# FIXED BEFORE THE FIRST RUN. Expectations (from the design pass's in-memory probes, 4-18
+# draws; not results), each reported against what is measured:
+#   - difference_known (the plain on/off difference behind the at-rest null) fails: what the
+#     bulk motion leaves stands far above the noise (the probe: 153 nm against 0.06 nm);
+#   - baseline (regression on the frames' own bulk course, null learned from stimulus-off
+#     blocks) is within 0.25 level, in summed located fraction, of no_motion, with no more than
+#     0.2 false features per seed above it;
+#   - a share of the cardiac motion that follows the stimulus (locked) is not removed by
+#     timing; what removes it is the null, if the motion's directions were learned.
+# No claim is judged. Scoring as E18 (metrics/tissue_depth.py).
+extends: ../patch_2mhz_na030.yaml
+experiment: E19
+name: E19_time_axis
+reading: tissue
+question: What does a lock-in leave of micrometre-scale physiological motion, and what does the ladder then find?
+scene: { kinds: [centroid], n_levels: 6, gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress, ell_max: 30 }
+tissue:
+  scatterers_per_node: 4
+  complex_reflectivity: true
+  w_um: 1084.0
+  profile: gaussian
+  height_nm: 12.0
+  clutter_null: learned
+  clutter_held_blocks: 30
+  lockin: regression
+stimulus: { on_s: 0.5, off_s: 0.5, jitter_s: 0.5, tau_s: 0.05 }
+physiology:
+  cardiac_hz: 1.1
+  respiration_hz: 0.25
+  rate_wander: 0.05
+  cardiac_harmonics: [1.0, 0.5, 0.25]
+  cardiac_um: 5.0
+  respiration_um: 10.0
+  bulk_scale: 1.0
+  locked_fraction: 0.0
+  vessel_um: 0.0
+  vessel_extent_um: 200.0
+  vessel_offset_mm: 2.0
+time_axis:
+  case: baseline
+  reference: no_motion
+  located_shortfall_max: 0.25
+  false_excess_max: 0.2
+  cases:
+    baseline: {}
+    no_motion: { physiology.bulk_scale: 0.0 }
+    difference: { tissue.lockin: difference }
+    regression_linear: { tissue.lockin: regression_linear }
+    regression_known: { tissue.clutter_null: known }
+    difference_known: { tissue.lockin: difference, tissue.clutter_null: known }
+    periodic: { stimulus.jitter_s: 0.0, stimulus.off_s: 0.409 }
+    bulk_x0p1: { physiology.bulk_scale: 0.1 }
+    bulk_x3: { physiology.bulk_scale: 3.0 }
+    locked_1e-3: { physiology.locked_fraction: 1.0e-3 }
+    locked_1e-2: { physiology.locked_fraction: 1.0e-2 }
+    vessel: { physiology.vessel_um: 1.0 }
+    clutter_per_block: { tissue.clutter_held_blocks: 1 }
+    rho_62p8: { noise.rho_agg_db: 62.8 }
+sweep:
+  time_axis.case: [baseline, no_motion, difference, regression_linear, regression_known, difference_known, periodic,
+                   bulk_x0p1, bulk_x3, locked_1e-3, locked_1e-2, vessel, clutter_per_block, rho_62p8]
+run: { seeds: 24 }
+outputs: [located_fraction, false_features_per_seed, clutter_leak_snr_db_mean, height_error_rms_nm, comparison]
+pass_condition: "the body runs; each case is reported against no_motion, whatever it says"
+supports: []

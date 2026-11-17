@@ -15,6 +15,17 @@ def _workers(cfg: dict) -> int:
     return int(cfg.get("_workers", cfg["run"].get("n_workers", 1)))
 
 
+def e15_tissue_plumbing(cfg, outdir: Path, rng) -> dict:
+    """The reduced frames and the lock-in on courses against the scatterers, the time-domain
+    synthesiser and an explicit regression (experiments/e15_seed.py). Must pass."""
+    from experiments.sweep import run_sweep
+
+    sweep = run_sweep(cfg, outdir, n_workers=_workers(cfg), body="experiments.e15_seed")
+    (cell,) = sweep["cells"]
+    return {**cell["summary"], "claims": {}, "supports": [], "refutes": [], "violation_allowed": False,
+            "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
 def e17_tissue_feature(cfg, outdir: Path, rng) -> dict:
     """One displaced patch of speckle and every template a receiver could fit it with
     (experiments/e17_seed.py). Judges no claim; evaluates the gate G2 and names the template the
@@ -155,4 +166,32 @@ def e18_tissue_ladder(cfg, outdir: Path, rng) -> dict:
             "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
 
 
-BODIES = {"E16": e16_learned_null, "E17": e17_tissue_feature, "E18": e18_tissue_ladder}
+def e19_time_axis(cfg, outdir: Path, rng) -> dict:
+    """The tissue ladder on what a lock-in returns from blocks in which the medium moves with the
+    heart and with breathing (experiments/e19_seed.py). One case per cell; each is set beside
+    the case named ``time_axis.reference``. Judges no claim."""
+    from experiments.e19_seed import CASE_AXIS
+    from experiments.sweep import run_sweep
+
+    if CASE_AXIS not in cfg.get("sweep", {}):
+        raise ValueError(f"E19 needs {CASE_AXIS} in the sweep")
+    sweep = run_sweep(cfg, outdir, n_workers=_workers(cfg), body="experiments.e19_seed")
+    cells = [{"axes": c["cell"], "hash": c["hash"], **c["summary"]} for c in sweep["cells"]]
+    ta = cfg["time_axis"]
+    ref = next((c for c in cells if c.get("case") == ta["reference"]), None)
+    comparison = {}
+    if ref is not None:
+        for c in cells:
+            short = float(ref["summed_located_fraction"] - c["summed_located_fraction"])
+            excess = float(c["false_features_per_seed"] - ref["false_features_per_seed"])
+            comparison[c["case"]] = {"located_shortfall": short, "false_excess_per_seed": excess,
+                                     "within": bool(short <= float(ta["located_shortfall_max"]) and excess <= float(ta["false_excess_max"])),
+                                     "leak_db_mean": c["clutter_leak_snr_db_mean"], "height_error_rms_nm": c["height_error_rms_nm"],
+                                     "height_error_over_sigma": c["height_error_over_sigma"]}
+    return {"passed": bool(cells) and all(c["n_seeds"] > 0 for c in cells), "cells": cells, "comparison": comparison,
+            "claims": {}, "supports": [], "refutes": [], "violation_allowed": False,
+            "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
+BODIES = {"E15": e15_tissue_plumbing, "E16": e16_learned_null, "E17": e17_tissue_feature, "E18": e18_tissue_ladder,
+          "E19": e19_time_axis}

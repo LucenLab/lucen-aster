@@ -158,3 +158,43 @@ def test_e18_checks_its_predictions_and_judges_its_two_claims_under_the_tissue_r
     # version of this test asked for 60.0 dB here and found 46.2: its low spatial frequencies are seen
     # under the aperture only)
     assert len(sheet["raw_rms_db"]) == 3 and sheet["raw_rms_db"][0] < 60.5 and sheet["db_per_level_raw_from_2"]["first_level"] == 2
+
+
+# ---- the time axis (E15, E19) -------------------------------------------------------------------
+
+def test_e15_holds_the_reduced_frames_to_the_scatterers_the_synthesiser_and_an_explicit_regression(tmp_path):
+    cfg = _cfg("E15_tissue_plumbing", n=16)
+    assert cfg["experiment"] == "E15" and cfg["reading"] == "tissue" and cfg["sweep"] == {}
+    cfg["tissue"]["scatterers_per_node"] = 1
+    cfg["plumbing"].update({"n_blocks": 600, "n_extreme": 3, "n_spread": 4, "n_channel": 1, "n_lockin_blocks": 64})
+    m = EXPERIMENTS["E15"](cfg, tmp_path, np.random.default_rng(0))
+    assert m["n_seeds"] == 2, m["worst"]
+    w, tol = m["worst"], m["tolerances"]
+    assert w["bulk_only"] < tol["bulk"] and w["with_fields"] < tol["fields"] and w["channel"] < tol["channel"] and w["lockin"] < tol["lockin"]
+    # the noise of the coefficient is checked to 2 % on 16,384 entries; 256 entries give it to about 5 %
+    assert w["noise_ratio"] < 0.15
+    assert m["n_nodes"] >= 13 and m["bulk_max_um"] > 10.0                    # micrometres of bulk motion were in the blocks
+    assert 1e-5 < m["level0_over_rest"]["mean"] < 1e-4
+
+
+def test_e19_runs_its_cases_against_the_one_without_motion(tmp_path):
+    from experiments import e19_seed
+
+    cfg = _cfg("E19_time_axis")
+    assert cfg["experiment"] == "E19" and cfg["reading"] == "tissue" and cfg["supports"] == []
+    assert set(cfg["sweep"]["time_axis.case"]) == set(cfg["time_axis"]["cases"]) and cfg["time_axis"]["reference"] == "no_motion"
+    cfg["scene"]["n_levels"] = 2
+    cfg["noise"].update({"integration_s": 40.0, "rho_agg_db": 60.0})
+    cfg["sweep"] = {"time_axis.case": ["no_motion", "baseline", "difference_known"]}
+    m = EXPERIMENTS["E19"](cfg, tmp_path, np.random.default_rng(0))
+    assert m["passed"] and m["claims"] == {} and set(m["comparison"]) == {"no_motion", "baseline", "difference_known"}
+    by = {c["case"]: c for c in m["cells"]}
+    assert by["no_motion"]["bulk_rms_um"] == 0.0 and by["no_motion"]["n_nodes"] == 1
+    assert by["baseline"]["bulk_rms_um"] > 5.0 and by["baseline"]["n_nodes"] >= 13
+    # the plain difference behind the at-rest null leaves the bulk motion far above the noise; the regression
+    # behind a null learned from the stimulus-off blocks does not
+    assert by["difference_known"]["clutter_leak_snr_db_mean"] > by["baseline"]["clutter_leak_snr_db_mean"] + 20.0
+    assert by["baseline"]["n_clutter_modes_mean"] > by["difference_known"]["n_clutter_modes_mean"] == 21
+    assert m["comparison"]["no_motion"]["located_shortfall"] == 0.0 and m["comparison"]["no_motion"]["within"]
+    with pytest.raises(ValueError, match="time_axis.case"):
+        e19_seed.case_config({"time_axis": {"case": "nope", "cases": {}}})

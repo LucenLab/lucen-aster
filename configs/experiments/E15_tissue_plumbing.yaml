@@ -1,0 +1,30 @@
+# E15 -- Plumbing of the tissue model: are the cheap frames the frames?
+# E16-E19 build a block as a sum of fixed matrices with time courses and run the lock-in on the
+# courses. This holds that reduction to the scatterers themselves, to the time-domain
+# synthesiser with the gated front end, and to an explicit regression of explicit frames, on the
+# acquisition of E19's baseline (experiments/e15_seed.py).
+# MUST PASS, tolerances fixed before the run: 1e-10 of the frame with the bulk motion alone;
+# 5e-8 with the small fields on (the reduction drops their square, 8.5e-9 of the frame at 8 nm);
+# 1e-6 through the channel path (E11's gated tolerance); 1e-9 for the lock-in on courses against
+# explicit frames; the stimulus coefficient's noise within 2 % of its closed form.
+# Reported: a level-0 patch against the resting matrix (the design pass's probe: 3.07e-5, so
+# 48.3 dB of aggregate SNR needs 57.7 dB of echo SNR per matrix entry and block).
+extends: E19_time_axis.yaml
+experiment: E15
+name: E15_tissue_plumbing
+question: Do the reduced frames and the lock-in on courses reproduce frames built from the scatterers?
+acquisition: { fs_mhz: 8.0, record_us: [44.0, 84.0], gate_us: [44.0, 84.0], taper: 0.25 }
+synth: { bandwidth: 0.6 }
+plumbing:
+  n_blocks: 6000              # two minutes of the baseline acquisition
+  n_extreme: 12               # the blocks with the largest bulk displacement
+  n_spread: 20                # and this many spread over the rest
+  n_channel: 4                # of the extreme ones, through the synthesiser and the front end
+  n_lockin_blocks: 512
+  lockin_sigma_rel: 1.0e-3    # noise per entry and block, relative to the resting matrix's rms entry
+  patch_x_mm: 4.0
+sweep: {}
+run: { seeds: 4 }
+outputs: [worst, level0_over_rest, echo_snr_db_for_48p3]
+pass_condition: "every seed within every tolerance"
+supports: []
