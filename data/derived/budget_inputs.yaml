@@ -1,0 +1,245 @@
+# Inputs of the paper noise budget (src/asterism/metrics/budget.py, docs/noise_budget.md).
+#
+# Every entry under `inputs` carries a `status`:
+#   sourced      a published number; `source` names the document and the place in it. Every source
+#                listed was opened on 2026-11-17; where only an abstract or a record was read, it says so.
+#   repository   a number this repository produced; `source` names the run or the document.
+#   unsourced    no document was opened that gives it; `why` says what the range rests on.
+# `value` is the central estimate. `favourable` and `unfavourable` are the ends of the range the
+# budget carries, named by what they do to the signal-to-noise ratio (not by which is larger).
+# An entry without them has no range. Nothing here is a measurement of the proposed instrument.
+
+what: >
+  Published and assumed numbers from which the displacement noise of a 128-element array at
+  2 MHz, NA 0.30, 40 mm depth, through a skull of 2.5, 4 and 6.5 mm, is estimated.
+
+operating_point:        # what the simulations run at; not uncertain, and not this file's to change
+  frequency_mhz: 2.0
+  sound_speed_m_s: 1540.0
+  n_elements: 128
+  na: 0.30
+  depth_mm: 40.0
+  roi_mm: [-30.0, 30.0]
+  lateral_width_um: 1084.0          # two-way FWHM measured by E1, run cda352e0c61c (the appendix quotes 654)
+  fractional_bandwidth: 0.6         # -6 dB, Gaussian envelope: the pulse of asterism.synth (docs/measurement_chain.md 2.1)
+  block_ms: 20.0                    # appendix E.1
+  n_blocks: 30000                   # appendix E.1: 600 s
+  noise_temperature_k: 300.0        # a convention; 290 to 310 K moves the result by 0.15 dB
+  source: "configs/base.yaml, configs/patch_2mhz_na030.yaml, docs/ASTER_Appendix_C.pdf (C.1, E.1), results/cda352e0c61c"
+
+skull_thickness_mm: [2.5, 4.0, 6.5]   # appendix D.3: temporal window, squamous temporal, parietal
+
+appendix:               # what the budget is set against
+  level0_height_nm: 12.0            # C.6; the paper it cites gives 8.03 and 6.7 (data/derived/displacement_inputs.json)
+  per_block_floor_nm: 8.0           # C.1, E.1: "the 8 nm physiological clutter floor"
+  aggregate_snr_db: 48.3            # E.1
+  thermal_below_clutter_db: [6.0, 30.0]   # C.1: "thermal noise sits 6-30 dB below the 8 nm physiological clutter floor"
+  level0_fraction_design_pass: 3.07e-5    # quoted in this track's brief; re-derived in tests/test_budget.py
+
+exposure_limits:
+  mechanical_index:
+    value: 1.9
+    status: sourced
+    source: >
+      FDA, "Marketing Clearance of Diagnostic Ultrasound Systems and Transducers: Guidance for
+      Industry and Food and Drug Administration Staff", issued 21 February 2023 (first issued
+      27 June 2019), section 5.2.8 (Track 3): "either the global maximum MI should be <= 1.9 or
+      the global maximum derated ISPPA should be <= 190 W/cm2"; MI is defined in its glossary as
+      the derated peak rarefactional pressure in MPa over the square root of the centre
+      frequency in MHz. https://www.fda.gov/media/71100/download
+  ispta3_mw_cm2:
+    value: 720.0
+    status: sourced
+    source: "The same guidance, sections 5.2.4 and 5.2.8: 'the global maximum derated ISPTA should be <= 720 mW/cm2'."
+  isppa3_w_cm2:
+    value: 190.0
+    status: sourced
+    source: "The same guidance, section 5.2.8; an alternative to the MI limit, not used by the budget."
+  derating_db_cm_mhz:
+    value: 0.3
+    status: sourced
+    source: "The same guidance, glossary: output is 'derated by 0.3 dB/cm-MHz' along the beam axis."
+  not_carried: >
+    The guidance asks a Track 3 device to follow the output display standard (IEC 60601-2-37),
+    which adds the thermal indices; for a transcranial path the cranial-bone index applies. The
+    standard was not opened (it is not freely available) and no thermal limit is in the budget.
+
+inputs:
+  element_height:
+    unit: mm
+    value: 12.0
+    favourable: 14.0
+    unfavourable: 8.0
+    status: unsourced
+    why: >
+      The simulated array is a line of 128 elements over 25.2 mm (pitch 197 um); its extent out of
+      the scan plane is not specified anywhere. 8 to 14 mm is the order of the elevation aperture
+      of 2 to 3 MHz phased arrays as I remember them; no probe data sheet was opened.
+  transmit_sensitivity:
+    unit: kPa/V
+    value: 10.0
+    favourable: 20.0
+    unfavourable: 5.0
+    status: unsourced
+    why: >
+      Pressure at the element's face per volt of drive. No data sheet or paper that states it was
+      opened. It matters only to the `hardware` rung: the other two rungs set the face pressure
+      or the intensity at the exposure limit and ask only whether the pulser can reach it.
+  drive:
+    unit: V
+    value: 80.0
+    favourable: 96.0
+    unfavourable: 50.0
+    status: unsourced
+    why: >
+      Peak transmit voltage of a research scanner's pulser. No specification sheet was opened;
+      the range is what such systems are commonly run at.
+  density:
+    unit: kg/m**3
+    value: 1040.0
+    status: sourced
+    source: >
+      Aubry et al., "Benchmark problems for transcranial ultrasound simulation: Intercomparison
+      of compressional wave models", arXiv:2202.04552v1 (J. Acoust. Soc. Am. 152, 1003, 2022),
+      Table I, brain. With 1540 m/s it gives the impedance 1.60 MRayl.
+  tissue_attenuation:
+    unit: 1/cm/MHz
+    value: 0.6
+    favourable: 0.546
+    unfavourable: 0.8
+    status: sourced
+    source: >
+      Value: Aubry et al. (as above), Table I, brain: 0.3 dB/cm at 500 kHz, given as
+      representative rather than definitive. Favourable: Hoffmeister et al., "Fundamental
+      ultrasonic properties of fresh and formalin fixed brain visualized as parametric images",
+      Ultrasound Med. Biol. 51(8), 1326-1335 (2025), abstract (Europe PMC record of PMID
+      40467420): frequency slope of attenuation 0.546 +- 0.037 dB/cm/MHz in fresh bovine brain
+      with a 5 MHz transducer, higher in white matter. Unfavourable: assumed, to allow for white
+      matter and scalp; no source opened. Applied over the 40 mm path less the skull.
+  skull_loss:
+    unit: "dB one way at 2 MHz = interface_db + rate_db_per_mm x thickness"
+    value: {interface_db: 0.0, rate_db_per_mm: 4.8}
+    favourable: {interface_db: 3.1, rate_db_per_mm: 2.66}
+    unfavourable: {interface_db: 3.1, rate_db_per_mm: 6.1}
+    status: sourced
+    source: >
+      Value: the appendix's own figure (C.1, D.3: 24.0 dB two-way through 2.5 mm at 2 MHz, i.e.
+      12.0 / 19.2 / 31.2 dB one way at 2.5 / 4 / 6.5 mm); the wave-simulated skull of run
+      7e980b49c0fd has 11.6 / 15.8 / 23.8 dB. Favourable: Pinton et al., "Attenuation,
+      scattering, and absorption of ultrasound in the skull bone", Med. Phys. 39(1), 299-307
+      (2012), abstract only (Europe PMC record of PMID 22225300): 13.3 +- 0.97 dB/cm through
+      samples about 8 mm thick; the frequency (1 MHz) is from the review arXiv:2207.12026, which
+      cites that paper for 1 MHz; carried to 2 MHz in proportion to frequency (an assumption),
+      plus 3.1 dB for two water-bone faces at normal incidence (intensity transmission
+      4 Z1 Z2 / (Z1 + Z2)^2 with the water and cortical-bone values of Aubry et al., Table I).
+      Cross-check of that end: Pichardo, Sin and Hynynen, Phys. Med. Biol. 56(1), 219-250 (2011)
+      (PMC3166773), Table 3: transmitted over incident energy 0.16 at 836 kHz and 0.05 at
+      1.402 MHz through a 5.2 mm skull (8.0 and 13.0 dB), nothing measurable at 1.965 MHz; a
+      straight line through those two points reads 18.3 dB at 2 MHz, the favourable set 16.9 dB.
+      Unfavourable: Ammi et al., "Characterization of ultrasound propagation through ex-vivo
+      human temporal bone", Ultrasound Med. Biol. 34(10), 1578-1589 (2008) (PMC4921610), Tables
+      2 and 3: pressure behind the temporal bone of five skulls at 2.00 MHz reduced by 80.4,
+      96.6, 92.1, 86.0 and 77.1 % (14.2, 29.4, 22.1, 17.1 and 12.8 dB, converted here) at
+      thicknesses of 1.88 to 2.95 mm (mean 2.30 mm); the median, 17.1 dB, less the 3.1 dB of the
+      faces, over 2.30 mm. Those skulls were desiccated and re-wetted and the pressure was read
+      at one point, so the figure includes aberration. Beyond 3 mm at 2 MHz no measurement was
+      opened: the 4 and 6.5 mm values of all three sets are extrapolations in thickness.
+  backscatter_reference:
+    unit: 1/cm
+    at_mhz: 5.0
+    value: 4.02e-4
+    favourable: 5.67e-4
+    unfavourable: 2.37e-4
+    status: sourced
+    source: >
+      Hoffmeister et al. (2025), as above, abstract: integrated backscatter coefficient of fresh
+      bovine brain (0.402 +- 0.165) x 10^-3 per cm per steradian, 23 slices of nine brains, 5 MHz
+      focused transducer; lower in white matter; formalin raises it by up to 55 %. The range is
+      one standard deviation. Bovine, excised, at 5 MHz: not human, not living, not 2 MHz.
+  backscatter_exponent:
+    unit: dimensionless
+    value: 2.5
+    favourable: 1.0
+    unfavourable: 4.0
+    status: unsourced
+    why: >
+      The power of frequency by which the 5 MHz coefficient is carried to 2 MHz. 4 is scattering
+      by structures much smaller than the wavelength (Rayleigh); soft tissues measured in the
+      low megahertz are usually quoted between 1 and 3. No measurement of brain between 2 and
+      5 MHz was opened (Nicholas 1982, Duck 1990 and ICRU Report 61 could not be reached; a 2013
+      thesis with ovine brain from 1 to 5 MHz could not be downloaded). 2.5 is the middle.
+  receive_efficiency:
+    unit: dB
+    value: -10.0
+    favourable: -3.0
+    unfavourable: -20.0
+    status: unsourced
+    why: >
+      Share of the acoustic power an element intercepts that reaches the amplifier as available
+      electrical power, cable included. Bounded above by 0 dB; a small element on a long cable
+      without a matching network can lose 20 dB. No transducer data sheet was opened.
+  source_resistance:
+    unit: ohm
+    value: 200.0
+    favourable: 1000.0
+    unfavourable: 50.0
+    status: unsourced
+    why: >
+      Real part of the impedance the amplifier sees. With the efficiency fixed it changes only the
+      noise figure (a higher resistance makes the amplifier's own noise matter less).
+  amplifier_noise:
+    unit: nV/Hz**0.5
+    value: 0.75
+    favourable: 0.63
+    unfavourable: 1.1
+    status: sourced
+    source: >
+      Texas Instruments AFE5818 (16-channel ultrasound analog front end), product page feature
+      list, https://www.ti.com/product/AFE5818 (data sheet dated 1 March 2024 on that page):
+      input-referred noise of the LNA 0.63 / 0.7 / 0.9 nV/rtHz at gains of 24 / 18 / 12 dB;
+      full channel 0.75 nV/rtHz at 140 mW per channel and 65 MSPS, 1.1 nV/rtHz at 91.5 mW and
+      40 MSPS. One front end among several; a research scanner's own figure was not opened.
+  aberration_delay:
+    unit: ns
+    value: {2.5: 29.4, 4.0: 34.0, 6.5: 59.9}
+    status: repository
+    source: >
+      results/7e980b49c0fd (E13_fullwave_screen), groups of kind `layered`, aberration_ns_rms.mean:
+      RMS arrival-time error per element behind the wave-simulated rough skull (two-dimensional,
+      fluid, synthetic; ranges over 8 seeds 23-41, 25-57 and 39-84 ns).
+  residual_aberration:
+    unit: "share of aberration_delay left uncorrected"
+    value: 0.0
+    favourable: 0.0
+    unfavourable: 1.0
+    status: unsourced
+    why: >
+      The estimator assumes a calibrated screen (the pilot loop), so the central case focuses
+      coherently; the unfavourable end is no correction at all. What a calibration leaves in a
+      real skull is what protocol P10 measures.
+
+converter:              # not in the headline; docs/noise_budget.md, "Converter, clock and temperature"
+  bits: {value: 14, status: sourced, source: "AFE5818 product page: '14-bit ADC: 75dBFS SNR at 65 MSPS' ('12-bit ADC: 72dBFS SNR at 80 MSPS')"}
+  snr_dbfs: {value: 75.0, status: sourced, source: "as above"}
+  sample_rate_msps: {value: 65.0, status: sourced, source: "as above"}
+  gain_db: {value: 54.0, low: 14.0, status: sourced, source: "as above: 'Total signal chain gain: 54dB (maximum)', attenuator range 40 dB"}
+  lna_input_vpp: {value: 0.25, status: sourced, source: "as above: linear input range 0.25 / 0.5 / 1 Vpp at LNA gains of 24 / 18 / 12 dB"}
+  full_scale_vpp: {value: 2.0, status: unsourced, why: "the page does not give the converter's full scale; 2 Vpp is assumed"}
+  dither_needed_lsb: {value: 0.5, status: repository, source: "docs/measurement_chain.md 7.4 (E12, run bcb8581cb3a5): half a step of Gaussian dither makes the quantisation error average"}
+
+clock:
+  per_picosecond_nm: {value: 0.77, status: repository, source: "c t / 2 at 1540 m/s; tests/test_budget.py"}
+  common_jitter_ps: {value: 5.0, low: 1.0, high: 50.0, status: unsourced, why: "transmit trigger against sampling clock, the same on every channel of a frame; no scanner figure was opened"}
+  channel_jitter_ps: {value: 1.0, low: 0.1, high: 5.0, status: unsourced, why: "independent per channel or per firing (pulser, aperture jitter); no data sheet figure was opened"}
+
+temperature:
+  dc_dt_m_s_k:
+    value: 1.74
+    low: 1.0
+    high: 2.0
+    status: sourced
+    source: >
+      Water at 37 C from c(T) = 1404.3 + 4.7 T - 0.04 T^2 (Lubbers and Graaff 1998, as given on
+      https://gorbatschow.github.io/SonarDocs/sound_speed_water_lubbers_b1.en, stated there for
+      15 to 35 C; the paper itself was not opened): dc/dT = 4.7 - 0.08 T. The range for brain is
+      assumed (water-like, positive; fat is negative): Bamber and Hill 1979 could not be opened.
