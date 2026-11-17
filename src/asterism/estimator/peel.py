@@ -37,6 +37,7 @@ class PeelConfig:
     split_guard: bool = True
     on_reject: str = "stop"           # stop (Algorithm 1) | suppress (mask 1.5 w, continue) | absorb
     project_accepted_gains: bool = False   # after acceptance, null the source's own gain directions
+    width_nuisance: str = "none"           # none: width held | subspace: dK/dwidth a free nuisance (fit.py)
     kinds: tuple = ("centroid", "boundary", "blob")
     widths: dict = field(default_factory=lambda: {"boundary": Q_(50.0, "um"), "blob": Q_(300.0, "um")})
     residue_radius_w: float = 3.0     # with the split guard off: stop if a candidate lands this close to an accepted feature
@@ -97,7 +98,7 @@ def peel(
             # mode is fitting a weaker peak while a stronger one is ambiguous.
             tr.stop_reason = "not isolated: comparable same-kind peak within 3w (split guard off)"
             break
-        f = fit.profile_likelihood(r, cand, operator, whitener, sigma)
+        f = fit.profile_likelihood(r, cand, operator, whitener, sigma, width_nuisance=cfg.width_nuisance)
         if f.degenerate or not np.isfinite(f.score):
             tr.stop_reason = "degenerate template: candidate lies inside the clutter span"
             break
@@ -116,7 +117,7 @@ def peel(
                 if cfg.on_reject == "absorb" and verdict.broadened is not None and tr.fits:
                     # replace the neighbour by the broadened single source (a partial refit)
                     k = int(np.argmin(np.abs(tr.positions().to("um").magnitude - verdict.neighbour_x_um)))
-                    r = r + whitener.apply_model(operator.K(tr.fits[k].theta))
+                    r = r + fit.nulled_model(tr.fits[k], operator, whitener)
                     r = r - whitener.apply_model(operator.K(verdict.broadened.theta))
                     tr.fits[k] = verdict.broadened
                 tr.suppressed.append((x_new, 1.5 * w_um))
@@ -128,7 +129,7 @@ def peel(
             tr.stop_reason = "residue: candidate within 3w of an accepted feature (split guard off)"
             break
 
-        K = whitener.apply_model(operator.K(f.theta))         # invariant 3: same projector as data
+        K = fit.nulled_model(f, operator, whitener)           # invariant 3: same projector as data
         dK = whitener.apply_model(operator.dK_dx(f.theta))
         r = r - K
         # invariant 4, recorded: (|<K,r>|, |<dK,r>| (floored, see fit.py), score) normalised
@@ -137,7 +138,8 @@ def peel(
 
         if cfg.refit:
             res = refit.joint_refit(Y, tr.fits, operator, whitener, sigma, w,
-                                    max_passes=cfg.refit_max_passes, grid=grid)
+                                    max_passes=cfg.refit_max_passes, grid=grid,
+                                    width_nuisance=cfg.width_nuisance)
             tr.fits, r = res.fits, res.residual
             tr.refit_passes.append(res.passes)
             tr.refit_shifts_um.append(res.shifts_um)

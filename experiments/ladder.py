@@ -1,13 +1,15 @@
 """The per-seed body shared by E3, E4 (and E6 with an empty scene): assemble, peel, score.
 
-Returns a JSON-serialisable record plus the small raw arrays. ``split_guard`` is
-off until step 4 and recorded as such; the peel driver's residue stop stands in.
+Returns a JSON-serialisable record plus the small raw arrays. The estimator switches
+(refit, split guard, rejection policy, width treatment) come from ``estimator.*`` and are
+recorded in every record.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
+from asterism.estimator.fit import nulled_model
 from asterism.estimator.peel import PeelConfig, PeelTrace, peel
 from asterism.forward.primitives import position
 from asterism.metrics.depth import deepest_level, ell_realised
@@ -27,6 +29,7 @@ def peel_config(cfg: dict) -> PeelConfig:
         split_guard=bool(est.get("split_guard", False)),
         on_reject=str(est.get("on_reject", "stop")),
         project_accepted_gains=bool(est.get("project_accepted_gains", False)),
+        width_nuisance=str(est.get("width_nuisance", "none")),
         kinds=tuple(str(k) for k in sc["kinds"]),
         widths={"boundary": Q_(float(sc.get("boundary_sigma_um", 50.0)), "um"),
                 "blob": Q_(float(sc.get("blob_width_um", 300.0)), "um")},
@@ -49,7 +52,8 @@ def oracle_peel(fd, pc: PeelConfig):
         return tr
     fits0 = [fitmod.Fit(theta=p, position_std=Q_(float("nan"), "um"), loglik=0.0, converged=True, n_evaluations=0)
              for p in prims]
-    res = joint_refit(fd.Y, fits0, fd.op_est, fd.whitener, fd.sigma, fd.w, max_passes=pc.refit_max_passes, grid=fd.grid)
+    res = joint_refit(fd.Y, fits0, fd.op_est, fd.whitener, fd.sigma, fd.w, max_passes=pc.refit_max_passes, grid=fd.grid,
+                      width_nuisance=pc.width_nuisance)
     gate = float(amplitude_ratio_from_db(pc.gate_z_db))
     kept = []
     for f in res.fits:
@@ -83,7 +87,7 @@ def run_seed(cfg: dict, seed: int) -> tuple:
 
     r_final = fd.whitener.apply(fd.Y)
     for f in tr.fits:
-        r_final = r_final - fd.whitener.apply_model(fd.op_est.K(f.theta))
+        r_final = r_final - nulled_model(f, fd.op_est, fd.whitener)
 
     record = {
         "seed": int(seed),
@@ -124,6 +128,7 @@ def run_seed(cfg: dict, seed: int) -> tuple:
         "split_guard": bool(pc.split_guard),
         "on_reject": pc.on_reject,
         "refit": bool(pc.refit),
+        "width_nuisance": pc.width_nuisance,
         "guard_verdicts": [{"accept": v.accept, "reason": v.reason, "llr": float(v.llr) if np.isfinite(v.llr) else None,
                             "penalty": float(v.penalty)} for v in tr.guard],
         "n_suppressed": len(tr.suppressed),

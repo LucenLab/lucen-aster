@@ -50,9 +50,14 @@ _template = template        # one definition, shared with the decoder's basis (d
 
 
 def joint_refit(Y, fits: list, operator, whitener, sigma: float, w: Quantity, *,
-                max_passes: int = 5, grid: Quantity | None = None) -> RefitResult:
+                max_passes: int = 5, grid: Quantity | None = None,
+                width_nuisance: str = "none") -> RefitResult:
     """Refine all ``fits`` jointly against the ORIGINAL data ``Y``. Returns refined Fits with
-    amplitudes from the final joint least squares, the joint residual, and the pass trace."""
+    amplitudes from the final joint least squares, the joint residual, and the pass trace.
+
+    ``width_nuisance="subspace"`` gives every blob / edge one more column in the joint fit, its
+    nulled dK/dwidth, so the width direction is a free nuisance here exactly as in fit.py; its
+    coefficient comes back as ``Fit.width_coeff``. ``"none"`` (default) adds no column."""
     r0 = whitener.apply(np.asarray(Y))
     rv = r0.reshape(-1)
     grid = Q_(operator.grid, "um") if grid is None else grid
@@ -69,7 +74,28 @@ def joint_refit(Y, fits: list, operator, whitener, sigma: float, w: Quantity, *,
     frozen = np.real(np.sum(np.abs(Phi) ** 2, axis=0)) < fit.DEGENERATE_REL * raw2
     active = [k for k in range(K) if not frozen[k]]
     Phi = Phi[:, active]
-    a = decode(Phi, rv) if active else np.zeros(0, dtype=complex)
+    n_act = len(active)
+
+    def width_col(theta) -> np.ndarray:
+        return whitener.apply_model(operator.dK_dwidth(operator.unit_amplitude(theta))).reshape(-1)
+
+    # positions in ``active`` of the features that carry a width column (subspace mode only)
+    wide = [kk for kk, k in enumerate(active) if width_nuisance == "subspace" and kind_of(thetas[k]) != "centroid"]
+    N = np.stack([width_col(thetas[active[kk]]) for kk in wide], axis=1) if wide else None
+
+    def solve() -> tuple:
+        """(design, coefficients): the amplitudes first, then one width coefficient per ``wide`` feature."""
+        D = Phi if N is None else np.concatenate([Phi, N], axis=1)
+        return D, (decode(D, rv) if active else np.zeros(0, dtype=complex))
+
+    def own(c: np.ndarray, kk: int) -> np.ndarray:
+        """Feature kk's own fitted model: its amplitude column, plus its width column if it has one."""
+        if kk not in wide:
+            return c[kk] * Phi[:, kk]
+        i = wide.index(kk)
+        return c[kk] * Phi[:, kk] + c[n_act + i] * N[:, i]
+
+    D, a = solve()
     new_fits = list(fits)
     shifts = []
     passes = 0
@@ -77,7 +103,7 @@ def joint_refit(Y, fits: list, operator, whitener, sigma: float, w: Quantity, *,
         passes += 1
         max_shift = 0.0
         for kk, k in enumerate(active):
-            r_k = (rv - Phi @ a + a[kk] * Phi[:, kk]).reshape(r0.shape)      # others subtracted
+            r_k = (rv - D @ a + own(a, kk)).reshape(r0.shape)      # others subtracted
             kind, width = kind_of(thetas[k]), width_of(thetas[k])
             x_k = float(position(thetas[k]).to("um").magnitude)
             em = detect.evidence_map(r_k, operator, whitener, grid, sigma, kind, width)
@@ -86,7 +112,7 @@ def joint_refit(Y, fits: list, operator, whitener, sigma: float, w: Quantity, *,
                 continue
             j = int(np.argmax(np.where(window, em.values, -1.0)))
             cand = detect.Candidate(Q_(operator.grid[j], "um"), float(em.values[j]), kind, width, True, j)
-            f = fit.profile_likelihood(r_k, cand, operator, whitener, sigma)
+            f = fit.profile_likelihood(r_k, cand, operator, whitener, sigma, width_nuisance=width_nuisance)
             if f.degenerate or not np.isfinite(f.score):
                 continue
             x_new = float(position(f.theta).to("um").magnitude)
@@ -94,27 +120,32 @@ def joint_refit(Y, fits: list, operator, whitener, sigma: float, w: Quantity, *,
             thetas[k] = f.theta
             new_fits[k] = f
             Phi[:, kk] = _template(operator, whitener, thetas[k])
-            a = decode(Phi, rv)
+            if kk in wide:
+                N[:, wide.index(kk)] = width_col(thetas[k])
+            D, a = solve()
         shifts.append(float(max_shift))
         crbs = [float(g.position_std.to("um").magnitude) for g in new_fits if np.isfinite(g.position_std.magnitude)]
         tol = max(0.1 * min(crbs) if crbs else 0.0, 1e-3 * w_um)
         if max_shift < tol:
             break
 
-    a = decode(Phi, rv) if active else np.zeros(0, dtype=complex)
-    residual = (rv - Phi @ a).reshape(r0.shape) if active else r0.copy()
+    D, a = solve()
+    residual = (rv - D @ a).reshape(r0.shape) if active else r0.copy()
     out = list(fits)
     for kk, k in enumerate(active):
         theta_k = with_amplitude(thetas[k], a[kk])
         dK = whitener.apply_model(operator.dK_dx(theta_k))
         # Joint concentrated CRB: the source's own complex amplitude AND every other
-        # source's amplitude are nuisances (off-axis, dK/dx is nearly parallel to i*t_k --
-        # the carrier phase -- so omitting t_k understates the bound several-fold).
-        std = crb_position_std(dK, sigma, nuisance_basis=Phi)
+        # source's amplitude (and width direction) are nuisances (off-axis, dK/dx is nearly
+        # parallel to i*t_k -- the carrier phase -- so omitting t_k understates the bound
+        # several-fold).
+        std = crb_position_std(dK, sigma, nuisance_basis=D)
         score = fit.score_orthogonality(residual, dK)
         evidence = float(abs(a[kk]) * np.linalg.norm(Phi[:, kk]) / sigma)
+        coeff = complex(a[n_act + wide.index(kk)]) if kk in wide else 0j
         out[k] = fit.Fit(theta=theta_k, position_std=std, loglik=float(evidence**2), converged=bool(score < 1e-6),
-                         n_evaluations=new_fits[k].n_evaluations, score=float(score), evidence=evidence)
+                         n_evaluations=new_fits[k].n_evaluations, score=float(score), evidence=evidence,
+                         width_coeff=coeff)
     amps = np.zeros(K, dtype=complex)
     for kk, k in enumerate(active):
         amps[k] = a[kk]
