@@ -7,11 +7,13 @@ commit. The evidence section records what the harness has measured, whatever it 
 Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 [`ASTER_Appendix_C.pdf`](ASTER_Appendix_C.pdf) (claims under test).
 
-## State of evidence (updated 2026-11-17; steps 1–6 built; E1–E8 run, E0 not yet)
+## State of evidence (updated 2026-11-17, second session; steps 1–6 built; E0–E8 run; estimator 0.3.0)
 
 ### Corrections found on re-reading the results (2026-11-17, second session)
 
-Statements further down that are known to be wrong, pending the reruns that replace them:
+Statements further down that were wrong. The runs that replace them are under "Measured at
+asterism 0.3.0" below; the replaced runs stay on disk and are listed in
+`results/SUPERSEDED.yaml`, which the ledger and the tables honour.
 
 - **The mixed-kind plateau (ℓ ≈ 2.2–2.5; E3 mixed axis, E5_mixed, E7) is a defect in the
   position fit, not a property of the null or of the kinds.** For an edge or a blob
@@ -31,7 +33,7 @@ Statements further down that are known to be wrong, pending the reruns that repl
 - **`C1-w-patch` and `D2-helmet-2mhz-w` were never judged.** `e1_psf_metrology` lists its
   config's `supports` whenever the measured widths are finite; run `48280b233328` measured
   1,084 and 437 µm against the quoted 654 and 231.
-- **E0 has not been run**, and its body cannot list a claim.
+- **E0 had not been run**, and its body could not list a claim (now run: `2602cda7a077`).
 - **Helmet width**: the "helmet arc … w = 360 µm" below was measured on an arc geometry that
   no config reaches (`build_aperture` refuses `helmet_shell`); the helmet configs run a planar
   129–330 mm line and E1 measures 437 µm on it.
@@ -78,7 +80,8 @@ Statements further down that are known to be wrong, pending the reruns that repl
 - **Template norms need the nulled Gram**: an edge template is 99.7 % inside the clutter
   span, so ‖S‖² − ‖BᴴS‖² is a cancellation; a 1e-3 interpolation error produced 3e5 false
   evidence at the ROI edges. Exact quadratic forms in G⊥ = G − CCᴴ (0.2 s at N = 1200).
-- Helmet arc (1-D, 256 elements, NA 0.85): w = 360 µm vs 231 paraxial (spec: "~380").
+- Helmet arc (1-D, 256 elements, NA 0.85; a geometry no config reaches, see Corrections):
+  w = 360 µm vs 231 paraxial (spec: "~380").
   `optimised_sparse` at 32 elements: −25.0 dB floor vs −17.2 dB for one draw — the sparse
   regime the spec assumed lives at ~32 elements, not 128.
 - The physical amplitude model returns γ = 0.354 = 2^-1.5 exactly (incoherent √N).
@@ -115,7 +118,8 @@ Statements further down that are known to be wrong, pending the reruns that repl
   is neither the floor at its assumed γ (deeper: the ladder saturates) nor at the
   physically derived γ (shallower: 60–240 µm). To measure floors below 17 µm the ladder
   must be deeper than 6 levels: a helmet ROI (flat w) holds ~20.
-- **Mixed-kind ladders are inconclusive until the joint refit exists** (E3, mixed axis):
+- *[Wrong reading, see Corrections: the plateau was the fit defect.]* **Mixed-kind ladders are
+  inconclusive until the joint refit exists** (E3, mixed axis, run `d75fc1a3963c`):
   ℓ_realised plateaus at 2.2–2.5 at every ρ. At ρ ≥ 60 dB, 99 % of seeds end in the residue
   stop after 4–5 peels of which only ~2.3 are correct: blob and edge fits land more than
   w/10 from any truth. The first miss is a blob 48 % of the time (33 % expected), an edge
@@ -142,8 +146,8 @@ thread (`env.txt`). Hashes in backticks are `results/<hash>/`.
   seed re-detects its own residue) and the refit accepts none. The step-4 one-seed smoke is
   confirmed. At 32 elements greedy stalls at 5.3–5.7 levels and the refit closes 80–100 % of
   the gap (0.21–0.67 levels).
-- **Mixed kinds: the ceiling is not algorithmic (E5_mixed, `0a9926c4b66b`: 9 cells, 24
-  seeds).** ℓ = 2.2–2.5 for greedy and refit and 1.8–2.5 for the oracle, which is given the
+- *[Wrong reading, see Corrections: the oracle went through the same defective fit.]* **Mixed
+  kinds: the ceiling is not algorithmic (E5_mixed, `0a9926c4b66b`: 9 cells, 24 seeds).** ℓ = 2.2–2.5 for greedy and refit and 1.8–2.5 for the oracle, which is given the
   true positions, at 48 / 60 / 72 dB: knowing where the primitives are does not lift the
   plateau. The body records `S4-refit-gain` as refuted here (share 0 of a 0.12-level gap at
   72 dB); that verdict rests on a gap inside the seed scatter (sd 1.6–2.0 levels) and reads
@@ -182,12 +186,14 @@ thread (`env.txt`). Hashes in backticks are `results/<hash>/`.
   guard, ladders at 6 / 3 / 2 / 1 w separation reach 5.92–6.00 levels at 48.3 dB and 6.00 at
   62.8 dB, false-feature rate ≤ 0.01, bias under 4 µm. `stop` and `suppress` give identical
   rows: the guard never rejects.
-- **False alarms (E6, `f074681c0d3e`: 7 gates, 200 empty scenes each).**
+- **False alarms (E6, `f074681c0d3e`, since replaced by `c2cbebd53dc6`: 7 gates, 200 empty
+  scenes each).**
   `S5-false-feature-rate` supported: 0 features in 200 scenes at the 14 dB gate (95 % upper
   bound 0.018 per scene). 0.405 per scene at 8 dB, 0.010 at 10 dB, none from 12 dB; the
   noise-only map peaks at 7.4 dB on average and 11.0 dB at worst, 3 dB under the gate.
 - **End to end (E7, `f960d844ead8`: 24 seeds, mixed kinds, 48.3 dB, deformation 0 / 0.7 /
-  7 µm).** The map holds 3.83 features per seed, 2.75 of them true; 3.04 survive all three
+  7 µm; run with the pre-0.3.0 fit, so every one of its false survivors is an edge or a blob
+  that fit mislocated; the rerun belongs to the validation phase).** The map holds 3.83 features per seed, 2.75 of them true; 3.04 survive all three
   validations and 0.54 of those are false (further than w/10 from any truth). Pass rates:
   held-out 1.00, bootstrap 0.97, remount 0.80 — the held-out test rejects nothing. Decoder
   accuracy on held-out remounts at 6 dB per decision: 0.875 (CI 0.833–0.918); by level
@@ -201,7 +207,8 @@ thread (`env.txt`). Hashes in backticks are `results/<hash>/`.
   edges 42.5 µm RMS (n = 11; quoted 0.32 for a 10 mm border), floor 18 µm at γ 0.5 (quoted
   41 at ℓ = 4). No helmet floor in D.2 is supported: there is no E3 run at a helmet
   operating point.
-- **Ledger after these runs:** supported — `C1-w-patch`, `D2-helmet-2mhz-w`,
+- **Ledger after these runs (as reported then; the two width rows were never judged, see
+  Corrections, and the current ledger is in the 0.3.0 section):** supported — `C1-w-patch`, `D2-helmet-2mhz-w`,
   `C2-arfi-rho-pilot`, `C3-eps-cal-p1`, `E8-floor3-deformation`, `S5-false-feature-rate`;
   refuted — `C2-residue-removed`, `S4-refit-gain` (see the caveat above), and
   `C3-octave-rate` at the assumed γ; the rest unsupported (γ unmeasured, or no body judges
@@ -214,6 +221,71 @@ thread (`env.txt`). Hashes in backticks are `results/<hash>/`.
   inherited its parent's sweep axes (E2_harmonic was 216 cells for 12); `env.txt` called
   every run dirty because of its own results directory; E2 judged the 600 s schedule figure
   at its 3 s cell (0.2.0).
+
+### Measured at asterism 0.3.0 (2026-11-17, second session)
+
+- **The position fit of an edge or a blob (0.3.0).** Before, the bounded search maximised an
+  objective that peaks 200–300 µm from a lone blob or edge and the Newton polish belonged to a
+  different objective. `tests/test_contracts.py` holds the contracts that would have caught it
+  (the search objective peaks at the truth; a lone primitive is located within 4 CRB from five
+  starts, on axis and 21 mm off; a noise-free scene is fitted exactly; the oracle start stays
+  at the truth; CRB attainment for edges and blobs). On 0.2.0 the same scenes give lone-blob
+  errors of 115–206 µm and lone-edge errors of 265–281 µm from some starts, and an oracle blob
+  9.4 µm off at a CRB of 1.5. Centroid arithmetic is bitwise unchanged.
+- **Scorecard (`S0_scorecard`: 15 fixed cases, 12 seeds each; `aa9635e8b79e` at 0.2.0 against
+  `bf82f880ce22` at 0.3.0; `python experiments/compare.py results/<A> results/<B>`).** Every
+  point-source, helmet, leak, empty-scene and separation case is unchanged. Mixed kinds, depth
+  of 6 (false features per seed): greedy 48 dB 2.17 → 5.08 (4.50 → 0.75); refit 48 / 60 / 72 dB
+  1.50 → 4.67 (5.58 → 0.58), 1.92 → 5.58 (6.25 → 0.67), 1.83 → 5.83 (7.33 → 0.58); oracle 72 dB
+  2.00 → 6.00 (2.42 → 0.00). A mixed refit seed takes 4.5–6.3 s (112–163 s before: the old fit
+  ran to `ell_max` on false features).
+- **E5_mixed (`8b5fe9399ec3`: 9 cells, 24 seeds), depth of 6 at 48 / 60 / 72 dB (false features
+  per seed).** Greedy 5.08 / 5.62 / 5.54 (1.9 / 3.7 / 5.1); refit 4.83 / 5.67 / 5.92 (0.42 /
+  0.42 / 0.29); oracle 4.67 / 5.83 / 6.00 (0.12 / 0.04 / 0.00). At 48 dB the faint edge and
+  blob levels are under the gate for every variant (the oracle stops at the gate in 14 of 24
+  seeds). `S4-refit-gain` gets **no verdict**: the greedy-to-oracle gap at 72 dB is 0.46 ± 0.16
+  levels, under the 0.5 levels the rule asks for; of that gap the refit closes 82 %.
+- **E3, mixed cells (`8fa6cf38e73d`: 198 cells, 24 seeds; greedy, no refit).** At ε = 0 a mixed
+  ladder now reaches 4.96 / 5.46 / 5.71 of 6 at 84 dB for γ = 0.35 / 0.5 / 0.7 (2.2 / 2.4 / 2.5
+  before), at 8.2 (CI 5.5–16.4) / 8.0 (4.5–13.2) / 7.5 (4.3–9.8) dB per level: wide, because
+  the levels of a mixed ladder differ in kind and an edge sits 17.6 dB lower after the null.
+  The centroid-only cells are identical to `d75fc1a3963c` (6.02 dB per level, CI 5.66–6.36, at
+  γ = 0.5). With ε = 1.9e-3 or 1e-2 and no leak projection the plateau is where it was.
+  `C4-discovery-floor` is now judged: at 48 dB the centroid ladder reaches 5.92 of its 6
+  levels, so the floor is **at most 18 µm (CI 16.6–19.4) at γ = 0.5** against the quoted 41 —
+  it disagrees with the quoted figure in the favourable direction, for the same reason the
+  octave rate does (6 dB per level, not 12), and it is a bound because the ladder is exhausted.
+- **An edge that is found is located at its bound.** Table C.4: 50 µm edges in a mixed ladder
+  at 48 dB, 30.2 µm RMS against a CRB of 29.6 (n = 28; 42.5 µm with n = 11 before).
+- **Cost of a wrong width (72 dB, 64 elements).** Edge of true σ 75 / 100 / 150 µm fitted with
+  a 50 µm template: 0.55 / 1.26 / 3.3 µm with `none`, 0.11 / 0.12 / 0.24 µm with `subspace`
+  (CRB about 0.1). Blob of true width 150 / 450 / 600 µm fitted with 300: 9.3 / 17.3 / 40.7 µm
+  with `none`, 2.1 / 4.0 / 17.9 µm with `subspace`. Freeing the width is not free: 21 mm off
+  axis it raises a blob's CRB from 0.19 to 1.74 µm.
+- **E6 (`c2cbebd53dc6`).** `S5-false-feature-rate` supported as before: 0 features in 200 empty
+  scenes at the 14 dB gate; 0.44 per scene at 8 dB, 0.010 at 10 dB, none from 12 dB.
+- **E1 (`cda352e0c61c`) now compares.** `C1-w-patch` and `D2-helmet-2mhz-w` are **refuted**:
+  1,084 and 437 µm measured against 654 and 231 quoted (the paraxial formula, 1.66 and 1.89
+  times narrower); the tolerance is 5 % and the measurement is deterministic.
+- **E0 (`2602cda7a077`), first run.** 225 tests pass. `E7-rank1` supported: the largest s₂/s₁
+  over 24 point sources across the ROI, each through a fresh screen with unit log-normal gain
+  spread, is 2.1e-16 (the quoted 1e-16 is the round-off floor; the bar is 1e-15).
+  `E7-phase-dilution` supported: 42.03 dB (CI 41.77–42.31) against 42.1 for an independent 2°
+  phase error on every Tx–Rx pair; with this config's element gains the figure is 39.0 dB.
+- **The redesign probe** ([`probes/redesign_probe.md`](probes/redesign_probe.md)): soft and
+  ridge nulls fail; profiling the clutter jointly is the hard null (the two fits agree to
+  6e-4 µm and 3e-13 in residual energy, and a test holds the identity); the probe's amplitude
+  table at the true positions is not reproduced.
+- **Ledger now** (`python -m asterism.report.claims`): supported — `C2-arfi-rho-pilot`,
+  `E7-rank1`, `E7-phase-dilution`, `S5-false-feature-rate`, and `C3-eps-cal-p1` by a proxy
+  only (E2 compares the leak with the source; it does not measure a 5 µm floor); refuted —
+  `C1-w-patch`, `D2-helmet-2mhz-w`, `C2-residue-removed`, and at the assumed γ
+  `C3-octave-rate` and `C4-discovery-floor`; no verdict — `S4-refit-gain`; input —
+  `E8-floor3-deformation`; not yet judged by any body — `C3-parity-zero-cost`,
+  `C4-centroid-precision`, `C4-boundary-precision`, `D1-null-cost-patch`, the three helmet
+  floors.
+- **Open at 0.3.0:** a mixed ladder with the refit still accepts 0.3–0.6 false features per
+  seed; E7 has not been rerun.
 
 ### Derived, not yet measured
 
@@ -241,8 +313,11 @@ thread (`env.txt`). Hashes in backticks are `results/<hash>/`.
 - Separation: gap(i, j) ≥ 6·max(w(x_i), w(x_j)), w interpolated from E1's off-axis profile.
 - Steps 2–3 use one screen patch (`isoplanatic.lateral_patches: 1`); the spatially varying
   screen returns with the step-4 solver and must then vary smoothly, not jump.
-- Steps 2–3 hold primitive width at the config value; the dK/dwidth nuisance column is the
-  appendix's "project out width". Full width profiling belongs to the step-4 split guard.
+- Width: `estimator.width_nuisance: none` (default) holds a primitive's width at the scene
+  value and projects nothing; `subspace` frees it, with search, amplitude, subtraction, score
+  and CRB all taken in span{K, ∂K/∂width}. The pre-0.3.0 treatment (width projected out of the
+  template but not out of the search objective) is gone. The measured cost of each under a
+  wrong width is in the 0.3.0 section.
 - E3 primary cells are centroid-only; mixed kinds are a second axis (an edge's null loss
   would otherwise bend the octave fit).
 

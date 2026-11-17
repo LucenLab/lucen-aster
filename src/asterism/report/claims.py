@@ -16,6 +16,9 @@ Three refusals are built in:
 * A run listed in results/SUPERSEDED.yaml is ignored. Results are write-once, so a run that
   a later run replaces stays on disk; that file is where the replacement is recorded.
 
+A run may also judge a claim and decline a verdict (S4 without a depth gap): the claim sits in
+its ``claims`` but in neither list, and the ledger says so.
+
 A claim of kind ``input`` is a number the harness takes in rather than tests (the biological
 cap is one; a deformation amplitude is another): it never resolves to a run.
 """
@@ -84,11 +87,13 @@ def superseded(results_root: Path) -> dict:
 
 
 def _runs(results_root: Path) -> tuple:
-    """(supports, refutes): claim id -> run hashes listing it under ``supports`` / ``refutes``.
+    """(supports, refutes, judged): claim id -> run hashes listing it under ``supports`` /
+    ``refutes``, and those whose ``claims`` carry it under neither (judged, no verdict).
     Runs whose metrics carry ``violation_allowed`` (E8, the scorecard) and superseded runs are
     ignored entirely."""
     sup: dict = {}
     ref: dict = {}
+    judged: dict = {}
     gone = superseded(results_root)
     for m in sorted(Path(results_root).glob("*/metrics.json")):
         if m.parent.name in gone:
@@ -103,14 +108,17 @@ def _runs(results_root: Path) -> tuple:
             sup.setdefault(cid, []).append(m.parent.name)
         for cid in metrics.get("refutes", []):
             ref.setdefault(cid, []).append(m.parent.name)
-    return sup, ref
+        for cid in metrics.get("claims", {}):
+            if cid not in metrics.get("supports", []) and cid not in metrics.get("refutes", []):
+                judged.setdefault(cid, []).append(m.parent.name)
+    return sup, ref, judged
 
 
 def resolve(claim: Claim, results_root: Path, gamma: dict | None = None) -> str:
     if claim.kind == "input":
         return "input (taken in, not tested by the harness)"
     gamma = gamma if gamma is not None else load_gamma()
-    sup, ref = _runs(results_root)
+    sup, ref, judged = _runs(results_root)
     refuted = ref.get(claim.id, [])
     hashes = sup.get(claim.id, [])
     if claim.requires_gamma and gamma.get("measured_from_spectrum") is None:
@@ -123,6 +131,8 @@ def resolve(claim: Claim, results_root: Path, gamma: dict | None = None) -> str:
         return ", ".join(hashes)
     if refuted:
         return f"refuted ({', '.join(refuted)})"
+    if judged.get(claim.id):
+        return f"unsupported (judged without a verdict in {', '.join(judged[claim.id])}; the reason is in its metrics)"
     return "unsupported"
 
 

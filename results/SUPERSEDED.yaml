@@ -4,3 +4,7 @@
 9fa299c355f1: { by: 919acce1b938, why: "E5_schur: greedy cells ran the refit (estimator.refit was true in the config)" }
 6769e396713d: { by: 69fb89ab6b81, why: "E2_calibration: the 600 s schedule figure was judged at the 3 s cell" }
 45d13ed8d43c: { by: null, why: "E4 with mixed kinds: its plateau came from the pre-0.3.0 edge and blob fit" }
+48280b233328: { by: cda352e0c61c, why: "E1: the two quoted widths were listed as supported without being compared" }
+0a9926c4b66b: { by: 8b5fe9399ec3, why: "E5_mixed: pre-0.3.0 edge and blob fit" }
+f074681c0d3e: { by: c2cbebd53dc6, why: "E6: pre-0.3.0 edge and blob fit (empty scenes; the detector tries every kind)" }
+d75fc1a3963c: { by: 8fa6cf38e73d, why: "E3: pre-0.3.0 edge and blob fit in the mixed-kind cells; centroid cells are unchanged" }

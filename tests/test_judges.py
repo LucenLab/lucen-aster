@@ -134,6 +134,14 @@ def test_an_input_is_never_resolved_and_a_gamma_claim_names_runs_on_both_sides(t
     assert "refuted at the assumed gamma by dddddddddddd" in rate and "agrees at" not in rate
 
 
+def test_a_claim_judged_without_a_verdict_says_so(tmp_path):
+    _run(tmp_path, "aaaa", claims={"S4-refit-gain": {"note": "no verdict"}}, supports=[], refutes=[])
+    assert claims.resolve(_claim_row("S4-refit-gain"), tmp_path) == (
+        "unsupported (judged without a verdict in aaaa; the reason is in its metrics)")
+    _run(tmp_path, "bbbb", claims={"S4-refit-gain": {}}, supports=["S4-refit-gain"], refutes=[])
+    assert claims.resolve(_claim_row("S4-refit-gain"), tmp_path) == "bbbb"
+
+
 def test_the_committed_superseded_file_names_runs_that_exist():
     gone = claims.superseded(ROOT / "results")
     assert gone and all((ROOT / "results" / h / "metrics.json").exists() for h in gone)
