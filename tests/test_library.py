@@ -70,3 +70,26 @@ def test_a_child_sweep_replaces_the_parent_sweep():
     assert len(cells_of(resolve_config(EXP / "E2_calibration.yaml"))) == 72
     assert len(cells_of(resolve_config(EXP / "E3_leak.yaml"))) == 33
     assert len(cells_of(resolve_config(EXP / "E3_smoke.yaml"))) == 5
+
+
+def test_a_track_registers_its_bodies_once_and_a_missing_track_is_skipped(tmp_path, monkeypatch):
+    """experiments/bodies_<track>.py: BODIES = {id: fn}. A module that is not there yet is skipped,
+    one that fails to import is an error, and an id cannot be registered twice."""
+    import sys
+
+    from experiments.library import _register_tracks
+
+    pkg = tmp_path / "trackpkg"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "bodies_a.py").write_text("BODIES = {'E90': lambda cfg, outdir, rng: {'passed': True}}\n", encoding="utf-8")
+    (pkg / "bodies_broken.py").write_text("import a_module_that_does_not_exist\nBODIES = {}\n", encoding="utf-8")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    reg = _register_tracks({"E1": None}, modules=("bodies_a", "bodies_absent"), package="trackpkg")
+    assert set(reg) == {"E1", "E90"} and reg["E90"](None, None, None) == {"passed": True}
+    with pytest.raises(ValueError, match="already taken"):
+        _register_tracks({"E90": None}, modules=("bodies_a",), package="trackpkg")
+    with pytest.raises(ModuleNotFoundError):
+        _register_tracks({}, modules=("bodies_broken",), package="trackpkg")
+    for name in [n for n in sys.modules if n.startswith("trackpkg")]:
+        del sys.modules[name]

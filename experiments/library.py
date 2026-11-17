@@ -7,6 +7,7 @@ A failed pass condition is a RESULT (spec 5): it goes into metrics.json as
 
 from __future__ import annotations
 
+import importlib
 import subprocess
 import sys
 from pathlib import Path
@@ -756,3 +757,28 @@ EXPERIMENTS = {
     "E14": e14_null_cost_2d,
     "S0": e_scorecard,
 }
+
+# Tracks keep their bodies out of this file: experiments/bodies_<track>.py holds
+# BODIES = {"E21": fn(cfg, outdir, rng) -> metrics, ...} and is picked up here if it exists.
+# An id may be registered once; a track module that fails to import is an error, not a skip.
+TRACK_MODULES = ("bodies_tissue", "bodies_mismatch", "bodies_skull", "bodies_geometry", "bodies_recordings",
+                 "bodies_rehearsal")
+
+
+def _register_tracks(registry: dict, modules=TRACK_MODULES, package: str = "experiments") -> dict:
+    for name in modules:
+        full = f"{package}.{name}"
+        try:
+            bodies = importlib.import_module(full).BODIES
+        except ModuleNotFoundError as e:
+            if e.name != full:
+                raise
+            continue
+        clash = sorted(set(bodies) & set(registry))
+        if clash:
+            raise ValueError(f"{full} registers {clash}, already taken")
+        registry.update(bodies)
+    return registry
+
+
+_register_tracks(EXPERIMENTS)
