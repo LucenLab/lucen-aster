@@ -32,7 +32,7 @@ def small(**border) -> dict:
     cfg = resolve_config(CONFIG)
     cfg["array"]["n_elements"] = 32
     cfg["operator"]["quadrature_um"] = 400            # the patch grid the null is built on: 50 x 50 nodes
-    cfg["run"].update({"seeds": 2, "seed_base": 0})
+    cfg["run"].update({"seeds": 2, "seed_base": 0, "n_workers": 1})
     cfg["border"].update({"draws": 20, **border})
     cfg.pop("sweep", None)
     return cfg
