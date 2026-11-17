@@ -1,0 +1,43 @@
+{
+  "n_seeds": 4,
+  "passed": true,
+  "failed_seeds": [],
+  "tolerances": {
+    "bulk": 1e-10,
+    "fields": 5e-08,
+    "channel": 1e-06,
+    "lockin": 1e-09,
+    "noise": 0.02
+  },
+  "worst": {
+    "bulk_only": 1.2909420238987507e-13,
+    "with_fields": 2.5098512052723677e-08,
+    "channel": 1.0434452310378619e-13,
+    "lockin": 1.3653993427577006e-12,
+    "noise_ratio": 0.00379033987770816
+  },
+  "n_nodes": 13,
+  "bulk_max_um": 25.245178252954155,
+  "level0_over_rest": {
+    "mean": 2.8124495475954086e-05,
+    "sd": 1.005601864548991e-06,
+    "probe": 3.07e-05,
+    "within_2_percent": false
+  },
+  "echo_snr_db_for_48p3": 58.4276712118405,
+  "claims": {},
+  "supports": [],
+  "refutes": [],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [],
+    "n_cells": 1,
+    "n_resumed": 0,
+    "n_workers": 30,
+    "blas_threads": 1
+  },
+  "experiment": "E15",
+  "name": "E15_tissue_plumbing",
+  "hash": "176733ce46ed",
+  "reading": "tissue"
+}
