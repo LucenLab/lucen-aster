@@ -123,12 +123,17 @@ class GainField:
         return g_tx[:, 0], g_rx[:, 0]
 
     def d_dx(self, x_um: float) -> tuple:
-        """(dg_tx/dx (M,), dg_rx/dx (Q,)) per um."""
+        """(dg_tx/dx (M,), dg_rx/dx (Q,)) per um. A field built from samples holds its outer
+        values beyond the outer samples (:meth:`on_grid`), so its slope there is zero. Up to 0.5.0
+        it returned the spline's slope at the outer sample: dK/dx then carried a gain slope that
+        K did not have, for every source beyond the outer pilots (found by the mismatch track,
+        tests/test_transfer.py)."""
         if self.samples is not None:
             s = self._splines()
-            if s is None:
+            x0, x1 = self.samples[0][0], self.samples[0][-1]
+            if s is None or not x0 <= float(x_um) <= x1:
                 return np.zeros_like(self.base_tx), np.zeros_like(self.base_rx)
-            xc = float(np.clip(x_um, self.samples[0][0], self.samples[0][-1]))
+            xc = float(x_um)
             return (s[0](xc, 1) + 1j * s[1](xc, 1), s[2](xc, 1) + 1j * s[3](xc, 1))
         return (self.base_tx * self._modulation(self.coef_tx, [x_um], True)[:, 0],
                 self.base_rx * self._modulation(self.coef_rx, [x_um], True)[:, 0])

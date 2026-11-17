@@ -7,7 +7,8 @@ Public APIs take and return pint quantities (invariant 8). Import ``ureg`` and
 ``Q_`` from :mod:`asterism.units`; never build a second registry.
 """
 
-__version__ = "0.5.0"   # 0.5.0: asterism.tissue; a second reading in the ledger; self-calibration scales a sampled field
+__version__ = "0.5.1"   # 0.5.1: a sampled gain field has zero slope beyond its outer samples (it holds its value there)
+                        # 0.5.0: asterism.tissue; a second reading in the ledger; self-calibration scales a sampled field
                         # 0.4.0: kind is a coordinate of the joint refit; the fit stays inside the ROI
                         # 0.3.0: fit -- width held or a coherent free nuisance (edges and blobs were mis-located)
                         # 0.2.0: build step 5 -- validation (held-out, bootstrap, remount), decode basis, E6, E7

@@ -159,10 +159,8 @@ def test_beyond_the_outer_nodes_the_value_is_held_and_its_slope_is_zero():
     assert not np.any(f.d_dx(5000.0)[0]) and not np.any(f.d_dx(-5000.0)[1])
 
 
-@pytest.mark.xfail(strict=True, reason="skull.GainField.d_dx clamps x and returns the spline's slope at the outer sample, "
-                                       "while on_grid / at hold the value there: beyond the outer samples dK/dx carries a "
-                                       "gain slope that K does not have. Reported by track mismatch; not fixed here.")
 def test_a_sampled_gain_field_has_the_slope_of_the_value_it_holds_beyond_its_outer_samples():
+    """Reported by track mismatch as a strict xfail; fixed in 0.5.1 (skull.GainField.d_dx)."""
     x_p = np.array([-10000.0, 0.0, 10000.0])
     g = np.exp(1j * np.outer(x_p / 10000.0, np.arange(1, 5)))            # (3 samples, 4 elements), not constant in x
     f = GainField.from_samples(x_p, g, g)

@@ -22,6 +22,11 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
   gain per element cannot hold a field. Fixed in 0.5.0 (the correction scales the samples;
   `tests/test_selfcal.py`); E10 is rerun and `c83435116b61` is listed in
   `results/SUPERSEDED.yaml`.
+- **A gain field interpolated from pilots had a slope where it holds its value.** Beyond its
+  outer samples `skull.GainField` holds the outer gains (`on_grid`, `at`) but `d_dx` returned the
+  spline's slope at the outer sample, so the fit's dK/dx carried a gain slope that K did not
+  have, for every source beyond the outer pilots (in E10's five-pilot cells, beyond ±24 mm).
+  Found by the mismatch track as a strict xfail; fixed in 0.5.1; E10 is rerun.
 - **`E4_gamma_sensitivity` has no run that matches its config.** Its only run (`62a902982caf`,
   asterism 0.0.3) was made with `estimator.split_guard: true`; the config has resolved to
   `false` since the default changed. Found by `tests/test_run.py`, which now holds every key of
