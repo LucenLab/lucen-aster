@@ -30,8 +30,10 @@ is LINEAR in the column weights. The (M*Q, 1 + n_strip) table of those responses
 once; K, dK/de and d2K/de2 at any offset are one product with a weight vector; and after a null
 the whole family lies in a subspace of at most 1 + n_strip dimensions, which ``row_space``
 hands out in orthonormal coordinates: noise is white there, so a bound or a Monte-Carlo fit
-never touches an (M, Q) matrix again. A 50 um grid over the same rectangle would need a 330 MB
-steering table for the 20 mm border; this needs 68 MB while it builds and 38 MB after.
+never touches an (M, Q) matrix again. A 50 um grid over the patch needs a 330 MB steering
+table; the 20 mm border needs 68 MB while its rows are built and 38 MB after. (At full size the
+two agree: tests/test_border2d.py halves every step, and a uniform 50 um grid through
+Operator2D gave the reference bound of E26 to 9e-5.)
 
 A span of zero length is one row that is not integrated over (as in operator2d.py): with a
 collinear aperture and the strip on the 1-D nodes the border IS the 1-D erf edge
