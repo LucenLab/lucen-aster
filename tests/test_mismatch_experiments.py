@@ -168,13 +168,14 @@ def test_e24_runs_a_miniature_sweep_and_writes_its_table(tmp_path):
     cfg = _cfg(family="sound_speed", step=0, steps=3, span=100.0, calibrate="none",
                centre={"sound_speed": 5e-3, "position_axial": 107.0})
     cfg.update({"name": "E24_test", "experiment": "E24", "supports": [], "run": {"seeds": 2, "seed_base": 1000}})
-    cfg["e24"] = {"estimates": {"sound_speed": 5e-3, "position_axial": 107.0}, "channel": None}
+    cfg["e24"] = {"channel": None}                                    # the estimates are the centres of the ladders
     cfg["sweep"] = {"mismatch.family": ["sound_speed", "position_axial"], "mismatch.step": [0, 1, 2],
                     "mismatch.calibrate": ["none", "pilot"], "estimator.null": ["truth"]}
     m = _run(bm.BODIES["E24"], cfg, tmp_path)
     assert m["supports"] == [] and len(m["cells"]) == 12 and {r["property"] for r in m["rows"]} == {"sound_speed", "position_axial"}
     row = next(r for r in m["rows"] if r["property"] == "position_axial" and r["calibrate"] == "pilot")
     assert set(row) >= {"one_level", "false_0p1", "false_0p1_registered", "one_crb", "eps_r_3p8e-2", "estimate"}
+    assert row["estimate"] == 107.0 and bm.estimates_e24({"e24": {"estimates": {"a": 1.0}}}) == {"a": 1.0}
     text = bm.tolerances_markdown(m)
     assert text.startswith("# Hardware tolerances") and "sound speed" in text and "| property |" in text
     assert "15.6 ps" in text and "pending" in text.lower()                       # timing jitter and drift are listed, not simulated

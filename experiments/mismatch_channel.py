@@ -146,6 +146,7 @@ def channel_rows(cfg: dict) -> list:
                      "threshold": reach(values, res[:, 0], EPS_R_REF),
                      "threshold_off_axis": reach(values, res[:, 1], EPS_R_REF),
                      "threshold_after_screen": reach(values, res[:, 2], EPS_R_REF),
-                     "after_screen": (f"absorbed: eps_r at most {res[:, 2].max():.1e} off axis" if res[:, 2].max() < EPS_R_REF
+                     "after_screen": (f"nothing to absorb: eps_r stays under {EPS_R_REF:g} without it" if res[:, :2].max() < EPS_R_REF
+                                      else f"absorbed: eps_r at most {res[:, 2].max():.1e} off axis" if res[:, 2].max() < EPS_R_REF
                                       else f"not absorbed: eps_r up to {res[:, 2].max():.1e} off axis")})
     return rows

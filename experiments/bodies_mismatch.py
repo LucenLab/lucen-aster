@@ -288,11 +288,21 @@ def absorbs(before: dict, after: dict) -> str:
     return f"yes (x{ratio:.1f})" if ratio >= ABSORB else f"no (x{ratio:.2f})"
 
 
+def estimates_e24(cfg: dict) -> dict:
+    """The first-order estimate per property: ``e24.estimates``, or the centres of the ladders
+    of values (``mismatch.centre``), which are those estimates."""
+    given = (cfg.get("e24", {}) or {}).get("estimates")
+    if given:
+        return dict(given)
+    centre = (cfg.get("mismatch", {}) or {}).get("centre") or {}
+    return {k: v for k, v in centre.items() if not isinstance(v, dict)} if isinstance(centre, dict) else {}
+
+
 def e24_tolerances(cfg, outdir: Path, rng) -> dict:
     """Hardware tolerances (module docstring). Judges no claim; writes tolerances.md beside the metrics."""
     cells, sweep = _sweep(cfg, outdir)
     e24 = cfg.get("e24", {}) or {}
-    rows = rows_e24(cells, dict(e24.get("estimates", {}) or {}))
+    rows = rows_e24(cells, estimates_e24(cfg))
     channel = channel_rows(cfg) if e24.get("channel") else []
     metrics = {"passed": bool(rows) and all(np.isfinite(c["ell_realised_mean"]) for c in cells), "rows": rows,
                "channel_rows": channel, "cells": cells, "claims": {}, "supports": [], "refutes": [],
@@ -334,7 +344,8 @@ def tolerances_markdown(metrics: dict) -> str:
     """docs/tolerances.md from the metrics of an E24 run."""
     rows = metrics["rows"]
     idx = {(r["property"], r["calibrate"], r["null"], float(r["rho_agg_db"])): r for r in rows}
-    props = list(dict.fromkeys(r["property"] for r in rows))
+    seen = {r["property"] for r in rows}
+    props = [p for p in LABELS if p in seen] + sorted(seen - set(LABELS))
     rhos = sorted({float(r["rho_agg_db"]) for r in rows})
     nulls = [n for n in ("truth", "model") if any(r["null"] == n for r in rows)]
     out = ["# Hardware tolerances", "",
@@ -365,7 +376,7 @@ def tolerances_markdown(metrics: dict) -> str:
                     if r is None:
                         continue
                     screen = absorbs(bare["false_0p1"], cal["false_0p1"]) if bare and cal and r is cal else ""
-                    out.append(f"| {label} | {unit} | {r['estimate'] if r['estimate'] is not None else 'n/a'} | {name} | "
+                    out.append(f"| {label} | {unit} | {format(r['estimate'], 'g') if r['estimate'] is not None else 'n/a'} | {name} | "
                                f"{_fmt(r['one_level'])} | {_fmt(r['false_0p1'])} | {_fmt(r['false_0p1_registered'])} | "
                                f"{_fmt(r['one_crb'])} | {_ratio(r['eps_r_3p8e-2'], r['estimate'])} | {screen} | "
                                f"{absorbs(r['false_0p1'], r['false_0p1_registered'])} |")
@@ -387,7 +398,13 @@ def tolerances_markdown(metrics: dict) -> str:
                        f"{cols[1]} | {cols[2]} | {_fmt_reach(r['threshold'])} | {_fmt_reach(r['threshold_off_axis'])} | "
                        f"{r['after_screen']} |")
         out.append("")
-    out += ["## Pending: not simulated", "",
+    out += ["## How to read the false features", "",
+            "A wrong sound speed, centre frequency or focal depth scales the estimator's lateral axis: a feature off "
+            "axis is displaced in proportion to its offset. The strict score counts a true feature displaced by more "
+            "than w/10 as false, and the registration used here removes a rigid offset, not a scale. Where the "
+            "false-feature and one-level columns do not move with the screen although eps_r does, that displacement, "
+            "not the template residue, is what the columns show.", "",
+            "## Pending: not simulated", "",
             "| property | why | conversion |", "| --- | --- | --- |"]
     out += [f"| {name} | {why} | {conv} |" for name, why, conv in PENDING]
     if not metrics.get("channel_rows"):
