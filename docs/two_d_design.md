@@ -162,7 +162,7 @@ Experiment `E14_null_cost_2d` (`experiments/null_cost2d.py`, `configs/experiment
 ## 6. What "the same call surface" means
 
 | 1-D | 2-D sibling |
-|---|---|
+| --- | --- |
 | `forward/operator.py::Operator` | `forward/operator2d.py::Operator2D` |
 | `forward/primitives.py` (`Centroid`, `Scene`, `generate_scene`) | `forward/primitives2d.py` (`Centroid2D`, `Scene2D`, `generate_scene_2d`) |
 | `forward/clutter.py` (`band_modes`, `sample_field`) | `forward/clutter2d.py` |
@@ -178,7 +178,148 @@ added to `base.yaml`.
 
 ## 7. Measured
 
-*(filled in after the runs; see the end of this file)*
+Everything here ran on the Linux box from branch `track/twod`, one BLAS thread per process.
+The E14 figures are a **development run** (`~/work/twod/out/2557e3901c86`, asterism 0.3.0), not
+an official result: the official run is the lead's, after the merge.
+
+### 7.1 Acceptance tests — verified
+
+`tests/test_operator2d.py` (20 tests) and `tests/test_peel2d.py` (14 tests), 12 s together.
+
+- **(a)** The one-row case is the 1-D harness *bit for bit*, not merely to 1e-10: with the
+  128-element collinear aperture, its screen and the 60 mm row at 50 µm, `K`, `dK_dx`, the
+  whitener basis and Π K differ from the 1-D ones by exactly 0, the evidence map by 7e-16
+  (relative), and a peel of the 3-level ladder of `test_peel.py` gives the same three
+  positions at 72 dB (residue stop) and at 48.3 dB (gate) with max |Δx| = 0 µm.
+- **(b)** Band-limited clutter on a patch is nulled to 8e-16 (bar 1e-12). A lone centroid at
+  60 dB, 400 seeds, 32 elements, 20 mm patch: rms/CRB = **0.992 on x, 1.030 on y** (bar 1.10),
+  bias 0.004 and 0.009 µm against a standard error of 0.02.
+- **(c)** On the 50 × 50 grid the matrix-free map equals brute force to 3.7e-9 of the peak and
+  the re-scored peaks to 2e-15; with a leak-extended null (ε_cal 1.9e-3, two iterations, 37 →
+  more than 111 columns) the detection after re-scoring is the brute-force detection at each
+  of three peel steps. The 3.7e-9 is not the scheme's: it is what one pass of the projector
+  leaves of the clutter in the residual (the map uses ⟨E_j, r⟩, brute force ⟨Π E_j, r⟩); a
+  second pass brings the two to 5e-16. See 7.5 on why the clutter is that large.
+- **(d)** The suite ends `260 passed` (226 + 34). `git diff main...HEAD` adds files and two
+  lines to `experiments/library.py`; no existing arithmetic is touched.
+
+### 7.2 The operating point at full size — measured (layout seed 0)
+
+128 elements on the 25.2 mm disc, 20 × 20 mm at 100 µm (4·10⁴ nodes, 37 clutter modes).
+
+- Local width (largest of four cuts): **1323 µm on axis** (cuts 1238–1323; filled disc 1260),
+  1361–1430 µm at the middles of the patch edges, 1468–1510 µm at the corners. Other layouts:
+  1341 and 1396 µm on axis.
+- Sensitivity: −0.8 to −1.0 dB at the edge middles, −1.6 to −1.8 dB at the corners. Sidelobe
+  floor on the cuts: −30 to −38 dB.
+- Cost on a loaded machine: assembling a seed 4.1 s (the whitener is most of it), the
+  coefficient table 3.8 s, an evidence map 0.19 s, a whole 4-level seed 9.2 s.
+
+### 7.3 E14, the null cost — measured; `D1-null-cost-patch` is refuted at the fixed tolerance
+
+Reference cell: 24 aperture draws, ungained. Intervals are 95 % over draws.
+
+| statistic | dB | interval |
+| --- | --- | --- |
+| **patch-averaged cost (judged)** | **0.376** | 0.373 – 0.379 |
+| quoted (D.1) | 0.238 | agrees within ± 0.1: 0.138 – 0.338 |
+| on axis | 0.880 | 0.853 – 0.906 |
+| worst corner / best corner | 0.232 / 0.121 | 0.212 – 0.253 / 0.114 – 0.129 |
+| map: 5 % / median / 95 % / max | 0.082 / 0.333 / 0.818 / 0.923 | |
+| mean of per-node dB; sensitivity-weighted mean | 0.382; 0.394 | |
+
+The measured cost is **0.138 dB above the quoted figure** (the lost power is 8.3 % of a point
+response, not 5.3 %), outside the tolerance by 0.038 dB, twelve half-widths of the interval. The
+mode count alone gives 0.238 dB with the appendix's counts (40.7 of 763), 0.216 dB with the 37
+modes the periodic patch has, and 0.24 / 0.20 / 0.16 dB if the signal count is the measured
+number of eigenvalues of the point-response Gram above 1e-2 / 1e-4 / 1e-8 of the largest (679
+/ 811 / 1002; the largest eigenvalue is 4.6× the even share). Radial profile of the cost, in
+dB at 0.9, 2.7, 4.4, 6.2, 8.0, 9.7, 11.5, 13.3 mm from the axis: 0.86, 0.78, 0.64, 0.48,
+0.31, 0.22, 0.14, 0.11.
+
+One-axis arms (patch-averaged cost; the reference value of each arm is in bold):
+
+| arm | values | patch mean, dB | on axis, dB | note |
+| --- | --- | --- | --- | --- |
+| patch side, mm | 10, 15, **20**, 30, 40 | 0.566, 0.479, **0.376**, 0.328, 0.320 | 0.77, 0.83, 0.88, 1.21, 1.63 | worst corner 0.07, 0.12, 0.23, 1.31, 5.74; formula 0.238 at every size |
+| k_c, cycles/mm | 0.09, 0.135, **0.18**, 0.27, 0.36 | 0.094, 0.214, **0.376**, 1.015, 1.777 | 0.25, 0.53, 0.88, 2.16, 3.68 | 1.81, 1.77, 1.74, 1.72, 1.73 × the formula with the grid's count |
+| elements | 32, 64, **128**, 256 | 0.693, 0.434, **0.376**, 0.359 | 1.20, 0.93, 0.88, 0.87 | minus the pair floor (0.316, 0.078, 0.020, 0.005): 0.377, 0.356, 0.356, 0.354 |
+| aperture | **disc**, square | **0.376**, 0.343 | 0.88, 0.69 | |
+| element gains | **none**, log-normal 0.3 | **0.376**, 0.387 | 0.88, 0.89 | |
+| quadrature, µm | 200, **100** | 0.376, **0.376** | 0.879, 0.880 | converged |
+
+Every variant of the 20 mm cell — the other two averages, the gained aperture, the square
+aperture, 256 elements — is above 0.338 dB.
+
+### 7.4 E14, the ladder — measured (32 scenes; judges nothing)
+
+5 levels, γ = 0.5, gate 14 dB, greedy peel, 8 seeds per ρ, the full-size operating point.
+
+| ρ_agg, dB | 20 | 26 | 32 | 38 |
+| --- | --- | --- | --- | --- |
+| mean depth (sd) | 1.50 (0.53) | 2.38 (0.52) | 3.50 (0.53) | 4.25 (0.46) |
+| expected at 6.02 dB per level | 1.5 | 2.5 | 3.5 | 4.5 |
+| expected at 12.04 dB per level | 1.0 | 1.5 | 2.0 | 2.5 |
+
+The slope of mean depth on ρ gives **6.40 dB per level** (seed-bootstrap interval 5.78–8.00):
+the 1-D rate carries over and 12.04 dB is excluded. The primary estimator of the 1-D runs
+(50 % crossings per level) is inconclusive here by its own rule (two crossings; it needs
+three). The quarter level missing at 38 dB is the gate: of the eight level-4 sources, three
+are under it, two are stopped by the isolation rule at 14.5 and 14.6 dB, one is found 238 µm
+from the truth (2-D bound 117 µm; w/10 is 132 µm) and two are correct. Over the 32 scenes the
+isolation rule stops the peel four times, always on a source at 14.3–15.0 dB (expected in
+section 3), and all three "false features" are true sources located 153–238 µm off at
+14–15 dB; there is no spurious detection. Located peels sit at rms error / CRB of 1.20 (x)
+and 0.86 (y), n = 93.
+
+### 7.5 Where the expectations of sections 2–3 failed, and one that needs the owner
+
+- **The patch mean.** Expected 0.22–0.26 dB from the cone of specular midpoints; measured
+  0.376. The cone is there — 0.88 dB on axis against 0.82 expected (square: 0.69 against 0.64),
+  falling outward — but the measured profile sits a roughly uniform 0.10–0.18 dB above it and
+  does not reach zero at the corners (0.12–0.23 dB against 0.02). The independent review's
+  reduced probe is confirmed instead: 0.38–0.42 dB patch-averaged and 0.83–0.90 dB on axis.
+- **The patch size.** Expected to fall as 1/area beyond the aperture's footprint (0.10 dB at
+  30 mm, 0.06 at 40 mm); measured 0.33 and 0.32, with the on-axis cost *rising* with the patch
+  (0.77 → 1.63 dB) and the corners of the 40 mm patch at 5 dB. The formula's independence of
+  the area is not what is measured either (0.57 dB at 10 mm, 0.32 at 40 mm).
+- **Confirmed:** the sparse-aperture floor (N_c over the distinct Tx–Rx pairs) accounts for the
+  whole dependence on the element count; the cost scales with k_c as the mode count does, at
+  1.7–1.8 × its value; the ladder; the frequency of isolation stops.
+- **The clutter is 140 dB above the level-0 source in the raw matrix** (measured, every
+  seed), against 68 dB in 1-D (measured: 64–72 dB over eight draws). The 72 dB between them is
+  the convention, not physics: the clutter is a displacement *density* integrated over the
+  patch in µm², a centroid's 12 nm is a strength, and a second dimension multiplies the
+  specular zone by another √(λz/2) = 3 924 µm. With an exact null this costs only round-off
+  (7.1 c). It makes every 2-D experiment with ε_cal > 0 meaningless until the owner says how
+  an 8 nm clutter and a 12 nm source are to be compared on a patch: by the 1-D scaling (leak
+  ≈ ε × clutter) a 1.9e-3 gain error would leak clutter some 85 dB above the source
+  (expected, not measured).
+
+### 7.6 Exploratory, after the run — not part of E14
+
+Two questions put to the loss map afterwards (`experiments/probes/null_cost2d_probe.py`, one
+aperture layout unless stated, 200 µm quadrature). They say how to read 7.3, and neither was
+fixed in advance.
+
+- *Which null directions carry the cost.* On the 20 mm patch the 37 clutter responses are
+  well conditioned (singular values 1 to 0.2 of the largest): no weak direction is involved,
+  and dropping the three weakest moves the patch mean from 0.368 to 0.354 dB. On the 40 mm
+  patch the 161 singular values decay continuously to 3e-5; nulling only those above 0.3 /
+  0.1 / 0.01 of the largest (41 / 62 / 106 directions) costs 0.12 / 0.15 / 0.23 dB patch-averaged
+  and 0.02 / 0.04 / 0.10 dB at a corner, against 0.32 and 4.7 dB for all 161. The cost of a
+  large patch is therefore the cost of nulling directions the clutter barely excites — which
+  the hard projector must do while the clutter is 140 dB above the source.
+- *Is 0.376 dB an artefact of the clutter field's sharp edge at the patch boundary?* No. With
+  the 37 modes tapered to zero over the outer 1 / 2 / 4 mm of the 20 mm patch (raised cosine,
+  six draws) the cost at the corners and edge middles falls from 0.17 and 0.27 dB to 0.02 dB
+  — so those *were* the edge — but the patch mean goes to 0.394 / 0.402 / 0.417 dB (untapered
+  0.376 ± 0.005) and the on-axis cost to 0.87 / 0.90 / 0.97 dB (0.85): the taper moves the
+  loss inward, it does not remove it. On the 40 mm patch the same tapers take the corner from
+  5.2 dB to 2.1 / 0.24 / 0.17 dB and leave the patch mean at 0.35 / 0.33 / 0.33 dB (0.325)
+  and the on-axis cost at 1.5–1.6 dB. Why the specular-cone estimate of section 2 is a third
+  too low off axis is not established (it is paraxial; the patch reaches 30° off the
+  aperture's edge).
 
 ## 8. Stage 2 — edges of finite length: what it needs
 

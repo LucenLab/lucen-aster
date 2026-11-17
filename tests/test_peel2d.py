@@ -280,5 +280,8 @@ def test_e14_judges_the_patch_mean_by_the_fixed_tolerance(tmp_path):
     silent = EXPERIMENTS["E14"]({**cfg, "supports": []}, tmp_path / "b", None)
     assert silent["claims"] == {} and silent["supports"] == [] and silent["refutes"] == []
     assert silent["reference"]["mean_db"] == ref["mean_db"]
+    # invariant 9 on the patch: a second run, into another root, repeats every number bit for bit
+    assert [(r["ell"], r["mean_abs_error_um"]) for r in silent["ladder"]["rows"]] == \
+           [(r["ell"], r["mean_abs_error_um"]) for r in lad["rows"]]
     with pytest.raises(ValueError, match="geometry.dim"):
         EXPERIMENTS["E14"]({**cfg, "geometry": {"dim": 1}}, tmp_path / "c", None)
