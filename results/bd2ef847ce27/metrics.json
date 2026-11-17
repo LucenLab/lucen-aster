@@ -1,0 +1,960 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "hash": "6a851f6c1a8f",
+      "n_seeds": 12,
+      "ell_realised_mean": 5.833333333333333,
+      "ell_realised_sd": 0.3892494720807615,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        5,
+        6,
+        6,
+        5
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 23.15153809652876,
+      "mean_null_loss_db_level0": -1.1946305057929862,
+      "case": "centroid_greedy_48",
+      "false_features_per_seed": 0.16666666666666666,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 0.9722222222222222,
+          "rms_um": 28.947686413468354,
+          "crb_um": 27.046258955871743,
+          "rms_over_crb": 1.0703027897758042
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 0.648577305666663
+    },
+    {
+      "hash": "3bfd0d901bf3",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "residue: candidate within 3w of an accepted feature (split guard off)"
+      ],
+      "mean_abs_error_um": 6.295005478658106,
+      "mean_null_loss_db_level0": -1.1946305057929862,
+      "case": "centroid_greedy_72",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 1.0,
+          "rms_um": 9.517429242190733,
+          "crb_um": 1.9844319310926428,
+          "rms_over_crb": 4.796047217880821
+        }
+      },
+      "stop_counts": {
+        "residue: candidate within 3w of an accepted feature (split guard off)": 12
+      },
+      "seconds_per_seed": 0.7270619096666641
+    },
+    {
+      "hash": "104690479945",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 1.3427712652412918,
+      "mean_null_loss_db_level0": -1.1946305057929862,
+      "case": "centroid_refit_72",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 1.0,
+          "rms_um": 2.831738371587005,
+          "crb_um": 1.9831746305026319,
+          "rms_over_crb": 1.4278815027344849
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 1.6142255927500055
+    },
+    {
+      "hash": "ba9c5de343fd",
+      "n_seeds": 12,
+      "ell_realised_mean": 5.083333333333333,
+      "ell_realised_sd": 1.164500152881315,
+      "ell_realised": [
+        6,
+        5,
+        5,
+        3,
+        6,
+        6,
+        6,
+        4,
+        5,
+        6,
+        6,
+        3
+      ],
+      "ceiling_hit_fraction": 0.08333333333333333,
+      "n_levels": 6,
+      "stop_reasons": [
+        "ell_max",
+        "gate",
+        "guard: 5 consecutive rejections"
+      ],
+      "mean_abs_error_um": 498.279192594017,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_greedy_48",
+      "false_features_per_seed": 0.75,
+      "false_features": [
+        0,
+        0,
+        0,
+        1,
+        6,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "peels_per_seed": 5.833333333333333,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 0.8461538461538461,
+          "rms_um": 43.27120063557182,
+          "crb_um": 86.8914823313594,
+          "rms_over_crb": 0.4979912814763331
+        },
+        "boundary": {
+          "n": 19,
+          "located": 0.631578947368421,
+          "rms_um": 40.23895200535197,
+          "crb_um": 43.65965928874928,
+          "rms_over_crb": 0.9216506189209132
+        },
+        "centroid": {
+          "n": 27,
+          "located": 1.0,
+          "rms_um": 29.153931461679807,
+          "crb_um": 29.260218714970602,
+          "rms_over_crb": 0.9963675167870015
+        }
+      },
+      "stop_counts": {
+        "ell_max": 1,
+        "gate": 10,
+        "guard: 5 consecutive rejections": 1
+      },
+      "seconds_per_seed": 2.505279471250001
+    },
+    {
+      "hash": "dab2a51240b1",
+      "n_seeds": 12,
+      "ell_realised_mean": 5.583333333333333,
+      "ell_realised_sd": 0.7929614610987591,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        4,
+        6,
+        6,
+        6,
+        5,
+        6,
+        6,
+        4
+      ],
+      "ceiling_hit_fraction": 0.75,
+      "n_levels": 6,
+      "stop_reasons": [
+        "ell_max",
+        "guard: 5 consecutive rejections"
+      ],
+      "mean_abs_error_um": 1278.6577607763777,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_greedy_72",
+      "false_features_per_seed": 5.25,
+      "false_features": [
+        6,
+        3,
+        5,
+        4,
+        6,
+        6,
+        6,
+        6,
+        5,
+        6,
+        3,
+        7
+      ],
+      "peels_per_seed": 11.333333333333334,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 1.0,
+          "rms_um": 20.32154005836428,
+          "crb_um": 9.995723028717837,
+          "rms_over_crb": 2.033023524159307
+        },
+        "boundary": {
+          "n": 19,
+          "located": 0.9473684210526315,
+          "rms_um": 33.718491375915946,
+          "crb_um": 13.846965560401287,
+          "rms_over_crb": 2.435081623394951
+        },
+        "centroid": {
+          "n": 27,
+          "located": 1.0,
+          "rms_um": 6.711236645582559,
+          "crb_um": 12.095819360159794,
+          "rms_over_crb": 0.5548393577774048
+        }
+      },
+      "stop_counts": {
+        "ell_max": 9,
+        "guard: 5 consecutive rejections": 3
+      },
+      "seconds_per_seed": 12.371331424750002
+    },
+    {
+      "hash": "3d88dd341718",
+      "n_seeds": 12,
+      "ell_realised_mean": 5.0,
+      "ell_realised_sd": 1.1281521496355325,
+      "ell_realised": [
+        6,
+        5,
+        5,
+        3,
+        6,
+        6,
+        6,
+        4,
+        5,
+        5,
+        6,
+        3
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 24.125651747544207,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_refit_48",
+      "false_features_per_seed": 0.08333333333333333,
+      "false_features": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 5.083333333333333,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 0.8076923076923077,
+          "rms_um": 41.20291900489453,
+          "crb_um": 55.116825991168035,
+          "rms_over_crb": 0.747556091337642
+        },
+        "boundary": {
+          "n": 19,
+          "located": 0.631578947368421,
+          "rms_um": 27.471711737512845,
+          "crb_um": 43.70718082042687,
+          "rms_over_crb": 0.6285400069700615
+        },
+        "centroid": {
+          "n": 27,
+          "located": 1.0,
+          "rms_um": 28.32938282233996,
+          "crb_um": 29.26058061173122,
+          "rms_over_crb": 0.9681756899581847
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 4.174739018833343
+    },
+    {
+      "hash": "c9e0a5fc3e45",
+      "n_seeds": 12,
+      "ell_realised_mean": 5.916666666666667,
+      "ell_realised_sd": 0.2886751345948129,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 10.68769646146418,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_refit_60",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 5.916666666666667,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 1.0,
+          "rms_um": 27.626532949872004,
+          "crb_um": 39.23017568020735,
+          "rms_over_crb": 0.7042163964565245
+        },
+        "boundary": {
+          "n": 19,
+          "located": 0.9473684210526315,
+          "rms_um": 22.328606304550473,
+          "crb_um": 30.38717856339351,
+          "rms_over_crb": 0.7348035375501776
+        },
+        "centroid": {
+          "n": 27,
+          "located": 1.0,
+          "rms_um": 6.205730972366811,
+          "crb_um": 7.644564217426186,
+          "rms_over_crb": 0.8117834837753761
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 5.051335819916666
+    },
+    {
+      "hash": "f254da06f579",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 3.826860626889745,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_refit_72",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 1.0,
+          "rms_um": 6.716860261902335,
+          "crb_um": 9.998836277700903,
+          "rms_over_crb": 0.6717642008882644
+        },
+        "boundary": {
+          "n": 19,
+          "located": 1.0,
+          "rms_um": 20.448285018747526,
+          "crb_um": 13.15620987377096,
+          "rms_over_crb": 1.5542686848979586
+        },
+        "centroid": {
+          "n": 27,
+          "located": 1.0,
+          "rms_um": 1.5464114463398828,
+          "crb_um": 1.9321908403903856,
+          "rms_over_crb": 0.8003409466672771
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 5.419904312749999
+    },
+    {
+      "hash": "9c6cea45c310",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "oracle: all levels"
+      ],
+      "mean_abs_error_um": 3.8262098459326586,
+      "mean_null_loss_db_level0": -3.334548574823415,
+      "case": "mixed_oracle_72",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "blob": {
+          "n": 26,
+          "located": 1.0,
+          "rms_um": 6.720704486806821,
+          "crb_um": 9.998748398398734,
+          "rms_over_crb": 0.6721545756550009
+        },
+        "boundary": {
+          "n": 19,
+          "located": 1.0,
+          "rms_um": 20.45309244642854,
+          "crb_um": 13.156607520516324,
+          "rms_over_crb": 1.5545871087614436
+        },
+        "centroid": {
+          "n": 27,
+          "located": 1.0,
+          "rms_um": 1.547142211801076,
+          "crb_um": 1.9321914739585249,
+          "rms_over_crb": 0.8007188897440948
+        }
+      },
+      "stop_counts": {
+        "oracle: all levels": 12
+      },
+      "seconds_per_seed": 1.3567140199166658
+    },
+    {
+      "hash": "183edb066b0a",
+      "n_seeds": 12,
+      "ell_realised_mean": 10.083333333333334,
+      "ell_realised_sd": 0.28867513459481287,
+      "ell_realised": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        11,
+        10,
+        10,
+        10,
+        10
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 12,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 13.028257093212718,
+      "mean_null_loss_db_level0": -0.7488108005196964,
+      "case": "helmet_refit_72",
+      "false_features_per_seed": 0.08333333333333333,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 10.166666666666666,
+      "kinds": {
+        "centroid": {
+          "n": 144,
+          "located": 0.8402777777777778,
+          "rms_um": 6.723577863981468,
+          "crb_um": 6.395482851844299,
+          "rms_over_crb": 1.0513010541561463
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 17.980920991416667
+    },
+    {
+      "hash": "4aed652504a0",
+      "n_seeds": 12,
+      "ell_realised_mean": 12.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 12,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 1.1759184723224119,
+      "mean_null_loss_db_level0": -0.7488108005196964,
+      "case": "helmet_refit_90",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 12.0,
+      "kinds": {
+        "centroid": {
+          "n": 144,
+          "located": 1.0,
+          "rms_um": 3.182405056658266,
+          "crb_um": 2.7475215627657628,
+          "rms_over_crb": 1.15828210405553
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 24.951322041333327
+    },
+    {
+      "hash": "2e6e2be31fea",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 1.097230812656616,
+      "mean_null_loss_db_level0": -1.386483598465338,
+      "case": "leak_eps_0p0019",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 1.0,
+          "rms_um": 2.039066233003862,
+          "crb_um": 2.034308522158074,
+          "rms_over_crb": 1.0023387361326792
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 33.19508997266666
+    },
+    {
+      "hash": "dee4ce379542",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.08333333333333333,
+      "n_levels": 6,
+      "stop_reasons": [
+        "ell_max",
+        "gate"
+      ],
+      "mean_abs_error_um": 429.3809407017934,
+      "mean_null_loss_db_level0": -1.3855909705314629,
+      "case": "leak_eps_0p01",
+      "false_features_per_seed": 0.9166666666666666,
+      "false_features": [
+        1,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        6
+      ],
+      "peels_per_seed": 6.916666666666667,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 1.0,
+          "rms_um": 8.834483524416672,
+          "crb_um": 2.0503594479696328,
+          "rms_over_crb": 4.30874866022395
+        }
+      },
+      "stop_counts": {
+        "ell_max": 1,
+        "gate": 11
+      },
+      "seconds_per_seed": 33.36295409233333
+    },
+    {
+      "hash": "ce2d88837096",
+      "n_seeds": 12,
+      "ell_realised_mean": 0.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 0,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": NaN,
+      "mean_null_loss_db_level0": NaN,
+      "case": "empty_14",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 0.0,
+      "kinds": {},
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 0.8384811280833304
+    },
+    {
+      "hash": "87a17cf19978",
+      "n_seeds": 12,
+      "ell_realised_mean": 6.0,
+      "ell_realised_sd": 0.0,
+      "ell_realised": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "ceiling_hit_fraction": 0.0,
+      "n_levels": 6,
+      "stop_reasons": [
+        "gate"
+      ],
+      "mean_abs_error_um": 2.9964203244521093,
+      "mean_null_loss_db_level0": -1.4565430586273935,
+      "case": "separation_1w",
+      "false_features_per_seed": 0.0,
+      "false_features": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peels_per_seed": 6.0,
+      "kinds": {
+        "centroid": {
+          "n": 72,
+          "located": 1.0,
+          "rms_um": 5.539611960527609,
+          "crb_um": 5.765677778237672,
+          "rms_over_crb": 0.9607911114000613
+        }
+      },
+      "stop_counts": {
+        "gate": 12
+      },
+      "seconds_per_seed": 3.072193466083334
+    }
+  ],
+  "claims": {},
+  "supports": [],
+  "refutes": [],
+  "violation_allowed": true,
+  "sweep": {
+    "swept": [
+      "scorecard.case"
+    ],
+    "n_cells": 15,
+    "n_resumed": 0,
+    "n_workers": 30,
+    "blas_threads": 1
+  },
+  "experiment": "S0",
+  "name": "S0_scorecard",
+  "hash": "bd2ef847ce27"
+}
