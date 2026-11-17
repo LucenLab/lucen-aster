@@ -10,9 +10,10 @@ random sparse aperture it lands near -12 dB, and spec 5 argues it governs
 peel depth more tightly than SNR does, because every primitive not yet
 peeled leaks its sidelobes into every fit (spec 4.3).
 
-``k_support`` is reported from the formula 2NA/lam until E1 fixes a measured
-definition; ``k_support_measured`` is None until then. That is deliberate:
-a half-measured number is worse than a labelled formula.
+``k_support`` is the formula 2NA/lam. E1 is built and adopted no measured
+definition (it reports the same formula as ``k_max_cpmm``), so
+``k_support_measured`` is None. That is deliberate: a half-measured number
+is worse than a labelled formula.
 """
 
 from __future__ import annotations
@@ -33,8 +34,8 @@ class PSFReport:
     w_paraxial: Quantity                  # 0.51 lam / 2NA -- cross-check only
     paraxial_discrepancy: float           # w_2way / w_paraxial
     sidelobe_floor_db: float              # max beyond 3 w_2way, amplitude dB re mainlobe
-    k_support: Quantity                   # 2NA/lam (formula) until E1 defines measured
-    k_support_measured: Quantity | None
+    k_support: Quantity                   # 2NA/lam (the formula; no measured definition was adopted)
+    k_support_measured: Quantity | None   # always None
     profile: np.ndarray                   # normalised |two-way response| on grid
     grid: Quantity                        # lateral grid [length]
 

@@ -3,10 +3,10 @@
  1 rank-1 annihilation        test_rank1_annihilation.py
  2 scene separation           test_scene_separation.py
  3 projection consistency     test_projection_consistency.py
- 4 residue orthogonality      here (measurement) + xfail (post-fit)
+ 4 residue orthogonality      here (the measure itself, and the residual after a real fit)
  5 CRB attainment             test_crb.py
  6 SNR definition             here
- 7 clutter band limit         here (xfail until step 2)
+ 7 clutter band limit         here (the scatterer counter-example is in test_clutter.py)
  8 units                      test_units.py
  9 determinism                test_reproducibility.py
 10 no tuning path             here

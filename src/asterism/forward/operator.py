@@ -23,7 +23,12 @@ NO DC column -- the k = 0 clutter mode nulls B exactly, and a zero column after
 Pi_perp hands QR an arbitrary direction -- and NOT the M+Q per-element gain
 directions: for a rank-1 K, dK/dx = diag(s) K + K diag(t) lies entirely in
 their span, so projecting them out annihilates the position information.
-Operator nuisance enters as an eps_cal-weighted Schur term at build step 4.
+Operator nuisance (the appendix's "Schur complement on eta") is handled on the
+clutter side instead: whiten.extend_with_leak extends the null with the gain
+directions of the data's own clutter estimate, and the peel can add those of
+each accepted source (estimator.project_accepted_gains, measured by E5_schur).
+The eps_cal-weighted term on the signal side was dropped at the step-4 design
+review, with a measured reason (docs/PLAN.md).
 """
 
 from __future__ import annotations

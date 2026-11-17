@@ -13,7 +13,8 @@ __version__ = "0.4.0"   # 0.4.0: kind is a coordinate of the joint refit; the fi
                         # 0.1.1: step-4 fixes -- E5 variant/refit, residue re-detection, listed claims only, sweep inheritance
                         # 0.1.0: build step 4 -- leak projection, refit, split guard, smooth screen, calibration
 
-# Build-order step at which each subpackage becomes real (spec section 8).
+# Build-order step at which each subpackage was built (spec section 8). All six steps are
+# done (docs/PLAN.md): the table records the order, it no longer says what is missing.
 BUILD_ORDER = {
     "units": 1, "constants": 1, "geometry": 1, "forward.steering": 1, "forward.psf": 1,
     "forward.clutter": 2, "forward.skull": 2, "forward.noise": 2,
@@ -26,7 +27,9 @@ BUILD_ORDER = {
 
 
 class NotBuiltYet(NotImplementedError):
-    """Raised by every stub. ``step`` is the spec section 8 build-order step."""
+    """What a stub raised while the package was being built; ``step`` is the spec section 8
+    build-order step. No stub is left to raise it. Kept because experiments/run.py still
+    turns it into exit code 2."""
 
     def __init__(self, what: str, step: int):
         self.step = step
