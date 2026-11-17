@@ -64,3 +64,150 @@ def test_a_thin_screen_basis_says_which_element_and_point_a_row_is():
     D = b.design(X[:3]).toarray()
     coef = np.arange(b.n_functions, dtype=float)
     assert np.allclose((D @ coef).reshape(24, 3), b.evaluate(coef, X[:3]))           # row = element * n_points + point
+
+
+# ---- the fit --------------------------------------------------------------------------------------
+# Tolerances fixed before fit_field existed. "About sqrt(P)": the error of the fitted field over
+# the single-pilot error is within a quarter of 1 / sqrt(P), averaged over NOISE_SEEDS draws. A
+# thin screen "is recovered" when, noise-free, the field between the pilots is within 2e-2 of
+# the truth in the two-way matrix and five times closer to it than the one screen the pilots
+# average to.
+
+P_X = np.array([-24000.0, -12000.0, 0.0, 12000.0, 24000.0])      # five pilots: the centres of five equal cells of 60 mm
+BETWEEN = np.array([-18000.0, -6000.0, 6000.0, 18000.0])
+NOISE_SEEDS = 8
+SQRT_P_BAND = 0.25
+RECOVERED = 2e-2
+
+
+def harness(n=32):
+    from helpers import make_operator
+
+    op0 = make_operator(n=n, gains=False)
+    return op0, np.asarray(op0.aperture_tx.positions.to("um").magnitude[:, 0])
+
+
+def pilot_solves(op0, op_true, sigma_rel: float, rng) -> list:
+    """What the pilot loop hands over: one rank-1 gain solve per pilot from its differenced block
+    (the pilot through the true field, plus white noise of ``sigma_rel`` times the block's rms)."""
+    from asterism.calibration.solve import solve_gains
+    from asterism.forward.primitives import Centroid
+    from asterism.units import Q_
+
+    out = []
+    for x in P_X:
+        pilot = Centroid(Q_(float(x), "um"), 1.0 + 0j, -1)
+        D = op_true.K(pilot)
+        s = sigma_rel * np.linalg.norm(D) / np.sqrt(D.size)
+        noise = s * (rng.normal(size=D.shape) + 1j * rng.normal(size=D.shape)) / np.sqrt(2.0)
+        out.append(solve_gains(D + noise, 1.0 + 0j, op0.K(pilot)))
+    return out
+
+
+def flat_truth(op0, seed=1):
+    from asterism.forward.skull import sample_screen
+
+    sc = sample_screen(1, op0.shape[0], op0.shape[1], 0.3, np.random.default_rng(seed))
+    return op0.with_gains(sc.gain_tx[0], sc.gain_rx[0])
+
+
+def bases(op0, el):
+    return {"spline": SplineBasis(float(op0.grid[0]), float(op0.grid[-1]), 1e9),
+            "screen": ThinScreenBasis.over(el, 40000.0, 8000.0, (op0.grid[0], op0.grid[-1]), 1000.0, per_element=True)}
+
+
+def error_at(op0, fit, op_true, xs) -> float:
+    from asterism.calibration.residual import model_residue
+
+    op = op0.with_gains(fit.field)
+    return float(np.mean([model_residue(op, op_true, float(x)) for x in xs]))
+
+
+def test_five_equal_noise_free_pilots_return_one_screen():
+    from asterism.calibration.fieldfit import fit_field
+    from asterism.forward.transfer import TransferField
+
+    op0, el = harness()
+    op_true = flat_truth(op0)
+    solves = pilot_solves(op0, op_true, 0.0, np.random.default_rng(0))
+    for name, basis in bases(op0, el).items():
+        fit = fit_field(solves, P_X, basis, nodes_um=op0.grid[::20])
+        assert isinstance(fit.field, TransferField)
+        t_tx, t_rx = fit.field.table
+        assert np.max(np.abs(t_tx - t_tx[:, :1])) < 1e-10 * np.max(np.abs(t_tx)), name      # the same gain at every node
+        assert np.max(np.abs(t_rx - t_rx[:, :1])) < 1e-10 * np.max(np.abs(t_rx)), name
+        assert error_at(op0, fit, op_true, [-29000.0, -7000.0, 0.0, 13000.0]) < 1e-9, name   # and it is the true screen
+        assert fit.eps < 1e-12                                                                # nothing varies: nothing is fitted
+
+
+def test_noisy_pilots_on_a_flat_screen_average_and_are_not_interpolated():
+    from asterism.calibration.fieldfit import fit_field
+    from asterism.calibration.residual import model_residue
+    from asterism.forward.skull import GainField
+
+    op0, el = harness()
+    op_true = flat_truth(op0)
+    single, interp, field = [], [], {"spline": [], "screen": []}
+    for seed in range(NOISE_SEEDS):
+        solves = pilot_solves(op0, op_true, 0.02 * np.sqrt(op0.shape[0] * op0.shape[1]) / 8.0, np.random.default_rng(seed))
+        single.append(np.mean([model_residue(op0.with_gains(s.g_tx, s.g_rx), op_true, 0.0) for s in solves]))
+        joined = GainField.from_samples(P_X, np.stack([s.g_tx for s in solves]), np.stack([s.g_rx for s in solves]))
+        interp.append(np.mean([model_residue(op0.with_gains(joined), op_true, float(x)) for x in BETWEEN]))
+        for name, basis in bases(op0, el).items():
+            field[name].append(error_at(op0, fit_field(solves, P_X, basis, nodes_um=op0.grid[::20]), op_true, BETWEEN))
+    e1 = float(np.mean(single))
+    assert 5e-3 < e1 < 5e-2                                        # the pilot error of the chain, about 2e-2
+    for name, values in field.items():
+        ratio = float(np.mean(values)) / e1
+        assert abs(ratio * np.sqrt(P_X.size) - 1.0) < SQRT_P_BAND, (name, ratio)
+        assert np.mean(values) < 0.6 * np.mean(interp), name       # interpolation passes each pilot's noise through
+
+
+def test_a_spline_basis_with_as_many_functions_as_pilots_is_refused():
+    from asterism.calibration.fieldfit import fit_field
+
+    op0, el = harness()
+    solves = pilot_solves(op0, flat_truth(op0), 0.0, np.random.default_rng(0))
+    with pytest.raises(ValueError, match="interpolat"):
+        fit_field(solves, P_X, SplineBasis(float(op0.grid[0]), float(op0.grid[-1]), 30000.0), nodes_um=op0.grid[::20])
+
+
+def test_a_thin_screen_truth_is_recovered_between_the_pilots():
+    from asterism.calibration.fieldfit import fit_field
+    from asterism.forward.transfer import TransferField
+    from asterism.fullwave.skull import smooth_random
+    from asterism.units import Q_
+
+    op0, el = harness()
+    truth = ThinScreenBasis.over(el, 40000.0, 8000.0, (op0.grid[0], op0.grid[-1]), 1000.0)
+    rng = np.random.default_rng(5)
+    nodes = op0.grid[::4]
+    u = truth.crossing(nodes)
+    flat = Q_(u.reshape(-1), "um")
+    h = np.exp(0.1 * smooth_random(flat, Q_(4.0, "mm"), rng) + 0.4j * smooth_random(flat, Q_(4.0, "mm"), rng)).reshape(u.shape)
+    op_true = op0.with_gains(TransferField.from_table(nodes, h))
+    solves = pilot_solves(op0, op_true, 0.0, np.random.default_rng(0))
+    fit = fit_field(solves, P_X, truth, nodes_um=nodes)
+    one_screen = fit_field(solves, P_X, SplineBasis(float(op0.grid[0]), float(op0.grid[-1]), 1e9), nodes_um=nodes)
+    err = error_at(op0, fit, op_true, BETWEEN)
+    assert err < RECOVERED
+    assert err < 0.2 * error_at(op0, one_screen, op_true, BETWEEN) or error_at(op0, one_screen, op_true, BETWEEN) < RECOVERED
+    assert fit.eps > 0.05                                           # it found a field that varies
+    assert fit.n_unknowns == 1 + truth.n_functions                  # a mean and the screen: no gain per element
+
+
+def test_a_reference_field_is_divided_out_and_put_back():
+    from asterism.calibration.fieldfit import fit_field
+    from asterism.forward.transfer import TransferField
+
+    op0, el = harness()
+    nodes = op0.grid[::4]
+    plate = TransferField.from_table(nodes, np.exp(1j * 3e-8 * (nodes[None, :] - el[:, None]) ** 2))
+    flat = flat_truth(op0)
+    op_true = op0.with_gains(plate.compose(flat.gain_tx, flat.gain_rx))
+    solves = pilot_solves(op0, op_true, 0.0, np.random.default_rng(0))
+    basis = SplineBasis(float(op0.grid[0]), float(op0.grid[-1]), 1e9)
+    with_ref = fit_field(solves, P_X, basis, nodes_um=nodes, reference=plate)
+    without = fit_field(solves, P_X, basis, nodes_um=nodes)
+    assert error_at(op0, with_ref, op_true, BETWEEN) < 1e-8          # a screen on the plate, exactly
+    assert error_at(op0, without, op_true, BETWEEN) > 1e-2            # a cubic in x is not a plate

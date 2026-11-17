@@ -54,7 +54,8 @@ def test_the_config_runs_skull_by_model_by_null_by_snr_under_the_tissue_reading(
     assert {c["noise.rho_agg_db"] for c in cells} == {48.3, 60.0, 72.0}
     models = {c["fullwave.model"] for c in cells}
     assert {"M0", "M1", "M2", "M5"} <= models and any(m.startswith("M3_") for m in models) and any(m.startswith("M4_") for m in models)
-    assert [list(c) for c in cfg["sweep"]["fullwave.case"]] == [["slab", 4.0], ["smooth", 4.0], ["layered", 2.5], ["layered", 4.0], ["layered", 6.5]]
+    assert [list(c) for c in cfg["sweep"]["fullwave.case"]] == [["slab", 4.0], ["smooth", 4.0], ["layered", 4.0]]
+    assert cfg["estimator"]["ell_max"] == 8 and cfg["scene"]["n_levels"] == 4
     assert ss.LONE_RMS_OVER_CRB == 1.10 and ss.DEPTH_MARGIN == 0.5 and ss.FALSE_MARGIN == 0.2
 
 

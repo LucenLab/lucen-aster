@@ -4,8 +4,9 @@
 # steering times the skull's transfer table (asterism.fullwave.tabulate); the estimator
 # (experiments/ladder.py: peel with the joint refit) is handed a calibration model of E20,
 # fitted to the true table, as its operator. A model's error is what it cannot represent.
-#   fullwave.case      the skull: [kind, thickness in mm]. Five: the flat slab and the smooth
-#                      skull at 4 mm, the rough skull at 2.5 / 4 / 6.5 mm
+#   fullwave.case      the skull: [kind, thickness in mm]. The three kinds at 4 mm: the flat slab
+#                      (the control: M2 and M4p hold it exactly), the smooth skull, the rough one.
+#                      The rough skull at 2.5 and 6.5 mm is left out for run time (E20 has them)
 #   fullwave.model     M0 free space | M1 one screen | M2 one screen on the nominal plate |
 #                      M3_<s>mm a spline per element | M4_<n> thin screens | M4p_<n> thin screens
 #                      on the plate (not in the brief's list) | M5 the table itself
@@ -19,7 +20,7 @@
 # FIXED BEFORE THE RUN (the brief):
 #   1. With M5 a lone source's rms error over its CRB is within 1.10 and no false feature
 #      appears. Judged on the lone-source cells pooled (scene.n_levels 1, model M5, every skull,
-#      null and SNR: 30 cells of 16 seeds; one cell's rms is known to 18 % only). `passed`.
+#      null and SNR: 18 cells of 16 seeds; one cell's rms is known to 18 % only). `passed`.
 #   2. Below M5 every modelled-null cell is expected to fail at 8 nm clutter. "Fail" was fixed
 #      here before the run: the cell does not hold against the M5 / truth-null cell on the same
 #      data (depth more than 0.5 level under it, or more than 0.2 more false features per seed).
@@ -28,6 +29,9 @@
 # features start at a nulled template residue of 3.8e-2 at 48.3 dB, 1e-2 at 60 dB, 2.5e-3 at
 # 72 dB), written before the run: a model holds at an SNR where E20's registered error for it is
 # under that SNR's threshold, and not where it is above three times it.
+# estimator.ell_max is 8, twice the four levels (base: 12 for six): a cell that fails peels
+# false features up to the cap with a joint refit after each, and at 12 a failing seed takes
+# 12 s; the cap bounds what a failing cell can count, not whether it fails.
 # Not done: range gates (two skulls at 4 and 16 us), listed in the metrics.
 extends: ../patch_2mhz_na030_fullwave.yaml
 name: E22_fullwave_estimator
@@ -35,11 +39,11 @@ experiment: E22
 reading: tissue
 question: Given a calibration model of rising order as its operator, what does the estimator do on data generated through a wave-simulated skull?
 scene: { gamma: 0.5 }
-estimator: { variant: refit, split_guard: true, on_reject: suppress, "null": truth }     # quoted: a bare null is a YAML null, not a key
+estimator: { variant: refit, split_guard: true, on_reject: suppress, ell_max: 8, "null": truth }   # quoted: a bare null is YAML's null
 fullwave: { case: [layered, 4.0], model: M5 }
 score: { register_max_shift_w: 2.0 }
 sweep:
-  fullwave.case: [[slab, 4.0], [smooth, 4.0], [layered, 2.5], [layered, 4.0], [layered, 6.5]]
+  fullwave.case: [[slab, 4.0], [smooth, 4.0], [layered, 4.0]]
   fullwave.model: [M0, M1, M2, M3_10mm, M3_5mm, M3_2mm, M3_1mm, M3_0.5mm, M4_1, M4_2, M4_3, M4p_1, M4p_2, M5]
   estimator.null: [model, truth]
   noise.rho_agg_db: [48.3, 60.0, 72.0]
