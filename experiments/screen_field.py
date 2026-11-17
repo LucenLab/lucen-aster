@@ -64,8 +64,13 @@ def pairs(wires: list, min_common: int = 40) -> list:
 
 
 def analyse(rec: RawRecording, sf: dict) -> dict:
+    """The screens of a recording's wires and how they differ. A maximum of the image whose fit
+    has a coherence under ``min_coherence`` is not a wire (speckle peaks fit to a few percent):
+    it is listed and left out of the pairs."""
     got = screens(rec, sf)
-    table = pairs(got["wires"])
+    for w in got["wires"]:
+        w["usable"] = bool(w["coherence"] >= float(sf["min_coherence"]))
+    table = pairs([w for w in got["wires"] if w["usable"]])
     for w in got["wires"]:
         del w["phase"]
     diff = np.array([p["difference_rms_rad"] for p in table])
@@ -73,8 +78,11 @@ def analyse(rec: RawRecording, sf: dict) -> dict:
     sep = np.array([p["separation_mm"] for p in table])
     near = sep <= float(sf["near_mm"])
     return {"probe": rec.meta.get("probe"), "file": rec.meta.get("file"), "c_m_s": float(start_speed(rec, sf).to("m/s").magnitude),
-            "wires": got["wires"], "pairs": table, "image": got["image"],
-            "screen_rms_rad_mean": float(np.mean([w["screen_rms_rad"] for w in got["wires"]])),
+            "wires": got["wires"], "n_usable": int(sum(w["usable"] for w in got["wires"])), "pairs": table,
+            "image": got["image"],
+            "screen_rms_rad_mean": (float(np.mean([w["screen_rms_rad"] for w in got["wires"] if w["usable"]]))
+                                    if any(w["usable"] for w in got["wires"]) else None),
+            "difference_rms_rad_median": float(np.median(diff)) if diff.size else None,
             "difference_rms_rad": {"all": float(np.mean(diff)) if diff.size else None,
                                    "near": float(np.mean(diff[near])) if near.any() else None,
                                    "far": float(np.mean(diff[~near])) if (~near).any() else None},

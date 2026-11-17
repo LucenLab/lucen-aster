@@ -115,14 +115,27 @@ def find_targets(rec: RawRecording, pt: dict) -> dict:
 def reconcile(rec: RawRecording, targets: list, pt: dict) -> dict:
     """One sound speed and one time-zero offset for all the wires (see the module docstring).
     Returns the speed, the offset (mean over wires at that speed) with its scatter, the rounds
-    and the final fit of every wire, the first being THE target's."""
+    and the final fit of every wire, the first being THE target's.
+
+    The speed is left as started, and ``speed_note`` says why, when the wires cannot give one:
+    fewer than three of them; two-way times spanning under a fifth of their mean (the slope over
+    so short a span is too uncertain to be a speed); or a step after which some wire keeps under
+    0.7 of its coherence (a speed at which a wire goes out of focus is not the medium's: the
+    step is undone). A step is at most 2 % of the speed. The last two guards were added after
+    the L12-5 recording, whose wires span 26-33 us, was followed to 1415 and then 1544 m/s while
+    every wire's coherence fell tenfold; tests/test_recording.py holds all three."""
     kw = {"periods": float(pt["gate_periods"]), "taper": float(pt["taper"])}
     c = float(start_speed(rec, pt).to("m/s").magnitude)
     starts = [np.array([1e3 * t["x_mm"], 0.0, 1e3 * t["z_mm"]]) for t in targets]
     apex = rec.aperture.positions.to("um").magnitude
-    rounds, fits = [], []
+    rounds, fits, kept, note = [], [], None, None
     for it in range(int(pt["speed_rounds"]) + 1):
         fits = [fit_point(rec, Q_(s, "um"), c=Q_(c, "m/s"), **kw) for s in starts]
+        if kept is not None and any(not f["coherence"] >= 0.7 * g["coherence"] for f, g in zip(fits, kept[1])):
+            # a speed at which a wire goes out of focus is not the medium's: the step is undone
+            note = f"the step to {c:.1f} m/s put a wire out of focus; the speed stays at {kept[0]:.1f} m/s"
+            c, fits = kept
+            break
         two_way = np.array([2.0 * np.min(np.linalg.norm(np.asarray(f["position_um"])[None, :] - apex, axis=1)) / c
                             for f in fits])                    # us: um over um / us, which is what m / s is
         offs = np.array([f["t_off_us"] for f in fits])
@@ -130,19 +143,27 @@ def reconcile(rec: RawRecording, targets: list, pt: dict) -> dict:
         rounds.append({"c_m_s": c, "t_off_us": [float(v) for v in offs], "two_way_us": [float(v) for v in two_way],
                        "slope": float(slope), "intercept_us": float(intercept),
                        "coherence": [float(f["coherence"]) for f in fits]})
-        if it == int(pt["speed_rounds"]) or len(fits) < 3:
+        if it == int(pt["speed_rounds"]):
             break
-        if it == 0:                                # the paraxial reading of the slope ...
+        if len(fits) < 3:
+            note = "fewer than three wires: no slope to read a speed from, which stays as started"
+            break
+        if np.ptp(two_way) < 0.2 * np.mean(two_way):
+            note = "the wires span under a fifth of their two-way time: the slope is not a speed, which stays as started"
+            break
+        kept = (c, fits)
+        if len(rounds) == 1:                       # the paraxial reading of the slope ...
             c_next = c / np.sqrt(max(1.0 + float(slope), 0.25))
         else:                                      # ... then the secant through the last two rounds
             s_old, c_old = rounds[-2]["slope"], rounds[-2]["c_m_s"]
             c_next = c - float(slope) * (c - c_old) / (float(slope) - s_old) if float(slope) != s_old else c
-        c = float(np.clip(c_next, 0.9 * c, 1.1 * c))
+        c = float(np.clip(c_next, 0.98 * c, 1.02 * c))
         # the curvature fixes depth x speed: at the new speed the wires sit at the old depth x old / new
         starts = [np.asarray(f["position_um"]) * np.array([1.0, 1.0, rounds[-1]["c_m_s"] / c]) for f in fits]
     offs = np.array([f["t_off_us"] for f in fits])
     return {"c_m_s": c, "t_off_us": float(np.mean(offs)), "t_off_sd_us": float(np.std(offs, ddof=1)) if offs.size > 1 else None,
-            "t_off_extrapolated_us": rounds[-1]["intercept_us"], "n_wires": len(fits), "rounds": rounds, "fits": fits}
+            "t_off_extrapolated_us": rounds[-1]["intercept_us"], "n_wires": len(fits), "rounds": rounds, "fits": fits,
+            "speed_note": note}
 
 
 def model_width_um(rec: RawRecording, point_um: np.ndarray, lam_um: float) -> tuple:

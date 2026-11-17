@@ -174,7 +174,10 @@ def gate_volume(ap: Aperture, gate: Quantity, c: Quantity, n: int, rng: np.rando
 
     A scatterer belongs if some Tx-Rx pair's two-way delay to it lies in ``gate`` widened by
     ``margin`` at both ends (the pulse length): its nearest element pair is not later than the
-    gate's end and its farthest not earlier than its start, among the elements that face it.
+    gate's end and its farthest not earlier than its start, among the elements that face it,
+    and it lies beyond the array's foremost element along the mean normal: a probe stands on
+    the surface of what it looks into, and the elements at the ends of a curved one would
+    otherwise be given scatterers beside the probe, where there is no medium.
     For a line array the region is its imaging plane (an elevation lens confines the beam to a
     slab, and a point off the plane has the delays of a point in it at the same range); for a
     two-dimensional array it is the volume. Reflectivities are real, zero mean, unit variance.
@@ -190,6 +193,8 @@ def gate_volume(ap: Aperture, gate: Quantity, c: Quantity, n: int, rng: np.rando
     if line:
         lo[1] = hi[1] = x[0, 1]
     batch = max(500, int(4e6 // x.shape[0]))
+    ahead = normals.mean(axis=0) / np.linalg.norm(normals.mean(axis=0))
+    surface = float(np.max(x @ ahead))
     kept, have = [], 0
     while have < int(n):
         cand = rng.uniform(lo, hi, size=(batch, 3))
@@ -198,7 +203,7 @@ def gate_volume(ap: Aperture, gate: Quantity, c: Quantity, n: int, rng: np.rando
         faces = np.einsum("pmj,mj->pm", sep, normals) > 0
         near = np.where(faces, d, np.inf).min(axis=1)
         far = np.where(faces, d, -np.inf).max(axis=1)
-        ok = faces.any(axis=1) & (2.0 * near <= g1 + pad) & (2.0 * far >= g0 - pad)
+        ok = faces.any(axis=1) & (2.0 * near <= g1 + pad) & (2.0 * far >= g0 - pad) & (cand @ ahead > surface)
         kept.append(cand[ok])
         have += int(ok.sum())
     pts = np.concatenate(kept, axis=0)[:int(n)]

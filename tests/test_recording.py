@@ -423,6 +423,105 @@ def test_a_wire_no_brighter_than_the_speckle_around_it_is_still_located():
     assert fit["element_rms_us"] < period_us / 8                                # 32 elements a side: 15 dB of gain each
 
 
+# ---- one sound speed and one time zero from several wires (E31's reconcile) ------------------------
+
+C_MEDIUM, C_START, SHIFT_US = 1475.0, 1450.0, 0.3   # m/s, m/s, us: the start 1.7 % slow, the header's first sample late
+SPREAD = ((-6.0, 18.0), (4.0, 28.0), (-2.0, 40.0), (6.0, 48.0))       # (x, z) mm: two-way times 24-65 us
+CLOSE = ((-2.0, 40.0), (-8.0, 44.0), (6.0, 48.0))                     # 55-65 us: within a fifth of their mean
+RECONCILE = {"c_start_m_s": C_START, "gate_periods": 8.0, "taper": 0.25, "speed_rounds": 2}
+
+
+def _starts(wires):
+    """Where an image at the start speed puts each wire, give or take a pixel: the curvature of
+    the wavefront fixes depth x speed, so a wire at z is seen at z c / c_start."""
+    return [{"x_mm": x + 0.2, "z_mm": z * C_MEDIUM / C_START - 0.3} for x, z in wires]
+
+
+@pytest.fixture(scope="module")
+def wires_in_speckle():
+    """A 48-element line array (38 mm) over five wires in a plane of speckle, the medium at
+    1475 m/s; the header says 1540 m/s, as a scanner's does, and a first sample 0.3 us later
+    than the truth. Each wire is scaled to the energy of the speckle under its own gate: trace
+    by trace it is no brighter than what arrives with it, which is the phantom recordings' regime."""
+    from asterism.geometry.array import filled
+    from asterism.io.recording import RawRecording
+    from experiments.real_data import gate_volume
+
+    ap = filled(Q_(0.8, "mm"), Q_(37.6, "mm"))
+    c = Q_(C_MEDIUM, "m/s")
+    truths = np.array([[1e3 * x, 0.0, 1e3 * z] for x, z in dict.fromkeys(SPREAD + CLOSE)])
+    lo, hi = echo_window(ap, ap, Scatterers(Q_(truths, "um"), np.ones(len(truths))), c).to("us").magnitude
+    speckle = gate_volume(ap, Q_([lo - 3.0, hi + 3.0], "us"), c, 4000, np.random.default_rng(9))
+    pos = speckle.positions.to("um").magnitude
+    clear = np.min(np.linalg.norm(pos[:, None, :] - truths[None], axis=2), axis=1) > 1500.0
+    speckle = Scatterers(Q_(pos[clear], "um"), speckle.chi[clear])
+    s_lo, s_hi = echo_window(ap, ap, speckle, c).to("us").magnitude
+    record = Q_([np.floor(s_lo - 9 * PULSE.sigma_t_us), np.ceil(s_hi + 9 * PULSE.sigma_t_us)], "us")
+    first = Q_(float(record.magnitude[0]), "us")
+    y = synthesise(ap, ap, speckle, FS, F0, record, c)
+    plain = RawRecording.from_arrays(ap, y[None], FS, F0, c, first)
+    total = y.copy()
+    for t in truths:
+        y_wire = synthesise(ap, ap, Scatterers(Q_(t[None, :], "um"), np.array([1.0])), FS, F0, record, c)
+        wire = RawRecording.from_arrays(ap, y_wire[None], FS, F0, c, first)
+        gate = {"about": Q_(t, "um"), "length": Q_(4.0, "us")}
+        total += np.linalg.norm(plain.to_matrix(**gate)) / np.linalg.norm(wire.to_matrix(**gate)) * y_wire
+    return RawRecording.from_arrays(ap, total[None], FS, F0, C, first + Q_(SHIFT_US, "us"))
+
+
+def test_wires_at_several_depths_in_speckle_give_the_medium_s_speed_and_one_time_zero(wires_in_speckle):
+    """``point_target.reconcile`` in the phantom's regime. At the start speed each wire's fit
+    returns an offset that grows with its depth, t_off = t0 + T (1 - c^2 / c_start^2): 0.6 us
+    of scatter over these four wires and 1.5 us of error on the mean. The slope over two-way
+    times of 24-65 us gives the speed, and at that speed the offsets are one number. Tolerances
+    fixed before the first run: speed error, scatter of the offsets and error of their mean each
+    under a third of what they are at the start speed; no wire loses focus on the way."""
+    from experiments.point_target import reconcile
+
+    out = reconcile(wires_in_speckle, _starts(SPREAD), RECONCILE)
+    start, end = out["rounds"][0], out["rounds"][-1]
+    assert out["speed_note"] is None and len(out["rounds"]) == 3 and start["c_m_s"] == C_START
+    assert abs(out["c_m_s"] - C_MEDIUM) < abs(C_START - C_MEDIUM) / 3
+    assert out["t_off_sd_us"] < np.std(start["t_off_us"], ddof=1) / 3
+    assert abs(out["t_off_us"] - SHIFT_US) < abs(np.mean(start["t_off_us"]) - SHIFT_US) / 3
+    assert np.min(np.asarray(end["coherence"]) / np.asarray(start["coherence"])) > 0.95
+
+
+def test_wires_within_a_fifth_of_their_two_way_time_leave_the_speed_as_started(wires_in_speckle):
+    """Three wires at 40-48 mm, as the L12-5 recording's span 26-33 us: the slope over so short
+    a span is too uncertain to be a speed, and ``reconcile`` says so instead of following it."""
+    from experiments.point_target import reconcile
+
+    out = reconcile(wires_in_speckle, _starts(CLOSE), RECONCILE)
+    assert out["c_m_s"] == C_START and len(out["rounds"]) == 1 and "fifth" in out["speed_note"]
+    assert all(f["c_m_s"] == C_START for f in out["fits"])
+
+
+def test_a_speed_step_that_puts_a_wire_out_of_focus_is_undone(monkeypatch):
+    """The other guard the L12-5 recording needed (followed, its speed went 1450 -> 1415 -> 1544
+    m/s while every wire's coherence fell from 0.1 to 0.01). A stand-in for the fit: wires in
+    focus only at the start speed, and offsets whose slope asks for a 1.5 % slower medium. The
+    step is taken, the wires go out of focus, the step is undone and the reason given. With
+    fewer than three wires no step is taken, and that is said too."""
+    from asterism.io.recording import RawRecording
+    from experiments import point_target
+
+    def stand_in(rec, start, *, c, periods, taper):
+        c_m_s = float(c.to("m/s").magnitude)
+        z = float(start.to("um").magnitude[2])
+        return {"position_um": [0.0, 0.0, z], "c_m_s": c_m_s, "t_off_us": 0.03 * 2.0 * z / c_m_s,
+                "coherence": 0.5 if c_m_s == C_START else 0.2}
+
+    monkeypatch.setattr(point_target, "fit_point", stand_in)
+    rec = RawRecording.from_arrays(_planar(n=4), np.zeros((1, 4, 4, 8)), FS, F0, C, Q_(0.0, "us"))
+    wires = [{"x_mm": 0.0, "z_mm": z} for z in (20.0, 35.0, 50.0)]
+    out = point_target.reconcile(rec, wires, RECONCILE)
+    assert out["c_m_s"] == C_START and len(out["rounds"]) == 1 and "out of focus" in out["speed_note"]
+    assert all(f["c_m_s"] == C_START for f in out["fits"])
+    two = point_target.reconcile(rec, wires[:2], RECONCILE)
+    assert two["c_m_s"] == C_START and len(two["rounds"]) == 1 and "three" in two["speed_note"]
+
+
 @needs_h5py
 def test_the_coarse_image_peaks_on_the_scatterer(tmp_path):
     from asterism.io import verasonics
@@ -532,6 +631,10 @@ def test_scatterers_fill_the_volume_a_gate_admits():
     assert np.all(a.positions.to("um").magnitude[:, 2] > 0)          # in front of the array
     assert np.allclose(a.positions.to("um").magnitude[:, 1], 0.0)    # a line array: the imaging plane
     assert np.var(a.chi) == pytest.approx(1.0, rel=0.1) and abs(np.mean(a.chi)) < 0.1
+    # a curved array: its end elements look sideways, but nothing is drawn behind its apex
+    curved = gate_volume(_curved(), gate, C, 2000, np.random.default_rng(5))
+    assert curved.positions.to("um").magnitude[:, 2].min() > 0.0
+    assert np.abs(curved.positions.to("um").magnitude[:, 0]).max() > 30000.0      # well beyond the 24 mm aperture
 
 
 def test_the_direct_gated_sum_is_the_trace_path():

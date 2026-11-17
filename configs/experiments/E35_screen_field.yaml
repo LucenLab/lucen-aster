@@ -29,6 +29,9 @@ screen_field:
   taper: 0.25
   floor: 0.3                             # an element counts if its summed echo is this fraction of the strongest
   near_mm: 15.0                          # pairs of wires up to this far apart are "near"
+  min_coherence: 0.1                     # [after data] a maximum whose fit is less coherent than this is speckle,
+                                         # not a wire: the no-layer wires fit at 0.13-0.38, and under the pork
+                                         # layer every maximum the image offers fit at 0.08 or less
 run: { seeds: 1 }
 outputs: [difference_rms_rad, ratio_to_unrelated, screen_rms_rad_mean]
 pass_condition: "descriptive: every field ran"
