@@ -32,7 +32,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..estimator import detect
-from ..estimator.peel import PeelConfig
+from ..estimator.peel import PeelConfig, peel
 from ..forward.noise import sample
 from ..forward.primitives import kind_of, position, width_of
 from ..units import Q_, Quantity, amplitude_ratio_from_db, quantities
@@ -83,3 +83,31 @@ def threshold(p_null: np.ndarray, n_boot: int) -> float:
     null rate by three binomial standard errors (at most 0.5 / sqrt(n_boot) each)."""
     worst = float(np.max(p_null)) if np.size(p_null) else 0.0
     return max(MIN_SURVIVAL, worst + 3.0 * 0.5 / np.sqrt(max(int(n_boot), 1)))
+
+
+@quantities(w="[length]")
+def survival_repeel(Y: np.ndarray, thetas: list, operator, whitener, sigma: float,
+                    n_boot: int, rng: np.random.Generator, *, w: Quantity, cfg: PeelConfig,
+                    grid: Quantity | None = None) -> np.ndarray:
+    """(K,) share of resamples in which a FULL re-peel finds a feature within w/10 of feature k.
+
+    The reference :func:`survival` is checked against: the same resample (Y plus a fresh noise
+    draw, the gate told sqrt(2) sigma) peeled from scratch with the map's own configuration, so
+    a resample in which the peel order changes, or two features merge or split, counts. It
+    costs a peel per resample where the conditional form costs an evidence map per feature;
+    E7 runs it on a few seeds with a few resamples and reports how the two agree."""
+    K = len(thetas)
+    if not K or int(n_boot) <= 0:
+        return np.zeros(K)
+    grid = Q_(operator.grid, "um") if grid is None else grid
+    tol = float(w.to("um").magnitude) / 10
+    x_um = np.array([float(position(t).to("um").magnitude) for t in thetas])
+    sigma_b = float(np.sqrt(2.0) * sigma)
+    Y = np.asarray(Y)
+    hits = np.zeros(K)
+    for _ in range(int(n_boot)):
+        tr = peel(Y + sample(Y.shape, sigma, rng), operator, whitener, grid, sigma_b, w, cfg)
+        found = tr.positions().to("um").magnitude
+        if found.size:
+            hits += np.min(np.abs(found[None, :] - x_um[:, None]), axis=1) <= tol
+    return hits / int(n_boot)

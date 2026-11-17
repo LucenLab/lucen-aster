@@ -1,0 +1,14 @@
+# E7_bootstrap -- Does the cheap bootstrap agree with the honest one?
+# validate.bootstrap re-detects each feature conditionally on the others (one evidence map per
+# feature per resample). The reference is a full re-peel of every resample. Eight seeds, forty
+# resamples of each, refit variant, no deformation: per feature, both survival probabilities.
+extends: E7_end_to_end.yaml
+name: E7_bootstrap
+question: Does conditional re-detection give the survival probability a full re-peel gives?
+sweep:
+  estimator.variant: [refit]
+validate: { n_bootstrap: 40, n_bootstrap_repeel: 40 }
+motion: { nonrigid_um: [] }
+run: { seeds: 8 }
+pass_condition: "per-feature survival under both methods reported, with the share of equal verdicts"
+supports: []

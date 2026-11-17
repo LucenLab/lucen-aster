@@ -1,12 +1,25 @@
 # E7 -- Does the full chain hold together?  map -> validate -> decode, with remount.
+# Greedy and refit side by side, guard on for both (the configuration E5 and the scorecard use).
+# The map is peeled without a tenth of the receive channels; those test it (validate.heldout).
+# Every remount sits at an unknown rigid offset that has to be registered first.
 extends: ../patch_2mhz_na030.yaml
 name: E7_end_to_end
 experiment: E7
 question: Do mapped features survive validation and decode on held-out remounts?
-validate: { heldout_fraction: 0.1, n_bootstrap: 200, n_remounts: 5 }
-decode: { latent_dim: 10, snr_db: 6.0 }
+estimator: { split_guard: true, on_reject: suppress }
+sweep:
+  estimator.variant: [greedy, refit]
+validate:
+  heldout_fraction: 0.1
+  heldout_alpha: 0.01          # a feature that is not there passes the held-out test 1 % of the time
+  n_bootstrap: 200
+  n_bootstrap_repeel: 0        # the full re-peel is compared on a few seeds in E7_bootstrap
+  n_remounts: 5
+  pose_shift_um: 300.0         # each remount at a rigid offset drawn within +-300 um, unknown to the estimator
+decode: { latent_dim: 10, snr_db: 6.0, snr_db_list: [0.0, 3.0, 6.0, 9.0, 12.0, 18.0] }
 motion: { nonrigid_um: [0.7, 7.0] }
 run: { seeds: 24 }
 outputs: [features_surviving_all_three, decoder_accuracy_heldout_remount, deformation_floor_um]
 pass_condition: "decoder accuracy on held-out remounts reported; deformation floor measured"
-supports: [E8-floor3-deformation]
+# The deformation amplitude is an input (ledger kind: input); nothing here is a verdict on it.
+supports: []

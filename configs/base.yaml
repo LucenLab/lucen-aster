@@ -114,13 +114,17 @@ estimator:
                                   # blob to 99 %, so the first choice can be wrong. See refit.py.
 
 validate:                         # Algorithm 1 line 10 (E7)
-  heldout_fraction: 0.1           # receive elements withheld from the fit and predicted
+  heldout_fraction: 0.1           # receive elements withheld from the MAP and then predicted by it
+  heldout_alpha: 0.01             # one-sided level of the held-out z-test (z > 2.33)
   n_bootstrap: 200
+  n_bootstrap_repeel: 0           # > 0: also re-peel that many resamples in full (slow; E7_bootstrap)
   n_remounts: 5
+  pose_shift_um: 0.0              # rigid offset range of a remount (+-), registered before comparing
 
 decode:                           # the fixed-basis live decoder (E7)
   latent_dim: 10
   snr_db: 6.0                     # per decision, for the level-0 primitive
+  snr_db_list: []                 # further decision SNRs scored from the same draws
   n_trials: 200                   # sign decisions per held-out mount
 
 run:

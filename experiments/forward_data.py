@@ -148,7 +148,8 @@ def sha256(a: np.ndarray) -> str:
 
 
 def assemble(cfg: dict, seed: int, *, scene: Scene | None = None, mount_seed: int | None = None,
-             deformation_um: float = 0.0, static_shift_um: float = 0.0) -> ForwardData:
+             deformation_um: float = 0.0, static_shift_um: float = 0.0,
+             pose_shift_um: float = 0.0) -> ForwardData:
     lam, z, na = acoustics(cfg)
     ap = build_aperture(cfg, lam, z, na)
     w_prof, prof = w_profile_for(cfg, ap, lam, z, na)
@@ -229,6 +230,11 @@ def assemble(cfg: dict, seed: int, *, scene: Scene | None = None, mount_seed: in
                            n_blocks=int(mo.get("n_samples", 32))).to("um").magnitude
             offsets = np.stack([np.interp(x_um, g_um, f) for f in fld], axis=1)        # (K, n_samples)
             offsets = offsets - offsets.mean(axis=1, keepdims=True)
+
+    # A rigid pose offset of the whole scene against the array (validate.remount): added to
+    # every primitive alike, after the draws above, so nothing else moves.
+    if pose_shift_um:
+        static = [s + float(pose_shift_um) for s in static]
 
     def signal(i: int, p) -> np.ndarray:
         q = shifted(p, static[i]) if static[i] else p
