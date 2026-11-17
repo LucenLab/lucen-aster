@@ -29,7 +29,7 @@ import numpy as np
 
 from asterism.estimator import detect
 from asterism.estimator.whiten import build_whitener, extend_with_leak
-from asterism.forward.clutter import sample_field
+from asterism.forward.clutter import sample_field, sample_mean_field
 from asterism.forward.motion import averaged_K, nonrigid, shifted
 from asterism.forward.noise import measured_rho_agg_db, sample, sigma_for_rho_agg
 from asterism.forward.operator import Operator
@@ -189,14 +189,29 @@ def assemble(cfg: dict, seed: int, *, scene: Scene | None = None, mount_seed: in
             op_est = op0.with_gains(screen.gain_tx[0] * (1 + eps * e_tx), screen.gain_rx[0] * (1 + eps * e_rx))
     else:
         op_est = op_true
-    whitener = build_whitener(op_est, Q_(float(cfg["clutter"]["k_c_cycles_per_mm"]), "cycle_per_mm"), k_max(lam, na))
-    # 4. clutter, through the TRUE operator
-    cl = cfg["clutter"]
-    if cl.get("coherence_time_s") is not None:
-        raise NotImplementedError("finite clutter.coherence_time_s needs the block-mean clutter path (E2/E7)")
-    field_nm = sample_field(grid, Q_(float(cl["k_c_cycles_per_mm"]), "cycle_per_mm"),
-                            Q_(float(cl["amplitude_nm"]), "nm"), rng).magnitude[0]
+    # The null the ESTIMATOR builds: by default from the truth's band limit and periodic over the
+    # ROI, which is exactly what the clutter below is. estimator.k_c_cycles_per_mm and
+    # estimator.null_period_factor let it assume something else (E3_band_limit, E3_nonperiodic).
+    cl, est = cfg["clutter"], cfg.get("estimator", {})
+    kc_true = float(cl["k_c_cycles_per_mm"])
+    kc_est = kc_true if est.get("k_c_cycles_per_mm") is None else float(est["k_c_cycles_per_mm"])
+    null_period = float(est.get("null_period_factor", 1.0) or 1.0)
+    whitener = build_whitener(op_est, Q_(kc_est, "cycle_per_mm"), k_max(lam, na), null_period)
+    # 4. clutter, through the TRUE operator. Stationary over the acquisition (one draw), or
+    #    the block mean of a field that decorrelates in clutter.coherence_time_s; periodic over
+    #    the ROI, or band-limited on a domain clutter.period_factor times longer.
+    period = float(cl.get("period_factor", 1.0) or 1.0)
+    if cl.get("coherence_time_s") is None:
+        field_nm = sample_field(grid, Q_(kc_true, "cycle_per_mm"), Q_(float(cl["amplitude_nm"]), "nm"), rng,
+                                period_factor=period).magnitude[0]
+    else:
+        nz = cfg["noise"]
+        n_blocks = int(round(float(nz["integration_s"]) / (float(nz["block_ms"]) * 1e-3)))
+        field_nm = sample_mean_field(grid, Q_(kc_true, "cycle_per_mm"), Q_(float(cl["amplitude_nm"]), "nm"), rng,
+                                     n_blocks=n_blocks, coherence_time=Q_(float(cl["coherence_time_s"]), "s"),
+                                     block_duration=Q_(float(nz["block_ms"]), "ms"), period_factor=period).magnitude
     Y_clutter = op_true.response(field_nm)
+    null_is_exact = eps == 0 and period == null_period == 1.0 and kc_est == kc_true
     # 5. sigma from the level-0 primitive alone, then noise
     prims = list(scene.primitives)
     if prims:
@@ -231,6 +246,16 @@ def assemble(cfg: dict, seed: int, *, scene: Scene | None = None, mount_seed: in
             offsets = np.stack([np.interp(x_um, g_um, f) for f in fld], axis=1)        # (K, n_samples)
             offsets = offsets - offsets.mean(axis=1, keepdims=True)
 
+    # Intra-acquisition drift (E.8 floor 2): every primitive moves rigidly at
+    # motion.drift_um_per_s for the whole integration time. The block-averaged response is
+    # taken over the same motion.n_samples offsets, centred: a constant offset is a pose, and
+    # the map's reference is the mean position. Zero (default) draws and changes nothing.
+    rate = float(cfg.get("motion", {}).get("drift_um_per_s", 0.0) or 0.0)
+    if prims and rate != 0.0:
+        n = int(cfg["motion"].get("n_samples", 32))
+        ramp = rate * float(cfg["noise"]["integration_s"]) * (np.arange(n) / (n - 1) - 0.5)
+        offsets = np.tile(ramp, (len(prims), 1)) if offsets is None else offsets + ramp[None, :]
+
     # A rigid pose offset of the whole scene against the array (validate.remount): added to
     # every primitive alike, after the draws above, so nothing else moves.
     if pose_shift_um:
@@ -262,8 +287,14 @@ def assemble(cfg: dict, seed: int, *, scene: Scene | None = None, mount_seed: in
         mf_snr.append(float(db_from_amplitude_ratio(abs(np.vdot(u / np.linalg.norm(u), K.reshape(-1))) / sigma)))
         sens.append(float(np.interp(scene.positions().to("um").magnitude[len(sens)], prof["offsets_um"], prof["sensitivity_db"])))
     leak = float("-inf")
-    if eps > 0:
-        leak = detect.residual_snr_db(whitener.apply(Y_clutter), op_est, whitener, grid, sigma)
+    if not null_is_exact:
+        # What the null lets through of the clutter. A null that matches the clutter after all
+        # (a period factor taken by both) leaves roundoff, which is no residual to measure;
+        # anything else is projected once more so that it sits in the nulled space to roundoff
+        # of ITSELF, as detect requires.
+        through = whitener.apply(Y_clutter)
+        if np.linalg.norm(through) > 1e-10 * np.linalg.norm(Y_clutter):
+            leak = detect.residual_snr_db(whitener.apply(through), op_est, whitener, grid, sigma)
 
     return ForwardData(Y=Y, Y_signal=Y_signal, noise=noise, sigma=sigma, rho_agg_db=rho,
                        measured_rho_agg_db=float(measured), scene=scene, op_true=op_true, op_est=op_est,

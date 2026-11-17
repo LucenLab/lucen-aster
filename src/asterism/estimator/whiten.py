@@ -155,22 +155,24 @@ def extend_with_leak(W: Whitener, Y: np.ndarray, iterations: int = 1) -> Whitene
     return W
 
 
-def clutter_basis(grid, k_c, operator) -> np.ndarray:
+def clutter_basis(grid, k_c, operator, period_factor: float = 1.0) -> np.ndarray:
     """(M*Q, 2J+1) vectorised responses of the k <= k_c modes through the operator's
     quadrature -- the same path the clutter data takes, so the null is exact.
     ``grid`` must be the operator's own grid (asserted): a field synthesised on
-    any other grid is not in this span.
+    any other grid is not in this span. ``period_factor`` > 1 takes the modes of a domain
+    that many ROI lengths long (forward.clutter.band_modes): about that many times more
+    columns, for clutter that is not periodic over the ROI.
     """
     from ..forward.clutter import band_modes
 
     g = np.asarray(grid.to("um").magnitude, dtype=float).reshape(-1)
     if g.shape != operator.grid.shape or not np.allclose(g, operator.grid, rtol=0, atol=1e-6):
         raise ValueError("clutter_basis: grid must be the operator's quadrature grid")
-    modes = band_modes(grid, k_c)
+    modes = band_modes(grid, k_c, period_factor)
     return np.stack([operator.response(m).reshape(-1) for m in modes], axis=1)
 
 
-def build_whitener(operator, k_c, k_max) -> Whitener:
+def build_whitener(operator, k_c, k_max, period_factor: float = 1.0) -> Whitener:
     """Whitener for ``operator`` nulling k <= k_c; null cost from the 1-D mode counts
     2 k_c L / 2 k_max L (the formula; the measured per-primitive loss is larger)."""
     from ..forward.clutter import mode_count_1d
@@ -178,5 +180,5 @@ def build_whitener(operator, k_c, k_max) -> Whitener:
 
     grid = Q_(operator.grid, "um")
     length = Q_(operator.n_nodes * operator.dx, "um")
-    basis = clutter_basis(grid, k_c, operator)
+    basis = clutter_basis(grid, k_c, operator, period_factor)
     return from_clutter_basis(basis, operator.shape, n_signal_modes=mode_count_1d(k_max, length))

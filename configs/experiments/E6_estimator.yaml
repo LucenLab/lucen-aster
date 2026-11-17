@@ -1,0 +1,11 @@
+# E6_estimator -- Does the false-feature rate hold with everything switched on?
+# E6_false_alarm measures the gate on Algorithm 1 as written. The estimator that reaches the
+# depths reported elsewhere also refits jointly, re-selects kinds, runs the split guard and
+# extends the null with the leak directions of a mis-calibrated screen (eps_cal 1.9e-3 here).
+# Same empty scenes, same gates; this run judges no claim (S5 is E6_false_alarm's).
+extends: E6_false_alarm.yaml
+name: E6_estimator
+question: What is the false-feature rate of the full estimator on empty scenes with a mis-calibrated screen?
+estimator: { variant: refit, split_guard: true, on_reject: suppress, leak_projection: 2 }
+calibration: { epsilon_cal: 1.9e-3 }
+supports: []

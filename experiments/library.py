@@ -671,6 +671,34 @@ def e9_isolated(cfg, outdir: Path, rng) -> dict:
             "violation_allowed": False, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
 
 
+def e3_conditions(cfg, outdir: Path, rng) -> dict:
+    """A ladder under one changed condition of the forward model or of what the estimator
+    assumes (source drift, clutter that decorrelates, a null with the wrong band limit or the
+    wrong period, another clutter level): per cell, the depth, the false features, where each
+    level was located and how well, and how much clutter came through the null. No rate is
+    fitted and no claim is judged: these runs say which conclusions depend on an idealisation."""
+    from experiments.sweep import run_sweep
+
+    sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))))
+    cells = []
+    for c in sweep["cells"]:
+        recs = c["records"]
+        stops = [r["stop_reason"] for r in recs]
+        leak = [r["clutter_leak_snr_db"] for r in recs if np.isfinite(r["clutter_leak_snr_db"])]
+        cells.append({"axes": c["cell"], "hash": c["hash"],
+                      "ell_mean": c["summary"]["ell_realised_mean"], "ell_sd": c["summary"]["ell_realised_sd"],
+                      "n_levels": c["summary"]["n_levels"],
+                      **_residue_stats(recs),
+                      "per_level": _per_level_errors(recs),
+                      "clutter_leak_snr_db_mean": float(np.mean(leak)) if leak else float("-inf"),
+                      "n_clutter_modes": int(np.mean([r["n_clutter_modes"] for r in recs])),
+                      "null_loss_db_level0": c["summary"]["mean_null_loss_db_level0"],
+                      "stop_reasons": {s: stops.count(s) for s in set(stops)}})
+    return {"passed": bool(cells) and all(np.isfinite(c["ell_mean"]) for c in cells), "cells": cells,
+            "claims": {}, "supports": [], "refutes": [], "violation_allowed": False,
+            "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
 def e_scorecard(cfg, outdir: Path, rng) -> dict:
     """S0: a fixed set of scenes, run before and after every estimator change. Judges nothing;
     ``violation_allowed`` keeps it out of the ledger (one case breaks the separation rule on purpose)."""
@@ -691,6 +719,7 @@ EXPERIMENTS = {
     "E1": e1_psf_metrology,
     "E2": e2_calibration,
     "E3": e3_depth_vs_snr,
+    "E3C": e3_conditions,
     "E4": e4_gamma_sensitivity,
     "E5": e5_algorithm_variants,
     "E6": e6_false_alarm,

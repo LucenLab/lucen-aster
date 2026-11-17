@@ -1,0 +1,18 @@
+# E3_band_limit -- What if the null assumes the wrong band limit?
+# The clutter is band-limited to 0.18 cycles/mm; the estimator's null takes
+# estimator.k_c_cycles_per_mm. On a 60 mm ROI the modes sit 1/60 = 0.0167 cycles/mm apart, so
+# 0.17 and 0.18 are the same null (10 pairs), 0.15 is one pair short and 0.19 to 0.25 are one to
+# five pairs generous.
+extends: ../patch_2mhz_na030.yaml
+experiment: E3C
+name: E3_band_limit
+question: What does a null with too small or too large a band limit cost?
+scene: { kinds: [centroid], gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress }
+sweep:
+  noise.rho_agg_db: [48.3, 72.0]
+  estimator.k_c_cycles_per_mm: [0.15, 0.17, 0.18, 0.19, 0.21, 0.25]
+pass_condition: "depth, false features and clutter leak against the assumed band limit"
+run: { seeds: 24 }
+outputs: [ell_mean, false_features_per_seed, per_level, clutter_leak_snr_db_mean]
+supports: []

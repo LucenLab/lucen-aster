@@ -1,0 +1,17 @@
+# E3_drift -- Does a source that drifts during the acquisition cost anything at p = 1?
+# E.8 floor 2 calls intra-acquisition motion "irrelevant for p = 1". Every primitive moves
+# rigidly at motion.drift_um_per_s for the 600 s: 0, 10, 30, 100, 300 and 600 um in all. The
+# mean position is the map's reference; what the estimator does not model is the smear.
+extends: ../patch_2mhz_na030.yaml
+experiment: E3C
+name: E3_drift
+question: What does rigid drift of the sources during the acquisition cost in depth, false features and position?
+scene: { kinds: [centroid], gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress }
+sweep:
+  noise.rho_agg_db: [48.3, 72.0]
+  motion.drift_um_per_s: [0.0, 0.017, 0.05, 0.17, 0.5, 1.0]
+pass_condition: "depth, false features and level-0 error against the total drift, at 48 and 72 dB"
+run: { seeds: 24 }
+outputs: [ell_mean, false_features_per_seed, per_level, clutter_leak_snr_db_mean]
+supports: []

@@ -66,7 +66,10 @@ scene:
 clutter:
   k_c_cycles_per_mm: 0.18
   amplitude_nm: 8.0               # C.1 physiological floor
-  coherence_time_s: null          # null = stationary (spec). Finite enables drift (amendment)
+  coherence_time_s: null          # null = stationary: one field for the whole acquisition (the worst case
+                                  # for leak). Finite: the block mean of a field that decorrelates in this time
+  period_factor: 1.0              # the field is periodic over this many ROI lengths. 1 = the idealisation
+                                  # (exactly in the null); > 1 = band-limited on a longer domain (E3_nonperiodic)
   above_band_floor_db: -40        # invariant 7
   harmonic_hz: null               # E2: a pulsatile component (cardiac) that pilot differencing
   harmonic_rms_nm: 0.0            # cannot average down when commensurate with the push rate
@@ -80,7 +83,8 @@ skull:
   drift_time_s: 10.0
 
 motion:
-  drift_um_per_s: 0.0             # E.8 floor 2 -- claimed irrelevant to p=1; checked, not assumed
+  drift_um_per_s: 0.0             # E.8 floor 2 -- claimed irrelevant to p=1; checked, not assumed (E3_drift):
+                                  # every primitive moves rigidly at this rate for noise.integration_s
   nonrigid_um: [0.7, 7.0]         # E.8 floor 3
   correlation_mm: 1.0             # correlation length of the non-rigid displacement field (E7)
   n_samples: 32                   # Monte-Carlo blocks for the block-averaged motion model
@@ -107,6 +111,8 @@ estimator:
                                   # (0 off; 1 removes the O(eps) leak, 2 also the O(eps^2); 3+ buys nothing)
   project_accepted_gains: false   # step 4: after acceptance, null the source's own gain directions
                                   # (E5_schur: no benefit where the refit runs; not recommended)
+  k_c_cycles_per_mm: null         # the band limit the NULL assumes; null = the truth (clutter.k_c_cycles_per_mm)
+  null_period_factor: 1.0         # the null's modes are periodic over this many ROI lengths (see clutter.period_factor)
   width_nuisance: none            # blob width / edge sigma in the fit. none: held at the scene value |
                                   # subspace: dK/dwidth a free nuisance (Algorithm 1 line 6). See fit.py.
   kind_reselect: true             # with the refit: a feature changes kind (centroid | edge | blob) when the

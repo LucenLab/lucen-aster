@@ -1,0 +1,20 @@
+# E3_clutter_coherence -- How much of the eps_cal verdict rests on the clutter never changing?
+# The harness holds the 8 nm clutter field fixed for the whole acquisition, so it averages like a
+# signal: 2,400 times the level-0 source in energy. The appendix's budget (E.1) treats 8 nm as a
+# per-block floor. Here the field decorrelates in clutter.coherence_time_s (null = never) and the
+# acquisition holds its block mean. The mean of band-limited fields is band-limited, so with a
+# perfect screen nothing changes; with eps_cal > 0 what leaks is the MEAN clutter. No leak projection.
+extends: ../patch_2mhz_na030.yaml
+experiment: E3C
+name: E3_clutter_coherence
+question: How does the depth at eps_cal > 0 depend on how long the clutter field stays the same?
+scene: { kinds: [centroid], gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress }
+sweep:
+  noise.rho_agg_db: [48.3, 72.0]
+  calibration.epsilon_cal: [1.9e-3, 1.0e-2]
+  clutter.coherence_time_s: [null, 600.0, 60.0, 6.0, 0.6, 0.02]
+pass_condition: "depth and clutter leak against the coherence time at both eps_cal values"
+run: { seeds: 24 }
+outputs: [ell_mean, false_features_per_seed, per_level, clutter_leak_snr_db_mean]
+supports: []

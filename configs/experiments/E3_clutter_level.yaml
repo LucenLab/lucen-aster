@@ -1,0 +1,20 @@
+# E3_clutter_level -- Which eps_cal conclusions depend on the clutter level?
+# A point source of 12 nm is a strength (K = A E, no length), the 8 nm clutter is a density over
+# the ROI (Operator.response multiplies by the grid step in um): the clutter-to-signal ratio,
+# 2,400 in energy, follows from that convention and from the 8 nm. This sweeps the clutter rms
+# over 40 dB around 8 nm at three calibration errors, with and without the leak projection.
+extends: ../patch_2mhz_na030.yaml
+experiment: E3C
+name: E3_clutter_level
+question: How do the depth and the false features at eps_cal > 0 move with the clutter level?
+scene: { kinds: [centroid], gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress }
+sweep:
+  noise.rho_agg_db: [48.3, 72.0]
+  clutter.amplitude_nm: [0.8, 2.5, 8.0, 25.0, 80.0]
+  calibration.epsilon_cal: [0.0, 1.9e-3, 1.0e-2]
+  estimator.leak_projection: [0, 2]
+pass_condition: "depth, false features and clutter leak against the clutter rms at each eps_cal"
+run: { seeds: 24 }
+outputs: [ell_mean, false_features_per_seed, per_level, clutter_leak_snr_db_mean]
+supports: []

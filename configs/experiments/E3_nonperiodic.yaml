@@ -1,0 +1,21 @@
+# E3_nonperiodic -- What if the clutter is not periodic over the ROI?
+# The harness draws the clutter from modes that are periodic over the ROI, and the null is built
+# from the same modes: it is exact by construction. A field band-limited to 0.18 cycles/mm on a
+# longer domain (clutter.period_factor ROI lengths), seen through the ROI, is not in that span.
+# The null can take the modes of a longer domain too (estimator.null_period_factor: about that
+# many times more columns), or the data-driven leak projection can be asked to mop up.
+extends: ../patch_2mhz_na030.yaml
+experiment: E3C
+name: E3_nonperiodic
+question: How much clutter that is not periodic over the ROI gets through the null, and what removes it?
+scene: { kinds: [centroid], gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress }
+sweep:
+  noise.rho_agg_db: [48.3]
+  clutter.period_factor: [1.0, 1.37, 2.0, 3.3]
+  estimator.null_period_factor: [1.0, 2.0, 4.0]
+  estimator.leak_projection: [0, 2]
+pass_condition: "depth and clutter leak for every pairing of the clutter's period and the null's"
+run: { seeds: 24 }
+outputs: [ell_mean, false_features_per_seed, per_level, clutter_leak_snr_db_mean]
+supports: []

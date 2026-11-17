@@ -49,15 +49,20 @@ def _uniform_grid_um(grid: Quantity) -> tuple:
     return x, dx
 
 
-def band_modes(grid: Quantity, k_c: Quantity) -> np.ndarray:
-    """(2J+1, N) real modes 1, cos, sin of the periodic grid with k_j = j/L <= k_c.
+def band_modes(grid: Quantity, k_c: Quantity, period_factor: float = 1.0) -> np.ndarray:
+    """(2J+1, N) real modes 1, cos, sin with k_j = j/L <= k_c, evaluated on the grid, where
+    L is ``period_factor`` grid lengths.
 
-    Mean of each cos/sin mode squared over the grid is exactly 1/2 for integer
-    cycles over the periodic length L = N dx, which the normalisation in
-    :func:`sample_field` relies on.
+    ``period_factor = 1`` (default): the modes are periodic over the grid itself, the mean of
+    each cos/sin mode squared over it is exactly 1/2, and a field built from them is the
+    idealisation the null was designed for. ``period_factor > 1``: the modes of a domain that
+    many times longer, seen through the grid as a window. They are still band-limited to k_c,
+    there are about ``period_factor`` times as many, and they are no longer periodic over the
+    grid nor orthogonal on it. cos^2 + sin^2 = 1 at every node, so a field with unit-variance
+    coefficients has the same expected square everywhere for any ``period_factor``.
     """
     x, dx = _uniform_grid_um(grid)
-    L = x.size * dx
+    L = x.size * dx * float(period_factor)
     kc = float(k_c.to("1/um").magnitude)
     J = int(np.floor(kc * L + 1e-9))
     if J >= x.size // 2:
@@ -93,13 +98,14 @@ def sample_field(
     n_blocks: int = 1,
     coherence_time: Quantity | None = None,
     block_duration: Quantity | None = None,
+    period_factor: float = 1.0,
 ) -> Quantity:
     """(n_blocks, N) displacement field with spectral support |k| <= k_c and expected
     rms ``amplitude`` over the grid. Blocks share one draw unless ``coherence_time``
     is set, in which case the mode coefficients follow AR(1) with
-    rho = exp(-block_duration / coherence_time).
+    rho = exp(-block_duration / coherence_time). ``period_factor``: see :func:`band_modes`.
     """
-    modes = band_modes(grid, k_c)                    # (2J+1, N)
+    modes = band_modes(grid, k_c, period_factor)     # (2J+1, N)
     n_modes = modes.shape[0]
     expected_ms = 1.0 + (n_modes - 1) / 2.0          # E[field**2] for unit-variance coefficients
     unit = amplitude.units
@@ -120,6 +126,38 @@ def sample_field(
     for b in range(1, n_blocks):
         coeff[b] = rho * coeff[b - 1] + np.sqrt(1.0 - rho**2) * rng.normal(size=n_modes)
     return Q_((coeff @ modes) * scale, unit)
+
+
+@quantities(coherence_time="[time]", block_duration="[time]")
+def block_mean_variance(n_blocks: int, coherence_time: Quantity, block_duration: Quantity) -> float:
+    """Variance of the mean of ``n_blocks`` unit-variance AR(1) samples with
+    rho = exp(-block / coherence): (1/N) [(1+rho)/(1-rho) - 2 rho (1 - rho^N) / (N (1-rho)^2)].
+    1 for a field that never changes, 1/N for one that is new in every block."""
+    N = int(n_blocks)
+    x = float((block_duration / coherence_time).to("dimensionless").magnitude)
+    if N * x < 1e-3:                                   # coherent over the whole acquisition
+        return float(1.0 - N * x / 3.0)
+    rho = float(np.exp(-x))
+    one_minus = float(-np.expm1(-x))
+    return float(((1.0 + rho) / one_minus - 2.0 * rho * (1.0 - rho**N) / (N * one_minus**2)) / N)
+
+
+@quantities(grid="[length]", k_c="1/[length]", amplitude="[length]",
+            coherence_time="[time]", block_duration="[time]")
+def sample_mean_field(grid: Quantity, k_c: Quantity, amplitude: Quantity, rng: np.random.Generator, *,
+                      n_blocks: int, coherence_time: Quantity, block_duration: Quantity,
+                      period_factor: float = 1.0) -> Quantity:
+    """(N,) the mean over ``n_blocks`` blocks of an AR(1) clutter field of rms ``amplitude``:
+    what an aggregate acquisition holds when the clutter decorrelates between blocks. The
+    mean of each mode coefficient is drawn directly with :func:`block_mean_variance` (exact in
+    distribution; 30,000 blocks are not simulated). The mean of band-limited fields is
+    band-limited, so the null removes it as exactly as it removes a stationary field: what
+    coherence changes is how much clutter there is to leak through a mis-calibrated null."""
+    modes = band_modes(grid, k_c, period_factor)
+    n_modes = modes.shape[0]
+    scale = float(amplitude.magnitude) / np.sqrt(1.0 + (n_modes - 1) / 2.0)
+    v = block_mean_variance(n_blocks, coherence_time, block_duration)
+    return Q_((np.sqrt(v) * rng.normal(size=n_modes)) @ modes * scale, amplitude.units)
 
 
 @quantities(grid="[length]", k_c="1/[length]")
