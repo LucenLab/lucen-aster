@@ -19,6 +19,11 @@ parity      C.3.1, "unknown contrast and unknown PSF broadening are exactly orth
             standard deviations in dB. Real parameters throughout: contrast A is one real
             number in the appendix's edge model; the harness fits a COMPLEX amplitude (an
             unknown carrier phase), and that cost is reported beside the claim's.
+width       What the instrument can say about SIZE. No data: the Cramer-Rao bound on the width
+            of a blob (and on the sigma of an edge) when position and complex amplitude are
+            unknown too, for a line of true widths, at the SNRs of ``e9.rho_db_list`` (the
+            feature's own nulled matched-filter SNR). A width whose bound is a third of itself
+            or more cannot be told from a point; the bound is the best any estimator can do.
 """
 
 from __future__ import annotations
@@ -132,10 +137,42 @@ def _parity_seed(cfg: dict, seed: int) -> tuple:
     return {"seed": int(seed), "rows": rows}, {}
 
 
+def width_bound(op, W, theta, rho_db: float) -> tuple:
+    """(bound on the width, bound on the position with the width unknown), both in um, for the
+    primitive ``theta`` at a nulled matched-filter SNR of ``rho_db``: real parameters x, width,
+    Re A, Im A; Fisher matrix 2 Re<d_i, d_j> / sigma^2 with sigma set by the SNR."""
+    unit = op.unit_amplitude(theta)
+    t = W.apply_model(op.K(unit)).reshape(-1)
+    cols = [W.apply_model(op.dK_dx(unit)).reshape(-1), W.apply_model(op.dK_dwidth(unit)).reshape(-1), t, 1j * t]
+    D = np.stack(cols, axis=1)
+    sigma2 = float(np.real(np.vdot(t, t))) / 10 ** (rho_db / 10.0)          # ||t|| / sigma = rho
+    cov = np.linalg.pinv(2.0 * np.real(D.conj().T @ D) / sigma2)
+    return float(np.sqrt(cov[1, 1])), float(np.sqrt(cov[0, 0]))
+
+
+def _width_seed(cfg: dict, seed: int) -> tuple:
+    e9 = cfg["e9"]
+    fd = assemble(cfg, int(seed), scene=lone_scene(cfg, primitive(cfg, "centroid", 0.0)), mount_seed=int(seed))
+    op, W = fd.op_est, fd.whitener
+    rows = []
+    for kind, widths in (("blob", e9["blob_widths_um"]), ("boundary", e9["edge_sigmas_um"])):
+        for width in widths:
+            for x_mm in e9["x_mm_list"]:
+                theta = (Blob(Q_(1000.0 * float(x_mm), "um"), Q_(float(width), "um"), 1.0 + 0j, 0) if kind == "blob"
+                         else Boundary(Q_(1000.0 * float(x_mm), "um"), Q_(float(width), "um"), 1.0 + 0j, 0j, 0))
+                for rho in e9["rho_db_list"]:
+                    sw, sx = width_bound(op, W, theta, float(rho))
+                    rows.append({"kind": kind, "width_um": float(width), "x_um": 1000.0 * float(x_mm), "rho_db": float(rho),
+                                 "width_bound_um": sw, "position_bound_um": sx})
+    return {"seed": int(seed), "w_um": float(fd.w.to("um").magnitude), "rows": rows}, {}
+
+
 def run_seed(cfg: dict, seed: int) -> tuple:
     mode = str(cfg["e9"]["mode"])
     if mode == "parity":
         return _parity_seed(cfg, seed)
+    if mode == "width":
+        return _width_seed(cfg, seed)
     if mode in ("precision", "eps_floor"):
         return _fit_seed(cfg, seed)
     raise ValueError(f"unknown e9.mode {mode!r}")
@@ -155,6 +192,14 @@ def _rms_ci(err: np.ndarray, n_boot: int = 2000) -> tuple:
 def summarise(records: list) -> dict:
     if not records:
         return {"n_seeds": 0}
+    if "rows" in records[0] and "width_bound_um" in records[0]["rows"][0]:     # width: mean bound over screens
+        out = []
+        for i, r0 in enumerate(records[0]["rows"]):
+            sw = float(np.mean([r["rows"][i]["width_bound_um"] for r in records]))
+            out.append({**{k: r0[k] for k in ("kind", "width_um", "x_um", "rho_db")}, "width_bound_um": sw,
+                        "relative_width_bound": sw / r0["width_um"],
+                        "position_bound_um": float(np.mean([r["rows"][i]["position_bound_um"] for r in records]))})
+        return {"n_seeds": len(records), "w_um": records[0]["w_um"], "rows": out}
     if "rows" in records[0]:                                   # parity: mean cost over screens, per kind and position
         out = []
         for i, r0 in enumerate(records[0]["rows"]):

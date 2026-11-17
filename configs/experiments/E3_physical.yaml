@@ -1,0 +1,18 @@
+# E3_physical -- The ladder with amplitudes from the volume-scaling argument instead of gamma.
+# scene.amplitude_model: physical draws each level's amplitude from the number of active neurons
+# in a voxel of that level's size: sqrt(N) (incoherent, implied gamma 0.354) or N (coherent,
+# 0.125). These are the two ends of the range the ledger attaches to every gamma-dependent
+# claim; E4 sweeps gamma itself, this runs the two physical ends as scenes.
+extends: ../patch_2mhz_na030.yaml
+experiment: E3C
+name: E3_physical
+question: How deep does the ladder go when the level amplitudes follow incoherent or coherent volume scaling?
+scene: { kinds: [centroid], amplitude_model: physical }
+estimator: { variant: refit, split_guard: true, on_reject: suppress }
+sweep:
+  noise.rho_agg_db: [48.3, 62.8, 72.0]
+  scene.physical.coherent: [false, true]
+run: { seeds: 24 }
+outputs: [ell_mean, implied_gamma, false_features_per_seed]
+pass_condition: "depth and implied gamma for both scalings at three SNRs"
+supports: []

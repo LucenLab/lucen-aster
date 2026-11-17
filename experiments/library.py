@@ -666,7 +666,7 @@ def e9_isolated(cfg, outdir: Path, rng) -> dict:
                         f"{edge[i]['x_um'] / 1000:g} mm; on axis {on_axis['cost_db']['contrast_and_width']:.2f} dB), mean over "
                         f"{ref['n_seeds']} screens; agrees if <= {PARITY_TOL_DB:g} dB. With the complex amplitude the "
                         f"harness fits (unknown carrier phase) the cost is {full.min():.1f} to {full.max():.1f} dB"}
-    else:
+    elif mode != "width":                      # width: bounds only, nothing to judge
         raise ValueError(f"unknown e9.mode {mode!r}")
     claims = _listed(claims, cfg)
     return {"passed": bool(cells), "mode": mode, "cells": cells, "claims": claims,
@@ -689,7 +689,9 @@ def e3_conditions(cfg, outdir: Path, rng) -> dict:
         recs = c["records"]
         stops = [r["stop_reason"] for r in recs]
         leak = [r["clutter_leak_snr_db"] for r in recs if np.isfinite(r["clutter_leak_snr_db"])]
+        gammas = [r["implied_gamma"] for r in recs if r.get("implied_gamma") is not None]
         cells.append({"axes": c["cell"], "hash": c["hash"],
+                      "implied_gamma": float(np.mean(gammas)) if gammas else None,
                       "ell_mean": c["summary"]["ell_realised_mean"], "ell_sd": c["summary"]["ell_realised_sd"],
                       "n_levels": c["summary"]["n_levels"],
                       **_residue_stats(recs),

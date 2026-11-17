@@ -80,3 +80,23 @@ def test_eps_floor_mode_judges_the_arm_with_clutter_and_the_leak_projection(tmp_
     assert claim["measured"] == ref["rms_error_um"] or (np.isnan(claim["measured"]) and np.isnan(ref["rms_error_um"]))
     assert claim["agrees"] == bool(ref["located_fraction"] >= 0.95 and ref["rms_error_ci95"][1] <= 5.0)
     assert "Without the projection" in claim["note"]
+
+
+def test_width_mode_bounds_the_size_and_the_bound_falls_as_one_over_the_snr(tmp_path):
+    """I expected a 100 um blob at 48 dB to be indistinguishable from a point (bound above a
+    third of the width). It is not: the bound is 7 um, 7 % of the width. The curvature a width
+    adds to the response is small but an SNR of 260 resolves it. The test keeps what is
+    derivable: smaller is relatively less knowable, and the bound is proportional to 1 / rho."""
+    cfg = small("E9_width", 2)
+    cfg["e9"].update({"blob_widths_um": [100, 1200], "edge_sigmas_um": [50], "x_mm_list": [0], "rho_db_list": [48.3, 72.0]})
+    out = e9_isolated(cfg, tmp_path, None)
+    (cell,) = out["cells"]
+    assert out["claims"] == {} and out["mode"] == "width" and len(cell["rows"]) == 6
+    row = {(r["kind"], r["width_um"], r["rho_db"]): r for r in cell["rows"]}
+    small_blob, big_blob = row[("blob", 100.0, 48.3)], row[("blob", 1200.0, 48.3)]
+    assert small_blob["relative_width_bound"] > big_blob["relative_width_bound"]          # the smaller, the less knowable
+    assert 0.01 < small_blob["relative_width_bound"] < 1 / 3                              # 100 um at 48 dB IS a size
+    # the bound falls as 1 / rho: 23.7 dB more SNR is a factor of 15.3
+    ratio = row[("blob", 1200.0, 48.3)]["width_bound_um"] / row[("blob", 1200.0, 72.0)]["width_bound_um"]
+    assert ratio == pytest.approx(10 ** (23.7 / 20), rel=1e-6)
+    assert all(r["position_bound_um"] > 0 and np.isfinite(r["width_bound_um"]) for r in cell["rows"])

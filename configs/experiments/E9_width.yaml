@@ -1,0 +1,21 @@
+# E9_width -- What can the instrument say about the SIZE of a feature?
+# The appendix's proxy resolution R_p turns depth into a size. Below the two-way width w
+# (1084 um) a blob is a point with a little less high-frequency content: its width is a weak
+# parameter. This computes the bound on it, with position and complex amplitude unknown, for
+# blobs of 50 um to 2 mm and edges of 50 to 400 um, on axis and 10 mm off, at four SNRs. No data
+# and no claim: the numbers say which sizes are measurable at all.
+extends: ../patch_2mhz_na030.yaml
+experiment: E9
+name: E9_width
+question: How precisely can the width of a blob or the sigma of an edge be known at the patch operating point?
+e9:
+  mode: width
+  blob_widths_um: [50, 100, 200, 300, 500, 800, 1200, 2000]
+  edge_sigmas_um: [50, 100, 200, 400]
+  x_mm_list: [0, 10]
+  rho_db_list: [36.0, 48.3, 60.0, 72.0]
+scene: { kinds: [centroid], n_levels: 1 }
+run: { seeds: 8 }
+outputs: [width_bound_um, relative_width_bound]
+pass_condition: "bound on the width for every size, position and SNR"
+supports: []
