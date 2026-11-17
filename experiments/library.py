@@ -699,6 +699,22 @@ def e3_conditions(cfg, outdir: Path, rng) -> dict:
             "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
 
 
+def e10_calibrated_ladder(cfg, outdir: Path, rng) -> dict:
+    """The chain as it would run (experiments/e10_seed.py): the screen solved from pilots, the
+    null built from it, what the estimator then does about the screen error that is left, and
+    the ladder peeled on the same data. Per cell: depth, false features, the calibration error
+    the pilots delivered and the one the peel ran with. Judges no claim."""
+    from experiments.sweep import run_sweep
+
+    sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))),
+                      body="experiments.e10_seed")
+    cells = [{"axes": c["cell"], "hash": c["hash"], **c["summary"], "per_level": _per_level_errors(c["records"])}
+             for c in sweep["cells"]]
+    return {"passed": bool(cells) and all(np.isfinite(c["ell_realised_mean"]) for c in cells), "cells": cells,
+            "claims": {}, "supports": [], "refutes": [], "violation_allowed": False,
+            "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
 def e_scorecard(cfg, outdir: Path, rng) -> dict:
     """S0: a fixed set of scenes, run before and after every estimator change. Judges nothing;
     ``violation_allowed`` keeps it out of the ledger (one case breaks the separation rule on purpose)."""
@@ -726,5 +742,6 @@ EXPERIMENTS = {
     "E7": e7_end_to_end,
     "E8": e8_separation_violation,
     "E9": e9_isolated,
+    "E10": e10_calibrated_ladder,
     "S0": e_scorecard,
 }
