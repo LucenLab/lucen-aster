@@ -13,7 +13,8 @@ One seed (draw order: screen, scatterers, scene, noise, clutter, learning blocks
 * sigma from ``noise.rho_agg_db``, read as the SNR of a level-0 patch on axis in the ensemble
   mean square over speckle, BEFORE any null (the appendix's 48.3 dB carries no null cost). What
   each patch realised after the null is recorded per level;
-* the null (``tissue.clutter_null``): ``known`` (the scatterers given: the ceiling), ``learned`` (from
+* the null (``tissue.clutter_null``): ``hybrid`` (learned, extended with the carrier null: the
+  fallback of gate G1), ``known`` (the scatterers given: the ceiling), ``learned`` (from
   ``tissue.learn_blocks`` stimulus-off blocks with their own noise, inside the signal range:
   estimator/learn.py), ``carrier`` (the resting echo's reflectivity as carrier), ``modelled``
   (the harness's band-limit null), ``none``;
@@ -28,7 +29,7 @@ import numpy as np
 from asterism.estimator import detect
 from asterism.estimator.learn import learn_null, signal_range
 from asterism.estimator.peel import peel
-from asterism.estimator.whiten import Whitener, build_whitener, from_clutter_basis
+from asterism.estimator.whiten import Whitener, build_whitener, extend_with_directions, from_clutter_basis
 from asterism.forward import noise as noise_model
 from asterism.forward.clutter import band_modes
 from asterism.forward.displacement import DisplacementOperator
@@ -44,7 +45,7 @@ from .forward_data import acoustics, operator_for, sha256, w_profile_for
 from .ladder import peel_config
 from .tissue_data import carrier, tissue_world
 
-NULLS = ("known", "learned", "carrier", "modelled", "none")
+NULLS = ("known", "learned", "carrier", "modelled", "none", "hybrid")
 N_BOOT = 1000
 _RANGE_CACHE: dict = {}
 
@@ -108,7 +109,15 @@ def build_null(cfg: dict, world, name: str, C: np.ndarray, sigma: float, scale: 
     groups = int(np.ceil(n_learn / held))
     coef = np.repeat(scale * rng.normal(size=(C.shape[1], groups)), held, axis=1)[:, :n_learn]
     Z = (Qr.conj().T @ C) @ coef + sigma_block * (rng.normal(size=(d, n_learn)) + 1j * rng.normal(size=(d, n_learn))) / np.sqrt(2.0)
-    return learn_null(Z, Qr, world.op.shape), {"range_dim": int(d), "learn_blocks": n_learn, "sigma_block": float(sigma_block)}
+    W = learn_null(Z, Qr, world.op.shape)
+    info = {"range_dim": int(d), "learn_blocks": n_learn, "sigma_block": float(sigma_block), "learned_rank": int(W.n_clutter_modes)}
+    if name == "hybrid":
+        # the fallback of gate G1: the resting echo's carrier null AND the learned directions. What the
+        # learned null misses is its estimation error, what the carrier misses is the reflectivity the
+        # aperture does not resolve; the two are unrelated, so the union leaves less than either.
+        modes = band_modes(Q_(world.op.grid, "um"), world.k_c)
+        W = extend_with_directions(W, carrier_whitener(carrier(world), world.opD, modes, world.n_signal).basis)
+    return W, info
 
 
 def run_seed(cfg: dict, seed: int) -> tuple:

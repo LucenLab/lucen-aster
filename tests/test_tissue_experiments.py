@@ -85,7 +85,8 @@ def _ladder_cfg(name: str, **sweep) -> dict:
 
 
 def test_the_ladder_configs_are_registered_under_the_tissue_reading():
-    for name, key in (("E16_learned_null", "E16"), ("E16_empty", "E16"), ("E16_learning_curve", "E16"), ("E18_tissue_ladder", "E18")):
+    for name, key in (("E16_learned_null", "E16"), ("E16_empty", "E16"), ("E16_learning_curve", "E16"), ("E18_tissue_ladder", "E18"),
+                      ("E16_fallback", "E16"), ("E16_fallback_empty", "E16")):
         cfg = resolve_config(EXP / f"{name}.yaml")
         assert cfg["experiment"] == key and key in EXPERIMENTS and cfg["reading"] == "tissue" and cfg["run"]["seeds"] >= 24
     assert resolve_config(EXP / "E16_learned_null.yaml")["supports"] == []
@@ -198,3 +199,30 @@ def test_e19_runs_its_cases_against_the_one_without_motion(tmp_path):
     assert m["comparison"]["no_motion"]["located_shortfall"] == 0.0 and m["comparison"]["no_motion"]["within"]
     with pytest.raises(ValueError, match="time_axis.case"):
         e19_seed.case_config({"time_axis": {"case": "nope", "cases": {}}})
+
+
+def test_the_fallback_null_is_the_learned_one_plus_the_carrier_and_the_gate_reads_its_arm():
+    from experiments import tissue_ladder
+    from experiments.bodies_tissue import evaluate_g1
+
+    cfg = _ladder_cfg("E16_fallback")
+    assert cfg["gate"]["arm"] == "hybrid" and cfg["gate"]["name"] == "G1" and cfg["gate"]["leak_max_db"] == -6.0
+    cfg["tissue"]["clutter_held_blocks"] = 30
+    recs = {}
+    for null in ("learned", "hybrid"):
+        cfg["tissue"]["clutter_null"] = null
+        recs[null] = tissue_ladder.run_seed(cfg, 1000)[0]
+    learned, hybrid = recs["learned"], recs["hybrid"]
+    assert hybrid["null_info"]["learned_rank"] == learned["n_clutter_modes"]
+    assert learned["n_clutter_modes"] < hybrid["n_clutter_modes"] <= learned["n_clutter_modes"] + 21
+    assert hybrid["clutter_leak_snr_db"] <= learned["clutter_leak_snr_db"] + 1.0
+    assert hybrid["sha256_Y"] == learned["sha256_Y"]                    # the same data: only the null differs
+    empty = resolve_config(EXP / "E16_fallback_empty.yaml")
+    assert empty["scene"]["n_levels"] == 0 and empty["gate"]["arm"] == "hybrid"
+    cells = [{"axes": {"tissue.clutter_null": n, "tissue.clutter_held_blocks": 1, "tissue.locked_fraction": 0.0, "noise.rho_agg_db": 48.3},
+              "summed_located_fraction": 3.0, "false_features_per_seed": 1.0,
+              "per_seed": {"seed": [0], "mf0_db": [40.0], "leak_db": [-20.0], "n_false": [1]}} for n in ("known", "hybrid")]
+    full = resolve_config(EXP / "E16_fallback.yaml")
+    full["gate"].update({"held_blocks": [1], "leak_seeds_min": 1})
+    g = evaluate_g1(full, cells)
+    assert g["evaluated"] and g["arm"] == "hybrid" and g["passed_a_to_d"]

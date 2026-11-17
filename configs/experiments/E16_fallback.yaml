@@ -1,0 +1,21 @@
+# E16_fallback -- Gate G1's named fallback: the resting echo's null extended with the learned directions.
+# The fallback was named in the plan and in E16_learned_null.yaml before any run. This config
+# was written after 20 of that run's 32 cells had been read: with clutter held 30 blocks the
+# learned null left the clutter 3-5 dB under the noise where condition a asks for 6, while depth
+# and false features matched the known-scatterer null. The marks are G1's own, unchanged, read
+# for the arm `hybrid`: the null learned from the stimulus-off blocks, extended with the null
+# built from the resting echo's reflectivity as carrier (experiments/tissue_ladder.py).
+# What the learned null misses is its estimation error; what the carrier null misses is the
+# reflectivity the aperture does not resolve; the two are unrelated, so their union should leave
+# less than either, at the price of up to 21 more directions taken from the signal.
+extends: E16_learned_null.yaml
+name: E16_fallback
+question: Does the resting echo's null, extended with the learned directions, meet gate G1 where the learned null alone does not?
+gate: { arm: hybrid }
+sweep:
+  tissue.clutter_null: [known, hybrid]
+  tissue.clutter_held_blocks: [1, 30]
+  tissue.locked_fraction: [0.0, 0.1]
+  noise.rho_agg_db: [48.3, 62.8]
+run: { seeds: 24 }
+supports: []

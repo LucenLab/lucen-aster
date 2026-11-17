@@ -82,13 +82,14 @@ def evaluate_g1(cfg: dict, cells: list) -> dict:
     """Gate G1, conditions a-d (configs/experiments/E16_learned_null.yaml), on each cell the
     config names: the learned null against the known-scatterer null on the same seeds."""
     g = cfg["gate"]
-    out = {"name": "G1", "evaluated": True, "by_held_blocks": {}}
+    arm = str(g.get("arm", "learned"))
+    out = {"name": "G1", "arm": arm, "evaluated": True, "by_held_blocks": {}}
     for held in g["held_blocks"]:
         want = {"tissue.clutter_held_blocks": int(held), "tissue.locked_fraction": float(g["locked_fraction"]),
                 "noise.rho_agg_db": float(g["rho_agg_db"])}
-        L, K = _cell(cfg, cells, **{"tissue.clutter_null": "learned"}, **want), _cell(cfg, cells, **{"tissue.clutter_null": "known"}, **want)
+        L, K = _cell(cfg, cells, **{"tissue.clutter_null": arm}, **want), _cell(cfg, cells, **{"tissue.clutter_null": "known"}, **want)
         if L is None or K is None:
-            return {"name": "G1", "evaluated": False, "why": f"no learned / known cell for {want}"}
+            return {"name": "G1", "arm": arm, "evaluated": False, "why": f"no {arm} / known cell for {want}"}
         leak = L["per_seed"]["leak_db"]
         known = dict(zip(K["per_seed"]["seed"], K["per_seed"]["mf0_db"]))
         paired = [known[s] - v for s, v in zip(L["per_seed"]["seed"], L["per_seed"]["mf0_db"]) if s in known]

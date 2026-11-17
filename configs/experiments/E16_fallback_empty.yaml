@@ -1,0 +1,11 @@
+# E16_fallback_empty -- The fifth condition of gate G1 for its fallback null: nothing displaced.
+# As E16_empty, with the null of E16_fallback. FIXED with G1: at most 0.5 false features per seed.
+extends: E16_empty.yaml
+name: E16_fallback_empty
+question: How many features does the peel accept on tissue with nothing displaced, behind the fallback null?
+gate: { name: G1-empty, false_per_seed_max: 0.5, arm: hybrid }
+sweep:
+  tissue.clutter_null: [known, hybrid]
+  tissue.clutter_held_blocks: [1, 30]
+run: { seeds: 48 }
+supports: []
