@@ -28,6 +28,9 @@ UNSUPPORTED = "unsupported"
 OPERATING_POINTS = ("patch_2mhz_na030", "helmet_2mhz_na085", "helmet_3mhz_na085", "helmet_1mhz_na090_deep")
 D2_FLOOR_CLAIMS = {"patch_2mhz_na030": "C4-discovery-floor", "helmet_2mhz_na085": "D2-helmet-2mhz-floor",
                    "helmet_3mhz_na085": "D2-helmet-3mhz-floor", "helmet_1mhz_na090_deep": "D2-helmet-1mhz-floor"}
+# the E3 config run AT each operating point, and the aggregate SNR the appendix quotes its floor at
+D2_E3_RUNS = {"patch_2mhz_na030": ("E3_depth_vs_snr", 48.0), "helmet_2mhz_na085": ("E3_helmet_2mhz", 62.8),
+              "helmet_3mhz_na085": ("E3_helmet_3mhz", 62.8), "helmet_1mhz_na090_deep": ("E3_helmet_1mhz_deep", 62.8)}
 
 
 # ---- finding runs -------------------------------------------------------------------------
@@ -105,7 +108,8 @@ def _reference_group(metrics: dict, kinds=("centroid",)):
         a = g.get("axes", {})
         if (abs(float(a.get("scene.gamma", g.get("gamma", 0.5))) - 0.5) < 1e-9
                 and float(a.get("calibration.epsilon_cal", 0.0)) == 0.0
-                and tuple(a.get("scene.kinds", ["centroid"])) == tuple(kinds)):
+                and tuple(a.get("scene.kinds", ["centroid"])) == tuple(kinds)
+                and str(a.get("estimator.variant", "refit")) == "refit"):      # swept: the refit group
             return g
     return None
 
@@ -195,21 +199,28 @@ def table_c4_quotable_numbers(results: Path) -> str:
 
 def table_d2_resolution_and_floor(results: Path) -> str:
     """D.2: four operating points -- from E1 + E3, with gamma attached."""
-    e3 = pick(results, "E3_depth_vs_snr")
     e4 = pick(results, "E4_gamma_sensitivity")
-    rows = []
+    rows, missing = [], []
     for name in OPERATING_POINTS:
         f_mhz, na = _acoustics(name)
         h1, op = _e1_point(results, name)
         w = _num(op["w_2way_um"], 0) + f" (`{h1}`)" if op else UNSUPPORTED
         floor = UNSUPPORTED
-        if name == "patch_2mhz_na030" and e3 is not None and op:
+        run_name, rho_quoted = D2_E3_RUNS[name]
+        e3 = pick(results, run_name)
+        if e3 is None:
+            missing.append(name)
+        elif op:
             g = _reference_group(e3[1])
-            ell, rho = _at_rho(g, 48.0, "mean_ell") if g else (float("nan"), float("nan"))
+            ell, rho = _at_rho(g, rho_quoted, "mean_ell") if g else (float("nan"), float("nan"))
             if np.isfinite(ell):
-                floor = f"{op['w_2way_um'] / 2.0**ell:.0f} um at {rho:g} dB, gamma 0.5 (`{e3[0]}`)"
+                n_levels = len(g.get("levels", []))
+                bound = " or finer: the ladder is exhausted" if n_levels and ell > n_levels - 0.25 else ""
+                floor = (f"{op['w_2way_um'] / 2.0**ell:.1f} um{bound} (mean ell {ell:.2f} of {n_levels} at {rho:g} dB, "
+                         f"gamma 0.5; `{e3[0]}`)")
         rows.append([name, _num(f_mhz, 2), _num(na, 2), w, floor, _ledger(results, D2_FLOOR_CLAIMS[name])])
-    notes = ["A discovery floor is w / 2**(mean ell); it needs an E3 run AT that operating point. Only the patch has one."]
+    notes = ["A discovery floor is w / 2**(mean ell) from an E3 run AT that operating point"
+             + (f"; none yet for {', '.join(missing)}." if missing else ", with the refit where the variant was swept.")]
     if e4 is not None:
         gs = sorted(e4[1]["groups"], key=lambda g: g["gamma"])
         lo, hi = gs[0], gs[-1]

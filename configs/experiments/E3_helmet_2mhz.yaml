@@ -1,0 +1,19 @@
+# E3 at the helmet 2 MHz point (D.2: 6.2 um)
+# The D.2 floor of this operating point needs a ladder deep enough to measure it: 12 levels fit
+# the 60 mm ROI here (w is flat across it), where the patch holds 6. Centroids, gamma 0.5, guard
+# on; greedy and refit side by side, the refit group is the reference (greedy ghosts end the
+# greedy ladder early at high SNR: E5_helmet_deep). The floor is judged at the 62.8 dB the
+# appendix quotes it at.
+extends: ../helmet_2mhz_na085.yaml
+name: E3_helmet_2mhz
+experiment: E3
+question: How deep does the ladder go at this helmet operating point, and what floor is that?
+scene: { kinds: [centroid], gamma: 0.5, n_levels: 12 }
+estimator: { ell_max: 14, split_guard: true, on_reject: suppress }
+sweep:
+  noise.rho_agg_db: { start: 26.8, stop: 98.8, step: 6 }
+  estimator.variant: [greedy, refit]
+run: { seeds: 24 }
+outputs: [ell_realised_mean, db_per_octave_fit, discovery_floor_um]
+pass_condition: "dB-per-level fitted with CI; the floor at 62.8 dB reported against the appendix figure"
+supports: [D2-helmet-2mhz-floor]

@@ -160,3 +160,24 @@ def test_per_level_errors_count_located_peels_and_keep_false_features_apart():
     assert out["rms_error_um"] == {0: 2.0} and out["median_abs_error_um"] == {0: 2.0}
     assert out["error_over_crb"] == {0: 2.0}
     assert out["false_per_seed"] == {0: 1.0, 1: 0.0}
+
+
+def test_a_helmet_e3_judges_its_floor_on_the_refit_group_at_the_quoted_snr(tmp_path):
+    """Helmet E3 configs sweep estimator.variant beside the SNR. The floor is judged once, on
+    the refit group, at the 62.8 dB the appendix quotes it at; the greedy group is reported."""
+    from experiments.library import e3_depth_vs_snr
+
+    cfg = resolve_config(ROOT / "configs" / "experiments" / "E3_helmet_2mhz.yaml")
+    cfg["array"]["n_elements"] = 32
+    cfg["scene"]["n_levels"] = 3
+    cfg["estimator"]["ell_max"] = 5
+    cfg["sweep"] = {"noise.rho_agg_db": [56.8, 62.8, 68.8], "estimator.variant": ["greedy", "refit"]}
+    cfg["run"].update({"seeds": 2, "seed_base": 0, "save_raw_matrices": False})
+    out = e3_depth_vs_snr(cfg, tmp_path, None)
+    assert sorted(g["axes"]["estimator.variant"] for g in out["groups"]) == ["greedy", "refit"]
+    assert set(out["claims"]) == {"D2-helmet-2mhz-floor"}                    # the octave rate is not this config's to judge
+    claim = out["claims"]["D2-helmet-2mhz-floor"]
+    refit = next(g for g in out["groups"] if g["axes"]["estimator.variant"] == "refit")
+    i = refit["rho_db"].index(62.8)
+    assert "at 62.8 dB" in claim["note"] and f"mean depth {refit['mean_ell'][i]:.2f} of 3" in claim["note"]
+    assert claim["quoted"] == 6.2 and claim["measured"] > 0

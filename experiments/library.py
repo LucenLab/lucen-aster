@@ -236,7 +236,8 @@ def e_ladder_sweep(cfg, outdir: Path, rng, *, floors: bool = False) -> dict:
         # the reference group judges the octave-rate claims
         kinds = axes.get("scene.kinds", _freeze(cfg["scene"]["kinds"]))
         eps = float(axes.get("calibration.epsilon_cal", cfg["calibration"].get("epsilon_cal", 0.0)))
-        if abs(gamma - 0.5) < 1e-9 and eps == 0.0 and tuple(kinds) == ("centroid",):
+        variant = str(axes.get(VARIANT_AXIS, "refit"))     # swept (helmet E3): the refit group is the reference
+        if abs(gamma - 0.5) < 1e-9 and eps == 0.0 and tuple(kinds) == ("centroid",) and variant == "refit":
             claims["C3-octave-rate"] = _claim(db_per_octave(0.5), curve["db_per_level"], curve["db_per_level_ci95"],
                                              f"srf-independent branch {db_per_octave(0.5, conditioning_term=False):.2f} dB; "
                                              f"secondary estimate {curve['db_per_level_secondary']:.2f} dB")
