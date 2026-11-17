@@ -1,0 +1,589 @@
+{
+  "passed": true,
+  "mode": "eps_floor",
+  "cells": [
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "0ea972348c95",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.013130508974314168,
+      "rms_error_ci95": [
+        0.010804185365601843,
+        0.015332843225378088
+      ],
+      "bias_um": -0.0011697453967803861,
+      "median_abs_error_um": 0.010410315043094975,
+      "crb_rms_um": 0.015598952928795769,
+      "rms_over_crb": 0.8417557918310763,
+      "rms_error_all_peels_um": 0.013130508974314168,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "a139e5a850b9",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.01512463140294735,
+      "rms_error_ci95": [
+        0.01249553371533306,
+        0.01768741012427804
+      ],
+      "bias_um": -0.0002696794508787459,
+      "median_abs_error_um": 0.011049241145229871,
+      "crb_rms_um": 0.01696290854946082,
+      "rms_over_crb": 0.8916296022493206,
+      "rms_error_all_peels_um": 0.01512463140294735,
+      "mf_snr_db_mean": 83.38372866747146,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "542a2c0aab4f",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.01313050897553718,
+      "rms_error_ci95": [
+        0.010804185370277166,
+        0.015332843229021467
+      ],
+      "bias_um": -0.00116974539572882,
+      "median_abs_error_um": 0.01041031504489176,
+      "crb_rms_um": 0.015598952928795849,
+      "rms_over_crb": 0.8417557919094754,
+      "rms_error_all_peels_um": 0.01313050897553718,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "e92b28ea9115",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.017959487241681983,
+      "rms_error_ci95": [
+        0.014749282366163527,
+        0.021187264209225867
+      ],
+      "bias_um": -0.0007955794627501067,
+      "median_abs_error_um": 0.013353597063996858,
+      "crb_rms_um": 0.018988892752789144,
+      "rms_over_crb": 0.9457890713003285,
+      "rms_error_all_peels_um": 0.017959487241681983,
+      "mf_snr_db_mean": 82.3592646395668,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0005,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "810c00e45760",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.025908870826393565,
+      "rms_error_ci95": [
+        0.01994271002545358,
+        0.031494837822508136
+      ],
+      "bias_um": -0.006937133140771268,
+      "median_abs_error_um": 0.015894105632867195,
+      "crb_rms_um": 0.015599035367377483,
+      "rms_over_crb": 1.6609277571469072,
+      "rms_error_all_peels_um": 0.025908870826393565,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0005,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "20dfbe00330d",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.027632989758031426,
+      "rms_error_ci95": [
+        0.020271947225545702,
+        0.03487918248018379
+      ],
+      "bias_um": -0.00499349430464698,
+      "median_abs_error_um": 0.01685715352412842,
+      "crb_rms_um": 0.016963078133771004,
+      "rms_over_crb": 1.6290079866470808,
+      "rms_error_all_peels_um": 0.027632989758031426,
+      "mf_snr_db_mean": 83.38367706579758,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0005,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "c053a3b328b8",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 8.521804007449521,
+      "rms_error_ci95": [
+        6.911052582904041,
+        10.041937468670874
+      ],
+      "bias_um": -1.9279723331539744,
+      "median_abs_error_um": 5.548525720092954,
+      "crb_rms_um": 0.015601035510938622,
+      "rms_over_crb": 546.2332292926635,
+      "rms_error_all_peels_um": 8.521804007449521,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": 60.057501195628646
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0005,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "1c5c72f78582",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.02546552722707119,
+      "rms_error_ci95": [
+        0.02006541231861478,
+        0.03049413633117103
+      ],
+      "bias_um": -0.006249715413494172,
+      "median_abs_error_um": 0.015745177070788152,
+      "crb_rms_um": 0.016110627101100467,
+      "rms_over_crb": 1.5806664177170184,
+      "rms_error_all_peels_um": 0.02546552722707119,
+      "mf_snr_db_mean": 83.71731777363294,
+      "clutter_leak_snr_db_mean": -8.976477126923974
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.001,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "4a6ad19c34b1",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.04199967695846977,
+      "rms_error_ci95": [
+        0.032713087944370785,
+        0.05104913729179974
+      ],
+      "bias_um": -0.01270612947628306,
+      "median_abs_error_um": 0.029355436230559917,
+      "crb_rms_um": 0.01559908597395768,
+      "rms_over_crb": 2.6924447386588723,
+      "rms_error_all_peels_um": 0.04199967695846977,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.001,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "d333ff272910",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.044111133442468815,
+      "rms_error_ci95": [
+        0.03330510079412753,
+        0.05488567615584936
+      ],
+      "bias_um": -0.010608927312171815,
+      "median_abs_error_um": 0.02798450780662165,
+      "crb_rms_um": 0.016963151887162763,
+      "rms_over_crb": 2.6004090357671608,
+      "rms_error_all_peels_um": 0.044111133442468815,
+      "mf_snr_db_mean": 83.38367753454766,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.001,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "61f453721615",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 17.150850178988676,
+      "rms_error_ci95": [
+        13.91891032844716,
+        20.317330623798593
+      ],
+      "bias_um": -4.0410724227820465,
+      "median_abs_error_um": 11.341090822477923,
+      "crb_rms_um": 0.015635961823071833,
+      "rms_over_crb": 1096.8848845410669,
+      "rms_error_all_peels_um": 17.150850178988676,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": 66.0779754706915
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.001,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "36f9b5585888",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.04058036592227615,
+      "rms_error_ci95": [
+        0.03199044278570319,
+        0.048802104205186166
+      ],
+      "bias_um": -0.011408408153415853,
+      "median_abs_error_um": 0.026428882587282487,
+      "crb_rms_um": 0.016094086921425096,
+      "rms_over_crb": 2.5214456788010717,
+      "rms_error_all_peels_um": 0.04058036592227615,
+      "mf_snr_db_mean": 83.72537074732485,
+      "clutter_leak_snr_db_mean": -2.6109797171359195
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0019,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "c615cd79aa2e",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.07301873335919541,
+      "rms_error_ci95": [
+        0.05753580962811105,
+        0.08819089378710737
+      ],
+      "bias_um": -0.023090806690370187,
+      "median_abs_error_um": 0.04648012004697932,
+      "crb_rms_um": 0.015599177507700067,
+      "rms_over_crb": 4.68093483282384,
+      "rms_error_all_peels_um": 0.07301873335919541,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0019,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "3ec11fd18575",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.07579224954768321,
+      "rms_error_ci95": [
+        0.05875543602009377,
+        0.09311728263473448
+      ],
+      "bias_um": -0.020689956167221024,
+      "median_abs_error_um": 0.047774724951466396,
+      "crb_rms_um": 0.016963189130877205,
+      "rms_over_crb": 4.468042474968492,
+      "rms_error_all_peels_um": 0.07579224954768321,
+      "mf_snr_db_mean": 83.38372644765452,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0019,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "e29f9548a0c7",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 0.9791666666666666,
+      "rms_error_um": 33.28871913327793,
+      "rms_error_ci95": [
+        26.651323018660527,
+        39.68227184205384
+      ],
+      "bias_um": -7.33124806481893,
+      "median_abs_error_um": 20.91404001061011,
+      "crb_rms_um": 0.01568116078066403,
+      "rms_over_crb": 2122.847893653718,
+      "rms_error_all_peels_um": 33.28871913327793,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": 71.65281068983296
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.0019,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "e7d50d6ceb2c",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.07006187024624323,
+      "rms_error_ci95": [
+        0.055370465469290434,
+        0.08409827269218084
+      ],
+      "bias_um": -0.0206828632301251,
+      "median_abs_error_um": 0.04450786097888226,
+      "crb_rms_um": 0.01609006022797315,
+      "rms_over_crb": 4.3543572400330826,
+      "rms_error_all_peels_um": 0.07006187024624323,
+      "mf_snr_db_mean": 83.72737367693743,
+      "clutter_leak_snr_db_mean": 3.846242969126729
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.005,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "4be4c1237c8a",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.18269306436000501,
+      "rms_error_ci95": [
+        0.1466763827900678,
+        0.2197753840660615
+      ],
+      "bias_um": -0.058864996115625866,
+      "median_abs_error_um": 0.11449605837432841,
+      "crb_rms_um": 0.015599497133166346,
+      "rms_over_crb": 11.711471389137174,
+      "rms_error_all_peels_um": 0.18269306436000501,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.005,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "46674dc67487",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.18775929542819142,
+      "rms_error_ci95": [
+        0.14846037156124986,
+        0.22757609266869966
+      ],
+      "bias_um": -0.05515260502639526,
+      "median_abs_error_um": 0.12000340489601058,
+      "crb_rms_um": 0.01696238164074342,
+      "rms_over_crb": 11.06915876584194,
+      "rms_error_all_peels_um": 0.18775929542819142,
+      "mf_snr_db_mean": 83.38436591781839,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.005,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "9d9f21d2d7df",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 0.4166666666666667,
+      "rms_error_um": 38.621465176809295,
+      "rms_error_ci95": [
+        25.86526265789041,
+        51.737921803805826
+      ],
+      "bias_um": 2.7201969120479212,
+      "median_abs_error_um": 28.359417080083432,
+      "crb_rms_um": 0.013228633049121918,
+      "rms_over_crb": 2919.535603822111,
+      "rms_error_all_peels_um": 13656.027584240654,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": 80.05621840499516
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.005,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "2a1c511f7a6f",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.17561956729118247,
+      "rms_error_ci95": [
+        0.13920666757544436,
+        0.211474185733874
+      ],
+      "bias_um": -0.05158009609848354,
+      "median_abs_error_um": 0.10356897828068767,
+      "crb_rms_um": 0.016089318953309974,
+      "rms_over_crb": 10.915289068531589,
+      "rms_error_all_peels_um": 0.17561956729118247,
+      "mf_snr_db_mean": 83.72803730188947,
+      "clutter_leak_snr_db_mean": 15.82078550011416
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.01,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "4607f0f57cdc",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.3606659161958695,
+      "rms_error_ci95": [
+        0.2905553352585567,
+        0.4322624999715524
+      ],
+      "bias_um": -0.11658070117890185,
+      "median_abs_error_um": 0.2231733984464821,
+      "crb_rms_um": 0.015600026798706094,
+      "rms_over_crb": 23.11957029623719,
+      "rms_error_all_peels_um": 0.3606659161958695,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.01,
+        "clutter.amplitude_nm": 0.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "bed9f614a487",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.3692798456069963,
+      "rms_error_ci95": [
+        0.2936684042264681,
+        0.4459239030270344
+      ],
+      "bias_um": -0.10990703866850522,
+      "median_abs_error_um": 0.2365392019536685,
+      "crb_rms_um": 0.01695808351571467,
+      "rms_over_crb": 21.77603649992601,
+      "rms_error_all_peels_um": 0.3692798456069963,
+      "mf_snr_db_mean": 83.38690886741618,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.01,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 0
+      },
+      "hash": "36cec9dae51d",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 0.08333333333333333,
+      "rms_error_um": 48.76380034492878,
+      "rms_error_ci95": [
+        17.13365024774085,
+        77.65227920394678
+      ],
+      "bias_um": 22.801740582335384,
+      "median_abs_error_um": 28.330357590317192,
+      "crb_rms_um": 0.013202740288106292,
+      "rms_over_crb": 3693.460545373124,
+      "rms_error_all_peels_um": 19001.50727530771,
+      "mf_snr_db_mean": 84.0,
+      "clutter_leak_snr_db_mean": 86.07560762573121
+    },
+    {
+      "axes": {
+        "calibration.epsilon_cal": 0.01,
+        "clutter.amplitude_nm": 8.0,
+        "estimator.leak_projection": 2
+      },
+      "hash": "7884d4859e64",
+      "n_seeds": 48,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.3691642572461227,
+      "rms_error_ci95": [
+        0.29409210264113755,
+        0.44231706480831007
+      ],
+      "bias_um": -0.09768371386952183,
+      "median_abs_error_um": 0.24125504689543043,
+      "crb_rms_um": 0.01609052853019633,
+      "rms_over_crb": 22.94295408341184,
+      "rms_error_all_peels_um": 0.3691642572461227,
+      "mf_snr_db_mean": 83.72808165253231,
+      "clutter_leak_snr_db_mean": 26.374842881385092
+    }
+  ],
+  "claims": {
+    "C3-eps-cal-p1": {
+      "quoted": 0.0019,
+      "measured": 0.07006187024624323,
+      "ci95": [
+        0.055370465469290434,
+        0.08409827269218084
+      ],
+      "agrees": true,
+      "note": "measured = RMS position error (um) of one on-axis centroid at eps_cal 0.0019, 84 dB, 8 nm clutter, leak projection 2 (100 % of 48 seeds located); agrees if >= 95 % are located and the interval ends under 5 um. Without the projection 98 % are located at 33.29 um RMS"
+    }
+  },
+  "supports": [
+    "C3-eps-cal-p1"
+  ],
+  "refutes": [],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [
+      "calibration.epsilon_cal",
+      "clutter.amplitude_nm",
+      "estimator.leak_projection"
+    ],
+    "n_cells": 24,
+    "n_resumed": 0,
+    "n_workers": 28,
+    "blas_threads": 1
+  },
+  "experiment": "E9",
+  "name": "E9_eps_floor",
+  "hash": "8845d613625f"
+}
