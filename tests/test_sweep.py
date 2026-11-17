@@ -1,7 +1,6 @@
 """The sweep driver: cell expansion, a real 2-cell run, resume, and bitwise reproducibility
 (invariant 9) serial and seed-parallel, plus the discovery curve on synthetic data."""
 
-import json
 from pathlib import Path
 
 import numpy as np

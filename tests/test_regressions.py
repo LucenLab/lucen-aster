@@ -8,7 +8,7 @@ import pytest
 
 from asterism.estimator import detect
 from asterism.estimator.peel import peel
-from asterism.forward.primitives import Boundary, Centroid
+from asterism.forward.primitives import Centroid
 from asterism.metrics.discovery import db_per_octave
 from asterism.units import Q_
 from helpers import W_UM, assemble, make_operator, make_whitener

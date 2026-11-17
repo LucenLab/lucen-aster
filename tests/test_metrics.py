@@ -8,7 +8,7 @@ from asterism.forward.psf import measure_psf
 from asterism.geometry.array import random_sparse
 from asterism.geometry.na import aperture_from_na, wavelength
 from asterism.metrics.depth import ell_realised
-from asterism.metrics.discovery import db_needed, db_per_octave, ell_max, proxy_resolution
+from asterism.metrics.discovery import db_needed, db_per_octave, proxy_resolution
 from asterism.units import Q_
 
 

@@ -21,7 +21,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..geometry.array import Aperture
-from ..units import Q_, Quantity, quantities
+from ..units import Quantity, quantities
 
 
 @quantities(point="[length]", lam="[length]")

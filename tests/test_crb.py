@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 from scipy.special import erf
 
-from asterism import NotBuiltYet
 from asterism.metrics.crb import boundary_precision_appendix, centroid_precision_appendix, crb_position_std
 from asterism.units import Q_
 

@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT))
 
 from asterism import NotBuiltYet                                   # noqa: E402
 from experiments.library import EXPERIMENTS                        # noqa: E402
-from experiments.registry import (ResultExists, allocate, config_hash,  # noqa: E402
+from experiments.registry import (allocate, config_hash,  # noqa: E402
                                   resolve_config, result_dir, seeds)
 
 

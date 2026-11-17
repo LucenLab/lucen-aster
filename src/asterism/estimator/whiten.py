@@ -20,8 +20,6 @@ from functools import cached_property
 
 import numpy as np
 
-from .. import NotBuiltYet
-
 
 @dataclass(frozen=True)
 class Whitener:

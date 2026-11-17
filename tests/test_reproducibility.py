@@ -1,9 +1,7 @@
 """Invariant 9: identical config plus seed reproduces bitwise-identical output."""
 
 import numpy as np
-import pytest
 
-from asterism import NotBuiltYet
 from asterism.forward.noise import sample
 from asterism.forward.skull import sample_screen
 from asterism.geometry.array import random_sparse

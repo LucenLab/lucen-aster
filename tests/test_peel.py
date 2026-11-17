@@ -3,7 +3,6 @@
 import numpy as np
 import pytest
 
-from asterism.estimator import detect
 from asterism.estimator.peel import PeelConfig, peel
 from asterism.forward.primitives import Centroid, generate_scene
 from asterism.metrics.depth import ell_realised

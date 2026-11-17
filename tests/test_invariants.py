@@ -15,7 +15,6 @@
 import numpy as np
 import pytest
 
-from asterism import NotBuiltYet
 from asterism.estimator.fit import residue_orthogonality
 from asterism.forward.noise import measured_rho_agg_db, sample, sigma_for_rho_agg
 from asterism.forward.steering import point_source_matrix
