@@ -41,13 +41,20 @@ def _deep_merge(base: dict, diff: dict) -> dict:
 
 
 def resolve_config(path: str | Path) -> dict:
-    """Load ``path``, recursively apply ``extends`` (relative to the file), deep-merge."""
+    """Load ``path``, recursively apply ``extends`` (relative to the file), deep-merge.
+
+    One key is not merged: a child's ``sweep:`` block REPLACES its parent's. Sweep axes are
+    not inherited -- a child that names three axes runs three, not those plus the parent's
+    (E2_harmonic over E2_calibration was 216 cells for an intended 12)."""
     path = Path(path).resolve()
     with open(path, encoding="utf-8") as f:
         cfg = yaml.safe_load(f) or {}
     parent = cfg.pop("extends", None)
     if parent is not None:
-        cfg = _deep_merge(resolve_config(path.parent / parent), cfg)
+        base = resolve_config(path.parent / parent)
+        if "sweep" in cfg:
+            base.pop("sweep", None)
+        cfg = _deep_merge(base, cfg)
     cfg["_source"] = str(path)
     conv = cfg.get("db_convention")
     if conv is not None and conv != asterism.units.DB_CONVENTION:
