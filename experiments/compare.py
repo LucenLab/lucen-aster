@@ -58,7 +58,7 @@ def compare(run_a, run_b) -> list:
     A, B = load(run_a), load(run_b)
     rng = np.random.default_rng(0)
     rows = []
-    for case in [c for c in A if c in B]:
+    for case in sorted(c for c in A if c in B):       # by name: cell hashes (and so glob order) change with the version
         ra = {r["seed"]: r for r in A[case]}
         rb = {r["seed"]: r for r in B[case]}
         seeds = sorted(set(ra) & set(rb))
