@@ -268,12 +268,15 @@ def assemble_mismatch(cfg: dict, seed: int) -> MismatchData:
                         calibrate=calibrate)
 
 
-def template_residue(fd, theta, *, bracket_w: float = 0.5) -> dict:
+def template_residue(fd, theta, *, bracket_w: float = 0.5, extra: np.ndarray | None = None) -> dict:
     """What the estimator's template leaves of ONE true primitive, noise-free and alone.
 
     The true nulled signal r = Pi K_true(theta) is fitted with the estimator's template of the
     same kind through the null in use, position and complex amplitude free (the profile
-    likelihood of the peel, started at the true position, searched over +- ``bracket_w`` w):
+    likelihood of the peel, started at the true position, searched over +- ``bracket_w`` w).
+    ``extra`` is a matrix added to the true signal before the fit -- the clutter, to see what
+    the part of it that the null lets through does to the fitted position; eps_r and the peak
+    then describe the primitive and the leak together.
 
         eps_r            ||r - A t(x)|| / ||r||: the nulled template residue after the refit
         shift_um         fitted minus true position: the bias no noise average removes
@@ -283,7 +286,7 @@ def template_residue(fd, theta, *, bracket_w: float = 0.5) -> dict:
         amplitude_ratio  |A_fit| / |A_true|
     """
     op, W = fd.op_est, fd.whitener
-    r = W.apply(fd.op_true.K(theta))
+    r = W.apply(fd.op_true.K(theta) if extra is None else fd.op_true.K(theta) + extra)
     x0 = float(position(theta).to("um").magnitude)
     cand = detect.Candidate(Q_(x0, "um"), 0.0, kind_of(theta), width_of(theta))
     f = fit.profile_likelihood(r, cand, op, W, fd.sigma, bracket_um=bracket_w * float(fd.w.to("um").magnitude))

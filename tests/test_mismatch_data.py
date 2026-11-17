@@ -145,6 +145,19 @@ def test_one_screen_fitted_on_axis_absorbs_what_is_constant_and_keeps_what_varie
     assert 1e-4 < off < 0.3 * model_residue(bare.op_est, bare.op_true, 15000.0)
 
 
+def test_the_shift_with_the_clutter_in_is_the_template_shift_under_truth_and_more_under_the_model_null():
+    """A data-given null removes the clutter whatever the estimator's operator; the modelled null
+    lets 3e-4 of a clutter 2,500 times the source through, and that leak moves the fit (some 3 %
+    of the source's peak at 48.3 dB: micrometres, against 0.006 um from the template alone)."""
+    kw = dict(family="gain", size=3e-4)
+    for null, check in (("truth", lambda d: d < 1e-6), ("model", lambda d: d > 0.1)):
+        fd = assemble_mismatch(_cfg(null=null, **kw), SEED)
+        clutter = fd.Y - fd.Y_signal - fd.noise
+        plain = template_residue(fd, fd.reference)["shift_um"]
+        assert abs(plain) < 0.05
+        assert check(abs(template_residue(fd, fd.reference, extra=clutter)["shift_um"] - plain))
+
+
 def test_template_residue_is_zero_without_mismatch_and_first_order_in_it():
     zero = assemble_mismatch(_cfg(null="truth"), SEED)
     r0 = template_residue(zero, zero.reference)

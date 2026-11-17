@@ -97,6 +97,9 @@ def run_seed(cfg: dict, seed: int) -> tuple:
     found0 = j0 >= 0 and abs(peeled_um[j0] - x0) <= LEVEL0_REACH_W * w_um
     first = [template_residue(fd, p) for p in fd.scene.primitives]
     res0 = first[i0]
+    # the same fit with the clutter in: what the null lets through moves the fit as well (a diagnostic;
+    # the shift the bias is judged against is the template's alone, fixed before the first run)
+    with_clutter = template_residue(fd, fd.scene.primitives[i0], extra=fd.Y - fd.Y_signal - fd.noise)
 
     record = {
         "seed": int(seed), "family": fd.family, "size": float(fd.size), "null": fd.null, "calibrate": fd.calibrate,
@@ -109,6 +112,7 @@ def run_seed(cfg: dict, seed: int) -> tuple:
         "level0_error_um": float(peeled_um[j0] - x0) if found0 else None,
         "level0_std_um": float(tr.fits[j0].position_std.to("um").magnitude) if found0 else None,
         "level0_shift_um": float(res0["shift_um"]), "level0_crb_um": float(res0["crb_um"]),
+        "level0_shift_with_clutter_um": float(with_clutter["shift_um"]),
         "eps_r": float(res0["eps_r"]), "eps_r_worst": float(max(r["eps_r"] for r in first)),
         "shift_um": [float(r["shift_um"]) for r in first],
         "template_peak_db": float(max(r["residue_peak_db"] for r in first)),
@@ -138,6 +142,8 @@ def summarise(records: list) -> dict:
     found = [r for r in records if r["level0_found"]]
     err = np.array([r["level0_error_um"] for r in found], dtype=float)
     diff = err - np.array([r["level0_shift_um"] for r in found], dtype=float)
+    with_clutter = [r.get("level0_shift_with_clutter_um") for r in found]
+    diff_c = err - np.array(with_clutter, dtype=float) if found and None not in with_clutter else np.zeros(0)
 
     def se(v):
         return float(v.std(ddof=1) / np.sqrt(v.size)) if v.size > 1 else float("nan")
@@ -163,6 +169,8 @@ def summarise(records: list) -> dict:
         "level0_abs_shift_um": _mean(abs(r["level0_shift_um"]) for r in records),
         "level0_abs_shift_over_crb": _mean(abs(r["level0_shift_um"]) / r["level0_crb_um"] for r in records),
         "bias_minus_shift_um": float(diff.mean()) if diff.size else float("nan"), "bias_minus_shift_se_um": se(diff),
+        "bias_minus_shift_with_clutter_um": float(diff_c.mean()) if diff_c.size else float("nan"),
+        "bias_minus_shift_with_clutter_se_um": se(diff_c),
         "eps_r": _mean(r["eps_r"] for r in records), "eps_r_worst": _mean(r["eps_r_worst"] for r in records),
         "model_residue": _mean(r["model_residue"] for r in records),
         "residue_peak_db": _mean(r["residue_peak_db"] for r in records),

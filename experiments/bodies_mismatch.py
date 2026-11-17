@@ -189,8 +189,9 @@ def judge_e21(cells: list) -> dict:
                       "truth_size": c["false_start"]["value"], "model_size": m["false_start"]["value"],
                       "predicted": predicted, "status": ("holds" if holds else "fails") if ok else "not determined"})
 
-    # 3. bias = noise-free shift, cell by cell
-    judged, outside, by_null = 0, [], {}
+    # 3. bias = noise-free shift, cell by cell. Judged against the shift of the template alone; the
+    #    same count with the leaked clutter in the noise-free fit is kept beside it, unjudged.
+    judged, outside, by_null, with_clutter = 0, [], {}, {}
     for c in cells:
         se, d = c.get("bias_minus_shift_se_um"), c.get("bias_minus_shift_um")
         if c.get("level0_found", 0.0) < BIAS_MIN_FOUND or se is None or not np.isfinite(se) or se <= 0:
@@ -202,6 +203,11 @@ def judge_e21(cells: list) -> dict:
         if abs(z) > BIAS_Z:
             tally[1] += 1
             outside.append({k: c.get(k) for k in ("family", "null", "rho_agg_db", "clutter_nm", "size")} | {"z": z})
+        se_c, d_c = c.get("bias_minus_shift_with_clutter_se_um"), c.get("bias_minus_shift_with_clutter_um")
+        if se_c is not None and np.isfinite(se_c) and se_c > 0:
+            t = with_clutter.setdefault(c["null"], [0, 0])
+            t[0] += 1
+            t[1] += int(abs(d_c / se_c) > BIAS_Z)
     within = 1.0 - len(outside) / judged if judged else float("nan")
     one_crb = [{"family": c["family"], "null": c["null"], "rho_agg_db": c["rho_agg_db"], "clutter_nm": c["clutter_nm"],
                 "size": c["one_crb"]["value"], "bracket": c["one_crb"]["status"], "eps_r": c["eps_r_at_one_crb"],
@@ -214,6 +220,7 @@ def judge_e21(cells: list) -> dict:
             "status": "not determined" if not judged else ("holds" if within >= BIAS_CELLS else "fails"),
             "cells_judged": judged, "share_within": within, "required": BIAS_CELLS,
             "by_null": {k: {"judged": v[0], "outside": v[1]} for k, v in by_null.items()},
+            "by_null_with_the_clutter_in_the_shift": {k: {"judged": v[0], "outside": v[1]} for k, v in with_clutter.items()},
             "outside": outside, "one_crb": one_crb, "one_crb_predicted_eps_r_at_48p3_db": ONE_CRB_ERROR},
     }
 
@@ -392,6 +399,15 @@ def tolerances_markdown(metrics: dict) -> str:
 BODIES = {"E21": e21_mismatch_cost, "E24": e24_tolerances}
 
 
-if __name__ == "__main__":       # python experiments/bodies_mismatch.py <E24 metrics.json> <out.md>
+if __name__ == "__main__":
+    # python experiments/bodies_mismatch.py <E24 metrics.json> <out.md> [<config.yaml>]
+    # The table of a finished run. With a config, the time-domain rows are computed from its
+    # e24.channel block when the run skipped them (a development run with e24.channel: null).
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     m = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    if len(sys.argv) > 3 and not m.get("channel_rows"):
+        from experiments.mismatch_channel import channel_rows as _rows
+        from experiments.registry import resolve_config
+
+        m["channel_rows"] = _rows(resolve_config(sys.argv[3]))
     Path(sys.argv[2]).write_text(tolerances_markdown(m), encoding="utf-8")
