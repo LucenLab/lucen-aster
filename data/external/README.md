@@ -20,8 +20,11 @@ public deposit there is and unpacks it; the search behind it is in `docs/gamma_d
 `python -I data/external/fetch_recordings.py --only docs,stanford,rats,espci` fetches twelve
 recordings (11.9 GB) and the deposits' own loader scripts into `data/external/recordings/`,
 resuming interrupted downloads and checking every file against its published MD5;
-`--inspect` prints names, shapes and types only. What the files hold, and what E31-E35 found
-in them, is in `docs/public_recordings.md`. Nothing fetched is committed or redistributed.
+`--inspect` prints names, shapes and types only; `--dest` puts them elsewhere. E31-E35 read
+them from the folder named by `recordings.data_dir` in their configs, which holds either the
+deposit folders themselves or `external/recordings/` with them in it; the configs name the
+Linux box's copy, `/home/ubuntu/work/recordings/data`. What the files hold, and what E31-E35
+found in them, is in `docs/public_recordings.md`. Nothing fetched is committed or redistributed.
 
 | deposit | DOI | licence | cite |
 | --- | --- | --- | --- |

@@ -248,3 +248,245 @@ and applied at every other; eps = the relative misfit of the screened point mode
 amplitude and position, against the distance from the reference; beside it eps with no screen
 and with the target's own. Targets 1 cm apart cannot resolve the 0.26 mm the wave simulation
 found (E13); they bound eps at 1 cm from below. First to be cut.
+
+## Step two: what the files hold, what was run, and what came out
+
+Everything in this section was read after the plan above was committed. Numbers are from
+development runs on the Linux box (`--root ~/work/recordings/out`, the hashes in each table)
+with the code of commit `9f87c43`; the official runs are the lead's, with the commands at
+the end. A mark that is not met is a result; no mark of the plan was moved.
+
+### Values in the headers
+
+| key | probe | f0 (MHz, `TW`) | fs (MHz) | elements | firings / frame | frames | samples, first at | record ends |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `c52v_*` (5 files) | C5-2v, convex, radius 49.6 mm, 60 mm wide | 4.032 | 15.625 | 128 | 128 | 10 | 2432, 0.58 us | 156 us |
+| `l123v_point_fsa` | L12-3v, 38.2 mm | 5.952 | 25.0 | 192 | 384 (receive 1-128, 65-192) | 10 | 2560, -1.17 us | 101 us |
+| `l125_point_fsa` | L12-5 50 mm, 49.8 mm | 7.353 | 31.25 | 256 | 512 (receive 1-128, 129-256) | 2 | 2944, -2.82 us | 91 us |
+| `rat1_fsa` | L12-3v | 7.812 | 31.25 | 192 | 384, each transmit twice in a row | 10 | 2560, -1.25 us | 81 us |
+| `rat14_invivo_fsa_fast` | L12-3v | 7.812 | 31.25 | 192 | 576: all 192 transmits, three times over | 10 | 2176, -1.25 us | 68 us |
+| `espci_pork` | 32 x 32, pitch 0.5 mm | 3.0 | 6.0 complex | 1024 | 1024 | 1 | 832, 5.67 us | 144 us |
+
+- Every header gives the scanner's 1540 m/s. The ATS 549 phantom's 1450 m/s is the deposit's
+  description, not a header value.
+- `fs` is `ADCRate / decimFactor` and agrees with `samplesPerWave x Trans.frequency`. The time of
+  the first sample is the deposit's convention (step one) and has not been changed.
+- **The two rat files measure the overlap of their receive apertures differently.** `rat1_fsa`
+  fires each transmit twice, back to back, so a pair measured twice is measured one pulse
+  interval apart. `rat14_invivo_fsa_fast` fires all 192 transmits on one receive aperture, then
+  all 192 on the next and again on the third, so its pairs measured twice are 192 firings
+  apart, in a breathing animal. This matters for E34.
+- *ESPCI [after data].* The reader assumes, and says so: complex samples at 2 x `demodFreq` =
+  6.0 MHz, mixed down by `demodFreq`; the first sample `skipSample` sampling periods after the
+  transmit; the last-but-one axis of 1,024 is receive. Its geometry puts an unconnected row
+  after every eighth (four panels of 8 x 32). This came from the data: the coherence of speckle
+  between neighbouring rows is 0.09, 0.07 and 0.05 on either side of rows 8, 16 and 24. Across
+  those rows it falls to 0.04, 0.03 and 0.02, which is the value for rows two apart; between
+  columns there is no such step. No element of the 8 x 8 sub-array of E33 was dead by the
+  plan's 1 % rule.
+
+### Choices made after data (each is also marked where it is made)
+
+- E31: the image and the fits start from 1450 m/s, the deposit's speed for the phantom. At the
+  scanner's 1540 m/s the wires are out of focus and the brightest maxima are not wires.
+- E31: the delays are read from sums over the aperture (`experiments/point_fit.py`), not pair by
+  pair. Trace by trace, a wire is no brighter than the speckle that arrives with it, so a fit
+  to each pair's delay is a fit to noise; `tests/test_recording.py` holds the new fit to that
+  regime.
+- E31: one sound speed and one offset come from up to six wires at several depths
+  (`point_target.reconcile`), since a single wire cannot tell an offset from a speed. The speed
+  is left as started when fewer than three wires are found, when they span under a fifth of
+  their two-way time, or when a step puts a wire out of focus. The last two guards were added
+  after the L12-5 wires (26-33 us) pulled the speed to 1415 and then 1544 m/s while their
+  coherence fell tenfold.
+- E32: gates of 12 periods, not 16, because 40 gates of 16 periods do not fit side by side in
+  the middle 80 % of a 156 us record (decided when the headers were read, before any sample).
+- E33: the C5-2v simulation uses E31's speed for the same phantom, 1448 m/s. The ESPCI file has
+  one frame, so its noise is read from a gate at 100 mm, where the record is flat with depth. A
+  10 mm gate was added because the planned 15 mm gate holds the brightest layer of the record
+  and the 45 mm gate lies on that floor. The simulated volume stops at the probe's face (a
+  convex probe's end elements would otherwise be given scatterers beside the probe).
+- E35: an image maximum whose fit has coherence under 0.1 is not taken as a wire.
+
+### E31: a point target (run `daf666944792`; marks met 4 of 9)
+
+The brightest point-like maximum of each probe's image is a wire 33-37 dB over the image's
+median (24 dB on the L12-5). Six wires per probe answer the time-zero question.
+
+| probe | the wire (x, z mm) | coherence | delay, periods (mark <= 0.05) | rank one, s2 / off-target s1 (<= 1.5) | width / model - 1 (within 0.10) |
+| --- | --- | --- | --- | --- | --- |
+| C5-2v | 6.6, 67.0 | 0.35 | **0.084, not met** (speckle floor 0.072) | 0.67, met | **+0.42, not met** (leading term alone +0.47) |
+| L12-3v | -12.4, 20.3 | 0.56 | 0.020, met (floor 0.029) | 0.53, met | **+0.104, not met** (+0.086) |
+| L12-5 | -17.1, 19.4 | 0.09 | **0.180, not met** (floor 0.109) | 0.99, met | **+0.34, not met** (+0.23) |
+| simulated, each probe | the fitted position | 1.0 | <= 2.4e-7 | s2 / s1 <= 2e-8 | <= 2e-6 |
+
+- **Rank one is met on all three probes, but only down to the speckle.** The matrix gated about
+  a wire is far from rank one: s2 / s1 is 0.58, 0.23 and 0.84. What the mark asked, and what
+  was met, is that s2 is no larger than what an off-target gate's speckle gives.
+- **The delay mark is ill-posed on the C5-2v and the L12-5, and the number is reported
+  anyway.** The speckle floor is what the statistic reads with an exact delay model: the
+  speckle of four off-target gates put on each element's summed echo. It is already above
+  1/20 of a period on those two probes, so no model could meet the mark on those wires. The
+  excess over the floor, sqrt(0.084^2 - 0.072^2) = 0.043 and sqrt(0.180^2 - 0.109^2) = 0.14
+  periods, is a derived bound on model error, not a measurement. Over the elements that carry
+  half of the echo or more, the RMS is 0.038, 0.015 and 0.057 periods. On the L12-3v the delay
+  model with one time zero holds to 0.020 periods (lambda / 50).
+- **The width mark fails on all three probes.** The measured two-way width is 10-42 % wider
+  than `measure_psf` gives for the recorded aperture (689 against 485 um on the C5-2v at
+  NA 0.41). It is still 9-47 % wider when only the matrix's leading term is used, so the
+  speckle is not the cause. Only 94 and 95 of the C5-2v's 128 elements carry a tenth of the
+  strongest summed echo. The real aperture is used less than the model's point elements with
+  their cos obliquity say (directivity, attenuation of the oblique paths). The analysis shows
+  the effect; it does not say which cause it is.
+- **Time zero and speed.** Six wires give 1448.1 m/s on the C5-2v (two-way times 82-119 us)
+  and 1448.2 m/s on the L12-3v (28-41 us); the deposit gives 1450. The L12-5's wires span only
+  26-33 us; the first step (to 1421 m/s) put a wire out of focus, so its speed stays at 1450.
+  Offsets against the deposit's convention:
+  - C5-2v: +0.57 us (2.3 periods), scatter over wires 0.24 us (0.96 periods);
+  - L12-3v: -0.64 us (-3.8 periods), scatter 0.03 us (0.18 periods);
+  - L12-5: +0.30 us, scatter 0.17 us (1.2 periods).
+
+  Only the L12-3v's offset is one number at that level. On the other two, by the plan's rule,
+  the deposit's convention stands, with the fitted offset reported beside it. No mark depends
+  on the offset, because each element's phase is taken against the whole sum.
+
+Touched: rank one of a point target, down to the speckle (holds); the delay model with one
+time zero and one speed (holds to lambda / 50 on the L12-3v; beyond the speckle's reach to
+test on the C5-2v and the L12-5); the width the harness gives an aperture (10-42 % too
+narrow on real arrays). Could not touch: a displacement; a target behind bone; 2 MHz at
+40 mm (the probes run at 4.0-7.4 MHz and the wires lie at 19-87 mm); whether the offset is
+one number on a probe whose wires are dimmer than its speckle.
+
+### E32: noise (run `7013fa2203cb`; marks met 6 of 8)
+
+C5-2v on the phantom with no layer, 40 gates of 12 periods over 16-140 us. The entry SNR,
+signal over frame-difference noise, is 4.5 dB at the median gate (-15 to +25 dB).
+
+| sample | matrices | correlation (mark < 0.05; independence value) | excess kurtosis (within 0.2) | features at 14 dB (at most 3) |
+| --- | --- | --- | --- | --- |
+| A, frame differences | 200 | 0.0054, met (0.0052) | 0.120, met | 0 in 200, met (largest noise peak 12.4 dB) |
+| B, reciprocity residual | 40 | 0.0117, met (0.0116) | 0.114, met | not asked (antisymmetric) |
+| C, Hadamard against element by element | 200 | 0.0074, met (0.0052) | **1.61, not met** | **100 in 48 of 200, not met** (peaks to 16.9 dB) |
+| simulated white Gaussian | 200 | 0.0052 (0.0052) | -0.004 | 0 in 200 (largest 10.5 dB) |
+
+- **The noise of a real array is white across receive channels and close to Gaussian** (A: the
+  correlation at the value independence gives, kurtosis 0.12, no feature in 200 matrices).
+  The estimator's noise peaks run about 2 dB higher than white noise's: a p99 of 11.8 against
+  9.9 dB.
+- **The medium and the array are reciprocal to within the noise.** After one complex ratio per
+  element, Y minus its transpose has the power of the frame-difference noise (-0.1 dB at the
+  median gate, -2.3 to +1.4 dB).
+- **C is not a noise sample, and its two failed marks say what it holds.** The decoded
+  Hadamard matrix is the element-by-element one times 0.61 on average (0.03 to 0.87 by gate),
+  correlated at a median of 0.85 (0.16 to 0.99). Its own frame-to-frame noise is 5.5 dB over
+  what a linear code of 128 firings gives (-15.6 against -21.1 dB re one firing). Either an
+  encoded transmit is not the sum of its elements' transmits, or the view changed in the 25 s
+  between the two files; this run cannot say which. The estimator finds that difference as
+  features.
+
+Touched: whiteness across receive channels, Gaussianity, and the estimator's false-feature
+rate, on real noise one frame interval apart (all three hold); reciprocity (holds); whether a
+Hadamard-encoded acquisition decodes to the element-by-element one (it does not, to 0.61 in
+amplitude and 0.85 in correlation). Could not touch: noise at the estimator's integration time
+(30,000 blocks); drift over seconds; noise correlated between blocks.
+
+### E33: speckle (run `fac5eac7e81e`; marks met 6 of 8)
+
+| case | gate | entry SNR | PR real / simulated mean (range), ratio | R90 real / simulated, ratio | line model PR, R90 |
+| --- | --- | --- | --- | --- | --- |
+| C5-2v, no layer, 40 mm | 50.0-53.9 us | 6.3 dB | **47.0 / 61.8 (60.6-63.1), 0.76, not met** | 62 / 64.8, 0.96, met | 12.2, 15.6 |
+| ESPCI 8 x 8, 15 mm (pork) | 16.8-22.2 us | 28.2 dB | **20.5 / 31.8 (30.6-32.7), 0.64, not met** | 28 / 33.1, 0.85, met | 4.8, 5.7 |
+| ESPCI 8 x 8, 45 mm | 55.8-61.1 us | **-8.3 dB** | 30.8 / 31.9, 0.96, met | 33 / 33.0, 1.00, met | 4.2, 4.9 |
+| ESPCI 8 x 8, 10 mm *[after data]* | 10.3-15.7 us | 21.7 dB | 26.8 / 31.4, 0.86, met | 30 / 33.0, 0.91, met | 4.8, 5.9 |
+
+- **Real speckle fills fewer directions than a volume of point scatterers, and many more than
+  the harness's line model.** The participation ratio falls short of the simulation by 24 %
+  on the C5-2v and by 36 % and 14 % in the pork. The 90 %-energy rank is within 4-15 %. The
+  line model (scatterers on the focal line only) gives 4-6 times fewer directions than the
+  real matrices. Frames 1-3 of the C5-2v give PR 47.1-48.3, so the number is stable.
+- **The 45 mm ESPCI gate does not test speckle.** At -8.3 dB SNR it is mostly noise, real and
+  simulated alike. A 64 x 64 noise matrix has a PR near 32, and both sides sit there: the
+  marks are met, but not by speckle.
+- *A likely cause, derived and not tested.* The C5-2v's gated echo is centred at 3.03 MHz, not
+  at the transmit's 4.03 MHz. The plan's simulation puts its pulse at f0. The number of
+  directions across a line array scales with frequency, and 3.03 / 4.03 = 0.75 is close to the
+  measured ratio, 0.76. In the pork the echo sits at 2.9 MHz of 3.0, so frequency does not
+  explain the 0.64 there. A run with the pulse at the echo's measured centre would test this;
+  it was not made, because the plan fixed the pulse at f0.
+
+Touched: how many directions a real speckle matrix has against the harness's model, and so how
+many a clutter carried by speckle can have (fewer than a volume model gives, by up to a third;
+4-6 times more than the line model); the cos-obliquity element model, only through that
+count. Could not touch: whether clutter displacement is smooth; anything through bone; the
+2 MHz operating point.
+
+### E34: a null learned from resting frames (run `a204a1f06a7d`; marks met 1 of 2, and that one vacuously)
+
+Rat liver in vivo on the L12-3v, range gate at 12 mm (8 and 16 mm beside it). The null is
+learned on frames 0, 2, 4, 6, 8 (four directions) and tested on 1, 3, 5, 7, 9.
+
+| file | rejection R | frame SNR limit L | L - R (mark <= 6 dB) | correlation of frames 1-9 with frame 0 |
+| --- | --- | --- | --- | --- |
+| `rat1_fsa` | 0.17 dB | 9.7 dB | **9.5 dB, not met** | 0.03-0.22 |
+| `rat14_invivo_fsa_fast` | 0.13 dB | -0.55 dB | -0.7 dB, met, **but the mark is ill-posed here** | 0.01-0.23 |
+
+- **A null learned on five frames removes nothing from the other five.** The rejection is 0.06,
+  0.11, 0.16 and 0.17 dB for one to four learned directions on `rat1_fsa`. At every depth and
+  in both files it is 0.0-0.25 dB for interleaved frames and 0.4-0.7 dB for the first five
+  against the last five. Across frames the matrices are nearly uncorrelated. A
+  test frame's deviation from the training mean is as large as the matrix itself (+0.8 dB),
+  and the training deviations' singular values are flat (1, 0.81, 0.72, 0.63). There are no
+  few directions of variation to learn. The frame interval is not read from these files, but
+  frames that decorrelate this far apart are not resting blocks in the sense of assumption 6.
+- **Why `rat14_invivo_fsa_fast` passes, and why the pass means nothing.** Its pairs measured
+  twice are 192 firings apart in a breathing animal (see the headers above), not one pulse
+  interval. Their difference, which the plan takes for one firing's noise, is as large as the
+  matrix: the entry SNR it implies is undefined, and L comes out at -0.55 dB, under 0. A
+  "limit" under 0 dB is met by any null. The plan's fallback, second differences across frames,
+  is an upper bound that is as large again (17.6 against 19.7 for the twice-measured pairs, in
+  the file's units). On `rat1_fsa`, whose pairs are measured back to back, the noise is 9.0 dB
+  under the signal at 12 mm, and the limit stands.
+
+Touched: assumption 6 of `docs/ASSUMPTIONS.md` on real tissue, as far as ten frames allow.
+Learned on frames that decorrelate between acquisitions, it removes nothing, which the
+assumption does not claim to survive. Could not touch: a null learned from thousands of blocks
+at the block rate, the case the assumption is about; assumption 2 (clutter that changes on
+scatterers that stay put), since these scatterers do not stay put between frames;
+stimulus-locked clutter; brain.
+
+### E35: one screen across the field (run `8ca211698811`; descriptive, no mark)
+
+- **Under the pork layer (`c52v_pork_fsa`) the image offers no wire.** The eight brightest
+  point-like maxima at 31-40 mm all fit with coherence 0.003-0.081. That is speckle: the
+  no-layer wires fit at 0.13-0.38. Not one screen was measured under the layer, so nothing
+  was compared there. That a 10-15 mm pork layer leaves no wire in focus at 1450 m/s is the
+  only finding under the layer.
+- **With no layer (`c52v_point_fsa`), the floor of the measurement.** There are eight wires at
+  52-86 mm and 26 pairs with at least 40 elements in common. The per-element phase each wire
+  sees, with its own position and time zero taken out, has an RMS of 0.20-0.45 rad (one wire:
+  1.05 rad, at coherence 0.13). Two wires' phases differ by a median of 0.23 rad over the pairs
+  (0.04 periods), 3.8 to 41.5 mm apart, with no trend with separation. The pairs with
+  differences over 1 rad all hold the incoherent wire. This is what speckle and the model's
+  misfit leave when there is no screen to find. A screen under a layer would have to differ
+  between wires by more than this before E35 could see it.
+
+Touched: nothing under the layer; the floor of the method with no layer (0.23 rad between
+wires a centimetre or more apart). Could not touch: the 0.26 mm scale over which E13 found one
+screen to hold; a skull.
+
+### The official runs
+
+The configs name the data folder through `recordings.data_dir`, set to the box's
+`/home/ubuntu/work/recordings/data` (the files sit under its `external/recordings/`). On
+another machine, set it to the folder `fetch_recordings.py --dest` wrote to. From the lead's
+checkout on the box, one process each except E33 (24 draws per case through the sweep driver):
+
+    cd ~/lucen-aster
+    export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    .venv/bin/python experiments/run.py configs/experiments/E31_point_target.yaml
+    .venv/bin/python experiments/run.py configs/experiments/E32_noise.yaml
+    .venv/bin/python experiments/run.py configs/experiments/E33_speckle.yaml --workers 6
+    .venv/bin/python experiments/run.py configs/experiments/E34_learned_null.yaml
+    .venv/bin/python experiments/run.py configs/experiments/E35_screen_field.yaml
+
+The development runs took 5.9 min (E31), 21 s (E32), 17 min with 5 workers (E33), 9 s (E34) and 52 s (E35) on the shared box. With the final code the full suite there gives 537 passed, 10 skipped, 3 xfailed.
