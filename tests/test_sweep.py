@@ -1,5 +1,5 @@
 """The sweep driver: cell expansion, a real 2-cell run, resume, and bitwise reproducibility
-(invariant 9), plus the discovery curve on synthetic data."""
+(invariant 9) serial and seed-parallel, plus the discovery curve on synthetic data."""
 
 import json
 from pathlib import Path
@@ -64,6 +64,16 @@ def test_run_sweep_writes_cells_resumes_and_is_bitwise_reproducible(tmp_path):
         for rx, ry in zip(x["records"], y["records"]):
             assert rx["sha256_Y"] == ry["sha256_Y"] and rx["sha256_residual"] == ry["sha256_residual"]
             assert rx["peel_x_um"] == ry["peel_x_um"]
+    # parallelism (one task per seed, spawned workers) cannot change a result: metrics.json is
+    # byte-identical to the serial run's and the raw arrays are equal, cell by cell
+    p = run_sweep(cfg, tmp_path / "p", n_workers=3)
+    assert p["n_workers"] == 3 and p["n_resumed"] == 0
+    for x in a["cells"]:
+        da, dp = (tmp_path / r / "cells" / x["hash"] for r in ("a", "p"))
+        assert (dp / "metrics.json").read_bytes() == (da / "metrics.json").read_bytes()
+        with np.load(da / "raw.npz") as ra, np.load(dp / "raw.npz") as rp:
+            assert ra.files == rp.files
+            assert all(np.array_equal(ra[k], rp[k]) for k in ra.files)
 
 
 def test_discovery_curve_recovers_a_synthetic_slope():
