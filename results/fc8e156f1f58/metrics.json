@@ -1,0 +1,164 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "gate_z_db": 8.0,
+      "hash": "7fbfd82453a6",
+      "false_features_per_scene": 0.735,
+      "ci95": [
+        0.6209877596292838,
+        0.8638828333637414
+      ],
+      "n_scenes": 200,
+      "n_features": 147,
+      "scenes_with_a_feature": 0.285,
+      "noise_peak_db": {
+        "mean": 7.410818775459858,
+        "p99": 9.78117979997751,
+        "max": 10.379931628857303
+      },
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 5,
+        "gate": 195
+      }
+    },
+    {
+      "gate_z_db": 10.0,
+      "hash": "c04b7d4cd5c2",
+      "false_features_per_scene": 0.005,
+      "ci95": [
+        0.00012658903992144937,
+        0.027858216954694492
+      ],
+      "n_scenes": 200,
+      "n_features": 1,
+      "scenes_with_a_feature": 0.005,
+      "noise_peak_db": {
+        "mean": 7.410818775459858,
+        "p99": 9.78117979997751,
+        "max": 10.379931628857303
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    },
+    {
+      "gate_z_db": 12.0,
+      "hash": "76727c6e7f89",
+      "false_features_per_scene": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "n_scenes": 200,
+      "n_features": 0,
+      "scenes_with_a_feature": 0.0,
+      "noise_peak_db": {
+        "mean": 7.410818775459858,
+        "p99": 9.78117979997751,
+        "max": 10.379931628857303
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    },
+    {
+      "gate_z_db": 14.0,
+      "hash": "a1120d31064e",
+      "false_features_per_scene": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "n_scenes": 200,
+      "n_features": 0,
+      "scenes_with_a_feature": 0.0,
+      "noise_peak_db": {
+        "mean": 7.410818775459858,
+        "p99": 9.78117979997751,
+        "max": 10.379931628857303
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    },
+    {
+      "gate_z_db": 16.0,
+      "hash": "bc754694c154",
+      "false_features_per_scene": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "n_scenes": 200,
+      "n_features": 0,
+      "scenes_with_a_feature": 0.0,
+      "noise_peak_db": {
+        "mean": 7.410818775459858,
+        "p99": 9.78117979997751,
+        "max": 10.379931628857303
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    },
+    {
+      "gate_z_db": 18.0,
+      "hash": "83558ddad1b8",
+      "false_features_per_scene": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "n_scenes": 200,
+      "n_features": 0,
+      "scenes_with_a_feature": 0.0,
+      "noise_peak_db": {
+        "mean": 7.410818775459858,
+        "p99": 9.78117979997751,
+        "max": 10.379931628857303
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    },
+    {
+      "gate_z_db": 20.0,
+      "hash": "ed74ff6aef68",
+      "false_features_per_scene": 0.0,
+      "ci95": [
+        0.0,
+        0.018444397270569676
+      ],
+      "n_scenes": 200,
+      "n_features": 0,
+      "scenes_with_a_feature": 0.0,
+      "noise_peak_db": {
+        "mean": 7.410818775459858,
+        "p99": 9.78117979997751,
+        "max": 10.379931628857303
+      },
+      "stop_reasons": {
+        "gate": 200
+      }
+    }
+  ],
+  "operating_gate_z_db": 14.0,
+  "gate_for_1pct": 10.0,
+  "claims": {},
+  "supports": [],
+  "refutes": [],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [
+      "estimator.gate_z_db"
+    ],
+    "n_cells": 7,
+    "n_resumed": 0,
+    "n_workers": 30,
+    "blas_threads": 1
+  },
+  "experiment": "E6",
+  "name": "E6_estimator",
+  "hash": "fc8e156f1f58"
+}
