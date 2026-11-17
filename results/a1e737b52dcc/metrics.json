@@ -1,0 +1,252 @@
+{
+  "passed": true,
+  "mode": "precision",
+  "cells": [
+    {
+      "axes": {
+        "e9.x_mm": 0.0,
+        "scene.kinds": [
+          "centroid"
+        ]
+      },
+      "hash": "afbc7fd9c101",
+      "n_seeds": 200,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.8765620427180346,
+      "rms_error_ci95": [
+        0.7968890113248688,
+        0.9626225490061816
+      ],
+      "bias_um": -0.018178636462579188,
+      "median_abs_error_um": 0.6487288849722308,
+      "crb_rms_um": 0.9553083593985671,
+      "rms_over_crb": 0.9175697397538647,
+      "rms_error_all_peels_um": 0.8765620427180346,
+      "mf_snr_db_mean": 48.3,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "e9.x_mm": 0.0,
+        "scene.kinds": [
+          "boundary"
+        ]
+      },
+      "hash": "d0111e0887d3",
+      "n_seeds": 200,
+      "kind": "boundary",
+      "located_fraction": 1.0,
+      "rms_error_um": 1.1780153019325568,
+      "rms_error_ci95": [
+        1.0718298323355988,
+        1.280554278391827
+      ],
+      "bias_um": 0.10010766982935973,
+      "median_abs_error_um": 0.8904391587481939,
+      "crb_rms_um": 1.1108793593071546,
+      "rms_over_crb": 1.060434953681446,
+      "rms_error_all_peels_um": 1.1780153019325568,
+      "mf_snr_db_mean": 48.3,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "e9.x_mm": 0.0,
+        "scene.kinds": [
+          "blob"
+        ]
+      },
+      "hash": "a7e3442297e0",
+      "n_seeds": 200,
+      "kind": "blob",
+      "located_fraction": 1.0,
+      "rms_error_um": 0.9718801692453435,
+      "rms_error_ci95": [
+        0.8840639839117747,
+        1.0649027145929353
+      ],
+      "bias_um": -0.001067319423335582,
+      "median_abs_error_um": 0.6814706146033416,
+      "crb_rms_um": 1.0587690599498674,
+      "rms_over_crb": 0.9179340481401694,
+      "rms_error_all_peels_um": 0.9718801692453435,
+      "mf_snr_db_mean": 48.3,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "e9.x_mm": 10.0,
+        "scene.kinds": [
+          "centroid"
+        ]
+      },
+      "hash": "2afc257cee0c",
+      "n_seeds": 200,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 2.0088008935491697,
+      "rms_error_ci95": [
+        1.8125756700764806,
+        2.200863443373961
+      ],
+      "bias_um": -0.015130996842972309,
+      "median_abs_error_um": 1.3467633021855363,
+      "crb_rms_um": 1.91486745541232,
+      "rms_over_crb": 1.0490547989999774,
+      "rms_error_all_peels_um": 2.0088008935491697,
+      "mf_snr_db_mean": 48.3,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "e9.x_mm": 10.0,
+        "scene.kinds": [
+          "boundary"
+        ]
+      },
+      "hash": "5daa4fb92fed",
+      "n_seeds": 200,
+      "kind": "boundary",
+      "located_fraction": 1.0,
+      "rms_error_um": 2.4524317814633685,
+      "rms_error_ci95": [
+        2.211478311584373,
+        2.706459189738155
+      ],
+      "bias_um": 0.21529101131358402,
+      "median_abs_error_um": 1.6036449059556617,
+      "crb_rms_um": 2.480352262598396,
+      "rms_over_crb": 0.9887433403891679,
+      "rms_error_all_peels_um": 2.4524317814633685,
+      "mf_snr_db_mean": 48.3,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "e9.x_mm": 10.0,
+        "scene.kinds": [
+          "blob"
+        ]
+      },
+      "hash": "5d7ac3f7cbcd",
+      "n_seeds": 200,
+      "kind": "blob",
+      "located_fraction": 1.0,
+      "rms_error_um": 2.937926558771951,
+      "rms_error_ci95": [
+        2.687389889154108,
+        3.1923932867885907
+      ],
+      "bias_um": 0.06354778760394765,
+      "median_abs_error_um": 2.020374317459755,
+      "crb_rms_um": 2.938115923473968,
+      "rms_over_crb": 0.9999355489344364,
+      "rms_error_all_peels_um": 2.937926558771951,
+      "mf_snr_db_mean": 48.3,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "e9.x_mm": 20.0,
+        "scene.kinds": [
+          "centroid"
+        ]
+      },
+      "hash": "a035ef9036a3",
+      "n_seeds": 200,
+      "kind": "centroid",
+      "located_fraction": 1.0,
+      "rms_error_um": 1.8412618480725373,
+      "rms_error_ci95": [
+        1.6599444610720877,
+        2.019117782332303
+      ],
+      "bias_um": -0.11360822637812816,
+      "median_abs_error_um": 1.3658542609955475,
+      "crb_rms_um": 1.821703083115706,
+      "rms_over_crb": 1.010736527339779,
+      "rms_error_all_peels_um": 1.8412618480725373,
+      "mf_snr_db_mean": 48.3,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "e9.x_mm": 20.0,
+        "scene.kinds": [
+          "boundary"
+        ]
+      },
+      "hash": "70b9cbcc57fe",
+      "n_seeds": 200,
+      "kind": "boundary",
+      "located_fraction": 1.0,
+      "rms_error_um": 2.0616847800313254,
+      "rms_error_ci95": [
+        1.817258937468241,
+        2.3332931405164543
+      ],
+      "bias_um": -0.10342460995261718,
+      "median_abs_error_um": 1.1808038160870638,
+      "crb_rms_um": 1.956132905547878,
+      "rms_over_crb": 1.0539594595970891,
+      "rms_error_all_peels_um": 2.0616847800313254,
+      "mf_snr_db_mean": 48.3,
+      "clutter_leak_snr_db_mean": -Infinity
+    },
+    {
+      "axes": {
+        "e9.x_mm": 20.0,
+        "scene.kinds": [
+          "blob"
+        ]
+      },
+      "hash": "4b88072dde37",
+      "n_seeds": 200,
+      "kind": "blob",
+      "located_fraction": 1.0,
+      "rms_error_um": 2.854449449446448,
+      "rms_error_ci95": [
+        2.544997467177987,
+        3.135192566614023
+      ],
+      "bias_um": 0.0172453950588897,
+      "median_abs_error_um": 1.9858195091492234,
+      "crb_rms_um": 2.8841331654537927,
+      "rms_over_crb": 0.9897079245983171,
+      "rms_error_all_peels_um": 2.854449449446448,
+      "mf_snr_db_mean": 48.3,
+      "clutter_leak_snr_db_mean": -Infinity
+    }
+  ],
+  "claims": {
+    "C4-centroid-precision": {
+      "quoted": 1.57,
+      "measured": 0.8765620427180346,
+      "ci95": [
+        0.7968890113248688,
+        0.9626225490061816
+      ],
+      "agrees": false,
+      "note": "RMS error of one centroid within 0.5 mm of the axis at 48.3 dB over 200 seeds (100 % located; RMS / CRB 0.92); the quoted figure is 0.62 w / rho with the paraxial w = 654 um"
+    }
+  },
+  "supports": [],
+  "refutes": [
+    "C4-centroid-precision"
+  ],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [
+      "e9.x_mm",
+      "scene.kinds"
+    ],
+    "n_cells": 9,
+    "n_resumed": 0,
+    "n_workers": 28,
+    "blas_threads": 1
+  },
+  "experiment": "E9",
+  "name": "E9_centroid",
+  "hash": "a1e737b52dcc"
+}
