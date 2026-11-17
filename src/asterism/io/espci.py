@@ -15,9 +15,12 @@ What the file states and what it does not:
               transmit; of the two axes of 1,024 the last-but-one is receive and the last is
               transmit (the other reading transposes the matrix); the elements sit on a square
               grid of ``piezoPitch``, index = column + 32 x row, normals along z.
-  not stated  element positions, dead elements, the transmit list. ``blank_rows`` puts an
-              unconnected row after every eighth (the usual build of a 1,024-element matrix
-              probe: four panels of 8 x 32); the file cannot say which is right.
+  not stated  element positions, dead elements, the transmit list. ``blank_rows`` (the
+              default) puts an unconnected row after every eighth: four panels of 8 x 32. The
+              file does not say so; its data do. The coherence of speckle between neighbouring
+              rows is 0.09, 0.07 and 0.05 on either side of rows 8, 16 and 24 and falls to 0.04,
+              0.03 and 0.02 across them, the value of rows two apart; between neighbouring
+              columns it has no such step (docs/public_recordings.md).
 
 None of the assumptions moves a singular value of a matrix taken on the same elements both
 ways, which is all E33 asks of this file; none has been held against a point target, because
@@ -70,7 +73,7 @@ class _Reader:
         return slab[int(event) - first][:, start:stop]
 
 
-def grid(n_side: int, pitch_um: float, blank_rows: bool = False) -> np.ndarray:
+def grid(n_side: int, pitch_um: float, blank_rows: bool = True) -> np.ndarray:
     """(n_side**2, 3) positions of a square grid, index = column + n_side * row, centred."""
     col, row = np.meshgrid(np.arange(n_side), np.arange(n_side))
     y = row + (row // 8 if blank_rows else 0)
@@ -78,7 +81,7 @@ def grid(n_side: int, pitch_um: float, blank_rows: bool = False) -> np.ndarray:
     return pos - 0.5 * (pos.max(axis=0) + pos.min(axis=0))
 
 
-def read(path, *, blank_rows: bool = False) -> RawRecording:
+def read(path, *, blank_rows: bool = True) -> RawRecording:
     """The recording in ``path``; only ``p`` is read here."""
     try:
         import h5py

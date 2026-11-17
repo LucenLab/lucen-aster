@@ -1,0 +1,36 @@
+# E35 -- How fast does one per-element screen fail across the field?  Descriptive: no pass mark.
+# The ATS 549 phantom on the C5-2v under 10-15 mm of pork, and the same phantom with nothing above it
+# (Stanford deposit, Figshare+ 28291988). Body: experiments/screen_field.py. Plan: docs/public_recordings.md.
+# Judges no claim. First to be cut; the head phantom of the ESPCI set was not fetched.
+#
+# The phase screen each wire sees (the residual phase of each element's summed echo after the wire's own
+# position and time zero are fitted) is compared between wires, against their separation. Wires a
+# centimetre apart cannot resolve the 0.2-0.8 mm over which E13's wave simulation found one screen to
+# hold; they bound the screen's error at a centimetre from below.
+# No prediction was fixed: the no-layer file is the floor the layered one is read against.
+extends: ../patch_2mhz_na030.yaml
+name: E35_screen_field
+experiment: E35
+question: Is the per-element phase screen measured on one wire under a meat layer the screen of a wire a centimetre away?
+recordings:
+  dir: data/external/recordings          # python -I data/external/fetch_recordings.py --only stanford
+  fields: { pork_layer: c52v_pork_fsa, no_layer: c52v_point_fsa }
+screen_field:
+  c_start_m_s: 1450.0                    # the phantom's nominal speed; the pork above it (1568 m/s in the deposit)
+                                         # is part of what the screen has to absorb
+  pixel_mm: 0.25
+  n_transmits: 16
+  depth_fraction: [0.25, 0.75]
+  footprint_mm: 2.0
+  n_targets: 8
+  separation_mm: 4.0
+  level_db: 12.0
+  gate_periods: 8.0
+  taper: 0.25
+  floor: 0.3                             # an element counts if its summed echo is this fraction of the strongest
+  near_mm: 15.0                          # pairs of wires up to this far apart are "near"
+run: { seeds: 1 }
+outputs: [difference_rms_rad, ratio_to_unrelated, screen_rms_rad_mean]
+pass_condition: "descriptive: every field ran"
+supports: []
+refutes: []

@@ -82,7 +82,8 @@ def analyse(rec: RawRecording, ln: dict) -> dict:
         depths[f"{float(depth):g}"] = {
             "noise_source": "pairs measured twice in a frame" if var is not None else "second differences across frames",
             "noise_rms": float(np.sqrt(used)), "noise_rms_second_difference": float(np.sqrt(var_frames)),
-            "entry_snr_db": float(10 * np.log10(max(np.mean(np.abs(Y) ** 2) - used, 1e-300) / used)),
+            "entry_snr_db": (float(10 * np.log10((np.mean(np.abs(Y) ** 2) - used) / used))
+                             if np.mean(np.abs(Y) ** 2) > used else None),      # None: the two firings differ as frames do
             "correlation_with_frame_0": [float(abs(np.vdot(ref, Y[f].reshape(-1))) / (np.linalg.norm(ref) * np.linalg.norm(Y[f])))
                                          for f in frames],
             "interleaved": split_rejection(Y, frames[0::2], frames[1::2], used),

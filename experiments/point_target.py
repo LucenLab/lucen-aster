@@ -80,7 +80,12 @@ def find_targets(rec: RawRecording, pt: dict) -> dict:
     image = coarse_image(rec, Q_(xs, "mm"), Q_(zs, "mm"), n_transmits=int(pt["n_transmits"]), c=start_speed(rec, pt))
     peaks = np.argwhere((image == maximum_filter(image, size=9)) & (image > 0))
     order = np.argsort(-image[peaks[:, 0], peaks[:, 1]])
-    taken, passed_over = [], []
+    taken, passed_over, cut_off = [], [], []
+    pos = rec.aperture.positions.to("mm").magnitude
+    c_mm_us = float(start_speed(rec, pt).to("mm/us").magnitude)
+    first = float(np.max(rec.t0.to("us").magnitude))
+    last = float(np.min(rec.t0.to("us").magnitude)) + rec.n_samples / float(rec.fs.to("MHz").magnitude)
+    margin = 4.0 * float(pt["gate_periods"]) / float(rec.f0.to("MHz").magnitude)      # the first pass's gate
     for k in order[:400]:
         i, j = (int(v) for v in peaks[k])
         foot = [float(_run(image[i, :], j) * pixel), float(_run(image[:, j], i) * pixel)]
@@ -90,6 +95,10 @@ def find_targets(rec: RawRecording, pt: dict) -> dict:
             if not taken:
                 passed_over.append(here)
             continue
+        reach = np.linalg.norm(pos - np.array([here["x_mm"], 0.0, here["z_mm"]])[None, :], axis=1) / c_mm_us
+        if 2.0 * reach.max() + margin > last or 2.0 * reach.min() - margin < first:
+            cut_off.append(here)                   # the record does not hold its echo for every pair
+            continue
         if taken and level < taken[0]["level_db"] - float(pt["level_db"]):
             break
         if all(np.hypot(here["x_mm"] - t["x_mm"], here["z_mm"] - t["z_mm"]) >= float(pt["separation_mm"]) for t in taken):
@@ -98,7 +107,7 @@ def find_targets(rec: RawRecording, pt: dict) -> dict:
             break
     if not taken:
         raise ValueError(f"no point-like maximum in the image (footprint limit {pt['footprint_mm']} mm): {passed_over[:5]}")
-    return {"targets": taken, "passed_over": passed_over,
+    return {"targets": taken, "passed_over": passed_over, "cut_off_by_the_record": cut_off,
             "image_mm": {"x": [float(xs[0]), float(xs[-1])], "z": [float(zs[0]), float(zs[-1])], "pixel": pixel},
             "image_median_db": float(20 * np.log10(np.median(image) / image.max()))}
 
@@ -183,6 +192,8 @@ def measures(rec: RawRecording, fit: dict, pt: dict) -> dict:
         off.append(float(np.linalg.svd(_about(rec, q, fit, pt), compute_uv=False)[0] / s[0]))
     w_model, na = model_width_um(rec, p, lam_um)
     w_meas = measured_width_um(rec, Y, p, lam_um, w_model)
+    u, sv, vh = np.linalg.svd(Y)
+    w_lead = measured_width_um(rec, sv[0] * np.outer(u[:, 0], vh[0]), p, lam_um, w_model)      # the target without its speckle
     floor = speckle_floor_periods(rec, Y, p, [_about(rec, p + np.array([1e3 * float(dx), 0.0, 0.0]), fit, pt)
                                               for dx in pt["off_target_mm"]],
                                   [p + np.array([1e3 * float(dx), 0.0, 0.0]) for dx in pt["off_target_mm"]], lam_um)
@@ -192,6 +203,7 @@ def measures(rec: RawRecording, fit: dict, pt: dict) -> dict:
             "element_rms_weighted_periods": fit["element_rms_weighted_us"] * f0,
             "off_s1_over_s1_median": float(np.median(off)), "s2_over_off_s1": float(s[1] / s[0] / np.median(off)),
             "w_measured_um": w_meas, "w_model_um": w_model, "w_ratio": w_meas / w_model, "na": na, "lambda_um": lam_um,
+            "w_ratio_of_leading_term": w_lead / w_model,
             "element_rms_periods": fit["element_rms_us"] * f0, "element_max_periods": fit["element_max_us"] * f0,
             "element_group_rms_periods": fit["element_group_rms_us"] * f0,
             "pair_phase_rms_rad": fit["pair_phase_rms_rad"], "coherence": fit["coherence"],

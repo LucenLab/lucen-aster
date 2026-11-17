@@ -68,11 +68,23 @@ def real(cfg: dict, case: dict) -> dict:
            "dead": [int(i) for i in np.flatnonzero(dead)], "gate_us": [float(v) for v in gate.magnitude],
            **spectrum(Y[np.ix_(live, live)]), "band": echo_band(rec, 0, gate, taper=taper),
            "c_m_s": float(case.get("c_m_s") or rec.c.to("m/s").magnitude), "snr_power": None, "frames": []}
+    noise = None
     if rec.n_frames >= 2:
         Y1 = rec.to_matrix(1, gate=gate, taper=taper, overlap="first")
         noise = float(np.mean(np.abs((Y - Y1)[np.ix_(live, live)]) ** 2) / 2.0)
-        out["snr_power"] = float((np.mean(np.abs(Y[np.ix_(live, live)]) ** 2) - noise) / noise)
+        out["noise_from"] = "the difference of frames 0 and 1"
+    elif case.get("noise_depth_mm") is not None:
+        # one frame: a gate of the same length where the record has fallen to a floor that no
+        # longer changes with depth, taken to be noise (said in the config; the file cannot confirm it)
+        deep = rec.to_matrix(0, gate=gate_at(rec, float(case["noise_depth_mm"]), float(sp["gate_periods"])),
+                             taper=taper, overlap="first")
+        noise = float(np.mean(np.abs(deep[np.ix_(live, live)]) ** 2))
+        out["noise_from"] = f"a gate at {float(case['noise_depth_mm']):g} mm, where the record is flat with depth"
+    if noise is not None:
+        power = float(np.mean(np.abs(Y[np.ix_(live, live)]) ** 2))
+        out["snr_power"] = max((power - noise) / noise, 1e-3)              # at or under the noise: all but noise
         out["entry_snr_db"] = float(10 * np.log10(out["snr_power"]))
+    if rec.n_frames >= 2:
         out["frames"] = [spectrum(rec.to_matrix(f, gate=gate, taper=taper, overlap="first")[np.ix_(live, live)])
                          for f in range(1, min(rec.n_frames, int(sp.get("frames_reported", 4))))]
     return out

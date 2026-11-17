@@ -121,4 +121,15 @@ def e34_learned_null(cfg, outdir: Path, rng) -> dict:
     return _no_claims({"passed": bool(all(marks.values())), "marks_met": marks, "animals": animals})
 
 
-BODIES = {"E31": e31_point_target, "E32": e32_noise, "E33": e33_speckle, "E34": e34_learned_null}
+def e35_screen_field(cfg, outdir: Path, rng) -> dict:
+    """The phase screen each wire sees, compared between wires, under a meat layer and without
+    one (experiments/screen_field.py). Descriptive: ``passed`` says only that every field ran."""
+    from .screen_field import analyse
+
+    fields = {name: {"key": key, **analyse(open_recording(key, recordings_dir(cfg)), cfg["screen_field"])}
+              for name, key in cfg["recordings"]["fields"].items()}
+    return _no_claims({"passed": bool(fields) and all(f["pairs"] for f in fields.values()), "fields": fields})
+
+
+BODIES = {"E31": e31_point_target, "E32": e32_noise, "E33": e33_speckle, "E34": e34_learned_null,
+          "E35": e35_screen_field}

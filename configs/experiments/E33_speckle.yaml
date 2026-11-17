@@ -23,8 +23,13 @@ speckle:
   frames_reported: 4
   cases:
     c52v_phantom: { key: c52v_nolayer_fsa, depth_mm: 40.0, c_m_s: 1448.0 }   # c: E31's wires, the same phantom [after E31]
-    espci_pork: { key: espci_pork, depth_mm: 15.0, stride: 4 }               # every fourth element both ways: 8 x 8
-    espci_phantom: { key: espci_pork, depth_mm: 45.0, stride: 4 }
+    # ESPCI: every fourth element both ways (8 x 8). One frame, so the noise is read [after data] from a gate
+    # at 100 mm: the record's power is flat with depth from 25 mm to its end at 110 mm.
+    espci_pork: { key: espci_pork, depth_mm: 15.0, stride: 4, noise_depth_mm: 100.0 }
+    espci_phantom: { key: espci_pork, depth_mm: 45.0, stride: 4, noise_depth_mm: 100.0 }
+    # [after data] the planned 15 mm gate holds the brightest layer of the record and the 45 mm gate lies on
+    # the flat floor; 10 mm is tissue 17-19 dB over that floor
+    espci_pork_10mm: { key: espci_pork, depth_mm: 10.0, stride: 4, noise_depth_mm: 100.0 }
   marks: { relative: 0.20 }
 run: { seeds: 24, n_workers: 6 }
 outputs: [participation_ratio, rank_90]

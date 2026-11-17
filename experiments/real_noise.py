@@ -121,14 +121,16 @@ def samples(rec: RawRecording, had: RawRecording, ns: dict) -> dict:
     groups_a = np.repeat(np.arange(len(gates)), len(pairs))
     B = np.stack([reciprocity_residual(Y[g, 0])[0] for g in range(len(gates))])
     h_frames = [int(f) for f in ns["hadamard_frames"]]
-    C, scale = [], []
+    C, scale, alike, own = [], [], [], []
     for g, gate in enumerate(gates):
-        for f in h_frames:
-            yh = had.to_matrix(f, gate=gate, taper=taper, overlap="first")
+        decoded = [had.to_matrix(f, gate=gate, taper=taper, overlap="first") for f in h_frames]
+        for f, yh in zip(h_frames, decoded):
             yf = Y[g, at[f]]
             a = np.vdot(yf, yh) / np.vdot(yf, yf)
             C.append(yh - a * yf)
             scale.append(a)
+            alike.append(abs(np.vdot(yf, yh)) / (np.linalg.norm(yf) * np.linalg.norm(yh)))
+        own.append(float(np.mean(np.abs(decoded[0] - decoded[1]) ** 2) / 2.0))      # the decoded matrix's own noise
     groups_c = np.repeat(np.arange(len(gates)), len(h_frames))
     signal = np.mean(np.abs(Y) ** 2, axis=(1, 2, 3))                               # per gate, signal + noise
     noise = np.array([np.mean(np.abs(A[groups_a == g]) ** 2) for g in range(len(gates))])
@@ -139,5 +141,13 @@ def samples(rec: RawRecording, had: RawRecording, ns: dict) -> dict:
                                                 for g in range(len(gates))],
             "hadamard_over_frame_noise_db": [float(10 * np.log10(np.mean(np.abs(np.asarray(C)[groups_c == g]) ** 2) / noise[g]))
                                              for g in range(len(gates))],
-            "hadamard_scale_abs": [float(np.mean(np.abs(scale))), float(np.min(np.abs(scale))), float(np.max(np.abs(scale)))]}
+            "hadamard_scale_abs": [float(np.mean(np.abs(scale))), float(np.min(np.abs(scale))), float(np.max(np.abs(scale)))],
+            # how alike the decoded Hadamard matrix and the element-by-element one are, gate by gate
+            "hadamard_fsa_correlation": [float(np.mean(alike[g * len(h_frames):(g + 1) * len(h_frames)]))
+                                         for g in range(len(gates))],
+            # the decoded matrix's own frame-to-frame noise against one firing's: 1 / elements if the code is linear
+            "hadamard_own_noise_db": [float(10 * np.log10(own[g] / noise[g])) for g in range(len(gates))],
+            "hadamard_own_noise_predicted_db": float(-10 * np.log10(had.n_elements)),
+            "first_last_frame_correlation": [float(abs(np.vdot(Y[g, 0], Y[g, -1])) / (np.linalg.norm(Y[g, 0]) * np.linalg.norm(Y[g, -1])))
+                                             for g in range(len(gates))]}
     return {"A": (A, groups_a), "B": (B, np.arange(len(gates))), "C": (np.stack(C), groups_c), "info": info}
