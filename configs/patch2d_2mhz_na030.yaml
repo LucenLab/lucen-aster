@@ -1,0 +1,18 @@
+# The Appendix C / D.1 patch in two lateral dimensions: 2 MHz, NA 0.30, 40 mm, a sparse
+# aperture in the z = 0 plane and sources on a 20 x 20 mm patch at the focal depth.
+# Read by the 2-D bodies only (experiments/forward_data2d.py, ladder2d.py, null_cost2d.py);
+# the design is docs/two_d_design.md. Stage 1: point sources (centroids).
+extends: patch_2mhz_na030.yaml
+name: patch2d_2mhz_na030
+geometry: { dim: 2 }              # the 2-D bodies refuse a config without it
+array:
+  shape: disc                     # disc: elements uniform over a disc of diameter 2 z tan(asin NA)
+                                  # = 25.2 mm (the appendix's N = A pi k**2 is a disc's transfer
+                                  # support) | square: side 25.2 mm | line: the 1-D collinear aperture
+  n_elements: 128                 # 2.0 mm mean spacing = 2.6 lambda: sparse, unlike the 1-D line
+operator: { quadrature_um: 100 }  # 200 x 200 = 4e4 nodes on the patch; no node Gram is ever formed
+scene:
+  kinds: [centroid]               # stage 1; edges of finite length are stage 2
+  roi_mm: 20                      # the patch is roi_mm x roi_y_mm, centred on the axis
+                                  # (roi_y_mm defaults to roi_mm; 0 is one row = the 1-D harness)
+  n_levels: 5                     # 6 w separation and a 2 w margin leave room for five at w = 1.3 mm

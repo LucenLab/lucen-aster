@@ -24,6 +24,7 @@ from asterism.report.claims import CLAIMS
 from asterism.units import Q_
 
 from .forward_data import acoustics, build_aperture, operating_point, psf_profile
+from .null_cost2d import e14_null_cost_2d
 from .registry import resolve_config
 
 QUOTED = {c.id: c.value for c in CLAIMS}          # the appendix number each claim id carries
@@ -744,5 +745,6 @@ EXPERIMENTS = {
     "E8": e8_separation_violation,
     "E9": e9_isolated,
     "E10": e10_calibrated_ladder,
+    "E14": e14_null_cost_2d,
     "S0": e_scorecard,
 }

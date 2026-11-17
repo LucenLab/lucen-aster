@@ -1,0 +1,36 @@
+# E14 -- What does the clutter null cost a point source on a 20 x 20 mm patch?  (D.1)
+# The appendix counts modes: 41 clutter of 765 signal, 0.238 dB, for any patch area. This run
+# measures the power a point response loses through the 2-D null, node by node, and judges
+# the PATCH-AVERAGED loss, -10 log10(1 - mean f) on the ungained geometry, mean over the
+# aperture draws, against 0.238 dB +- null_cost.tolerance_db. Statistic, tolerance, draws and
+# arms were fixed before any of it was measured (docs/two_d_design.md, section 5).
+# It also runs a small centroid ladder on the patch (the `sweep` and `run.seeds` below), read
+# as mean depth against SNR; that half judges nothing.
+extends: ../patch2d_2mhz_na030.yaml
+name: E14_null_cost_2d
+experiment: E14
+question: What does the 2-D clutter null cost a point source on the patch, and does a level still cost 6 dB?
+null_cost:
+  draws: 24                 # aperture layouts: array.layout_seed = draw_base .. draw_base + draws - 1
+  draw_base: 0
+  screen: ungained          # ungained: geometry only (judged) | lognormal: element gains of
+                            # skull.gain_lognormal_sigma on both sides, a fresh draw per layout
+  tolerance_db: 0.1
+  # One-axis arms around the reference cell (every list holds the reference value, written as
+  # the operating point writes it: 20, not 20.0 -- the cell hash sees the difference).
+  arms:
+    scene.roi_mm: [10, 15, 20, 30, 40]                      # the formula does not depend on the area
+    clutter.k_c_cycles_per_mm: [0.09, 0.135, 0.18, 0.27, 0.36]
+    array.n_elements: [32, 64, 128, 256]                    # "only if the array can resolve N_c modes"
+    array.shape: [disc, square]
+    null_cost.screen: [ungained, lognormal]
+    operator.quadrature_um: [200, 100]                      # the step of the clutter quadrature
+# the ladder: 5 levels at gamma 0.5; at 6.02 dB per level the gate (14 dB) sits on the next
+# level at each of these rho, so the expected mean depth is 1.5, 2.5, 3.5, 4.5
+sweep:
+  noise.rho_agg_db: [20, 26, 32, 38]
+scene: { n_levels: 5, gamma: 0.5 }
+run: { seeds: 8 }
+outputs: [mean_db, on_axis_db, worst_corner_db, arms, ladder.mean_ell, ladder.db_per_level_secondary]
+pass_condition: "patch-averaged loss measured with its interval over aperture draws; verdict by the fixed tolerance"
+supports: [D1-null-cost-patch]
