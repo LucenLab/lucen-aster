@@ -34,7 +34,7 @@ validate:
   remount_match_w: 0.5
   seed: 20261117
 rehearsal:
-  folder: data/rehearsal/sealed
+  folder: /home/ubuntu/rehearsal/sealed
 run: { seeds: 1 }
 outputs: [answers]
 pass_condition: "the body analyses every scenario of the folder and writes answers.json; nothing is scored"

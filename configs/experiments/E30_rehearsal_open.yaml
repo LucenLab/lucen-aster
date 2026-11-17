@@ -54,8 +54,8 @@ validate:
   remount_match_w: 0.5
   seed: 20261117
 rehearsal:
-  folder: data/rehearsal/open
-  truth: data/rehearsal/open_truth.json
+  folder: /home/ubuntu/rehearsal/open
+  truth: /home/ubuntu/rehearsal/open_truth.json
   reference_share: null
 run: { seeds: 1 }
 outputs: [marks, table, answers]
