@@ -1,0 +1,63 @@
+# E16 -- Does a clutter null learned from the recording work in the peel?
+# The same tissue ladder as E18 at 48.3 and 62.8 dB, with the clutter null built four ways:
+# from the known scatterers (the ceiling), learned from 15,000 stimulus-off blocks with their
+# own noise (estimator/learn.py), from the resting echo's reflectivity as carrier, and the
+# harness's band-limit null. The clutter is 8 nm rms per block, held for 1 block (new every
+# block) or for 30 blocks (0.6 s), and a share of it (0, 10 %) is locked to the stimulus and
+# does not average. experiments/tissue_ladder.py.
+#
+# GATE G1, fixed before the first run. On the cells at 48.3 dB with no locked clutter, for
+# clutter held 1 block AND 30 blocks, the learned null against the known-scatterer null:
+#   a  what it leaves of the clutter in the stimulus-locked average peaks at least 6 dB under
+#      the noise (clutter_leak_snr_db <= -6) in at least 23 of 24 seeds;
+#   b  it costs a level-0 patch at most 1 dB more than the known null (median over seeds of the
+#      paired difference in realised SNR after the null);
+#   c  the summed located fraction over the six levels is within 0.25 level of the known null's;
+#   d  it gives at most 0.2 more false features per seed than the known null.
+# The plan's fifth condition (an empty tissue scene gives at most 0.5 false features per seed)
+# is E16_empty. G1 passes when a-d hold on both cells and E16_empty holds.
+# (The plan's wording was "leaves the clutter at least 6 dB under the noise, costs a level-0
+# feature at most 1 dB". The known null itself costs a patch one cell wide about 2 dB, so the
+# 1 dB is read against it; c and d were added by the design pass. Recorded before the run.)
+# FALLBACK F1 if G1 fails: the null from the resting echo as carrier, with whatever learned
+# directions stand above the noise; the later tissue runs then carry the known null as ceiling.
+# Expectation from the design pass (probes, not results): a learned null leaves r / N of the
+# noise power in a template (21 / 15,000: -28 dB); clutter locked to the stimulus at 10 % of
+# the unlocked rms is the edge of what it can remove.
+extends: ../patch_2mhz_na030.yaml
+experiment: E16
+name: E16_learned_null
+reading: tissue
+question: Does a clutter null learned from stimulus-off blocks reach the depth the known-scatterer null gives?
+scene: { kinds: [centroid], n_levels: 6, gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress, ell_max: 30 }
+tissue:
+  scatterers_per_node: 4
+  complex_reflectivity: true
+  w_um: 1084.0
+  profile: gaussian
+  height_nm: 12.0
+  medium: diffuse
+  clutter_null: known
+  learn_blocks: 15000
+  clutter_held_blocks: 1
+  locked_fraction: 0.0
+gate:
+  name: G1
+  rho_agg_db: 48.3
+  locked_fraction: 0.0
+  held_blocks: [1, 30]
+  leak_max_db: -6.0
+  leak_seeds_min: 23
+  cost_max_db: 1.0
+  located_shortfall_max: 0.25
+  false_excess_max: 0.2
+sweep:
+  tissue.clutter_null: [known, learned, carrier, modelled]
+  tissue.clutter_held_blocks: [1, 30]
+  tissue.locked_fraction: [0.0, 0.1]
+  noise.rho_agg_db: [48.3, 62.8]
+run: { seeds: 24 }
+outputs: [gate, located_fraction, false_features_per_seed, clutter_leak_snr_db_mean, null_cost_point_db_median]
+pass_condition: "the body runs; G1 is evaluated and reported whatever it says"
+supports: []

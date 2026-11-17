@@ -1,0 +1,55 @@
+# E18 -- The ladder on tissue: how deep it goes, and what a level costs.
+# Under the tissue reading (docs/ASSUMPTIONS.md) level l of the ladder is a patch of the medium
+# w / 2**l across, displaced by 12 nm * gamma**l. On speckle (and on the harness's uniform sheet,
+# for contrast) the patches are placed as the harness places its sources, the stimulus-locked
+# average holds them with noise and clutter that averages down, the clutter null is the
+# known-scatterer one or one learned from 15,000 stimulus-off blocks, and the unchanged peel
+# runs on the displacement kernel (experiments/tissue_ladder.py). noise.rho_agg_db is the SNR
+# of a level-0 patch on axis in the ensemble mean square over speckle, before any null.
+#
+# FIXED BEFORE THE FIRST RUN
+# Scoring (src/asterism/metrics/tissue_depth.py): a peel within 1.5 w of a patch belongs to it
+# (a cluster is one feature), else it is a false feature; a patch is located when one of its
+# peels is within max(w / 10, extent / 2) of its centre; depth_50 is the number of levels
+# located in at least half the seeds.
+# Predictions: on speckle the rms amplitude of a patch falls 9.03 dB per level (gamma 0.5 times
+# the square root of a halving extent) at every level: least-squares slope over levels 0-5 of
+# the pre-null rms, within +-0.75 dB. On the sheet 12.04 dB per level holds only well under a
+# resolution cell (tests/test_tissue_scene.py: 5.80 dB from w/4 to w/8 where the limit is
+# 6.02): slope over levels 2-5 within +-0.75 dB.
+# Judged under the tissue reading, on speckle with the known null:
+#   C3-octave-rate      12.04 dB per level against the slope of the rms amplitude AFTER the null
+#                       (the SNR a detection sees), seed-bootstrap interval;
+#   C4-discovery-floor  41 um against w / 2**(mean number of levels located) at 48.3 dB, the
+#                       harness's own convention for a floor (library._floor_claims).
+# Both are gamma-dependent: the ledger keeps them "unsupported (gamma unmeasured)" and names
+# this run on the side it falls.
+# Development seeds run while the body was built (6 seeds, known null, 48.3 dB): three levels
+# located, clusters of 3-4 peels on level 0, 0.8 false features per seed. Not results.
+extends: ../patch_2mhz_na030.yaml
+experiment: E18
+name: E18_tissue_ladder
+reading: tissue
+question: How deep does the ladder go on tissue, and what does a level cost there?
+scene: { kinds: [centroid], n_levels: 6, gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress, ell_max: 30 }
+tissue:
+  scatterers_per_node: 4
+  complex_reflectivity: true
+  w_um: 1084.0                  # E1: the measured two-way width at this operating point
+  profile: gaussian
+  height_nm: 12.0
+  medium: diffuse
+  clutter_null: known
+  learn_blocks: 15000
+  clutter_held_blocks: 1
+  locked_fraction: 0.0
+judge: { medium: diffuse, clutter_null: known, floor_rho_agg_db: 48.3, slope_tolerance_db: 0.75 }
+sweep:
+  tissue.medium: [diffuse, sheet]
+  tissue.clutter_null: [known, learned]
+  noise.rho_agg_db: [43.2, 44.8, 48.3, 62.8, 72.0]
+run: { seeds: 24 }
+outputs: [located_fraction, depth_50, n_located_mean, false_features_per_seed, db_per_level_raw, db_per_level_mf]
+pass_condition: "the body runs; the two slope predictions are reported with their intervals, whatever they say"
+supports: [C3-octave-rate, C4-discovery-floor]

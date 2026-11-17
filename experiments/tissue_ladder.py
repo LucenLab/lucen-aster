@@ -13,7 +13,7 @@ One seed (draw order: screen, scatterers, scene, noise, clutter, learning blocks
 * sigma from ``noise.rho_agg_db``, read as the SNR of a level-0 patch on axis in the ensemble
   mean square over speckle, BEFORE any null (the appendix's 48.3 dB carries no null cost). What
   each patch realised after the null is recorded per level;
-* the null (``tissue.null``): ``known`` (the scatterers given: the ceiling), ``learned`` (from
+* the null (``tissue.clutter_null``): ``known`` (the scatterers given: the ceiling), ``learned`` (from
   ``tissue.learn_blocks`` stimulus-off blocks with their own noise, inside the signal range:
   estimator/learn.py), ``carrier`` (the resting echo's reflectivity as carrier), ``modelled``
   (the harness's band-limit null), ``none``;
@@ -87,10 +87,10 @@ def _empty_null(world) -> Whitener:
 
 def build_null(cfg: dict, world, name: str, C: np.ndarray, sigma: float, scale: float, n_blocks: int, held: int,
                rng: np.random.Generator) -> tuple:
-    """(Whitener, info) for ``tissue.null``. ``C`` (MQ, n_modes) are the clutter patterns of this
+    """(Whitener, info) for ``tissue.clutter_null``. ``C`` (MQ, n_modes) are the clutter patterns of this
     medium per nm of mode coefficient; ``scale`` the rms of a coefficient per block."""
     if name not in NULLS:
-        raise ValueError(f"tissue.null {name!r} is not one of {NULLS}")
+        raise ValueError(f"tissue.clutter_null {name!r} is not one of {NULLS}")
     lam, _, na = acoustics(cfg)
     if name == "known":
         return from_clutter_basis(C, world.op.shape, world.n_signal), {}
@@ -140,7 +140,7 @@ def run_seed(cfg: dict, seed: int) -> tuple:
     Y_clutter = (C @ coef).reshape(M, Qn)
     Y = (sum(signals) if signals else np.zeros((M, Qn), dtype=complex)) + Y_clutter + noise
 
-    name = str(ts["null"])
+    name = str(ts["clutter_null"])
     W, info = build_null(cfg, world, name, C, sigma, scale, n_blocks, held, rng)
     top = TissueOperator(world.opD)
     grid = Q_(world.op.grid, "um")

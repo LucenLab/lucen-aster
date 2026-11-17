@@ -1,0 +1,18 @@
+# E16_empty -- What does the peel accept on tissue when nothing is displaced?
+# The scene of E16 with no patch: speckle, clutter that averages down, noise at the level a
+# 48.3 dB ladder would have, and the null known or learned. Every accepted feature is false.
+# FIXED BEFORE THE FIRST RUN (the fifth condition of gate G1, configs/experiments/
+# E16_learned_null.yaml): with the learned null, at most 0.5 false features per seed, for
+# clutter held 1 block and 30 blocks.
+extends: E16_learned_null.yaml
+name: E16_empty
+question: How many features does the peel accept on tissue with nothing displaced?
+scene: { n_levels: 0 }
+gate: { name: G1-empty, false_per_seed_max: 0.5, arm: learned }
+sweep:
+  tissue.clutter_null: [known, learned]
+  tissue.clutter_held_blocks: [1, 30]
+run: { seeds: 48 }
+outputs: [false_features_per_seed]
+pass_condition: "the body runs; the false-feature rate is reported whatever it is"
+supports: []

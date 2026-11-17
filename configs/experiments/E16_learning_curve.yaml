@@ -1,0 +1,18 @@
+# E16_learning_curve -- How many stimulus-off blocks does the learned null need?
+# The learned-null cells of E16 at 48.3 dB against the number of blocks it is learned from.
+# Expectation fixed before the run (estimator/learn.py; tests/test_learn.py at 24 elements):
+# the clutter that comes through is r / N of the noise power for r learned directions and N
+# blocks, whatever the clutter's size; ten blocks per direction (210) put it 10 dB under the
+# noise. With clutter held for 30 blocks there are N / 30 independent draws to learn from.
+extends: E16_learned_null.yaml
+name: E16_learning_curve
+question: How does what a learned null leaves fall with the number of blocks it is learned from?
+tissue: { clutter_null: learned }
+gate: { name: none }
+sweep:
+  tissue.learn_blocks: [210, 600, 2000, 6000, 15000]
+  tissue.clutter_held_blocks: [1, 30]
+run: { seeds: 24 }
+outputs: [clutter_leak_snr_db_mean, located_fraction, false_features_per_seed, n_clutter_modes_mean]
+pass_condition: "the body runs"
+supports: []
