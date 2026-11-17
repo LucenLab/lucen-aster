@@ -43,6 +43,7 @@ from asterism.forward.clutter import sample_field
 from asterism.forward.noise import measured_rho_agg_db, sample, sigma_for_rho_agg
 from asterism.forward.primitives import generate_scene, position
 from asterism.forward.transfer import TransferField
+from asterism.fullwave import tabulate as tb
 from asterism.geometry.na import k_max
 from asterism.metrics.depth import ell_realised
 from asterism.units import Q_
@@ -82,7 +83,10 @@ def skull_operators(cfg: dict, seed: int, model: str | None) -> tuple:
     ap = build_aperture(cfg, lam, z, na)
     w_prof, _ = w_profile_for(cfg, ap, lam, z, na)
     op0 = operator_for(cfg, ap, lam, z)
-    r, _, models = models_for(cfg, seed, only=[] if model is None else [model])
+    if model is None:                         # the table alone: no model is fitted (E23 brings its own)
+        r, models = tb.responses(with_case(cfg), seed, cache=cfg.get("_fullwave_cache")), {}
+    else:
+        r, _, models = models_for(cfg, seed, only=[model])
     if op0.grid.shape != r.x_um.shape or not np.allclose(op0.grid, r.x_um, rtol=0, atol=1e-6):
         raise ValueError("the operator's nodes are not the table's: operator.quadrature_um must equal "
                          "fullwave.roi_point_um, over the same scene.roi_mm")

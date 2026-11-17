@@ -1,0 +1,71 @@
+# E23 -- A calibration field fitted to pilots: does it reach the depth the true field gives?
+# Body: experiments/bodies_skull.py (per seed: experiments/fieldcal_seed.py). The chain of E10
+# (pilots -> operator -> null -> peel) with five pilots across the ROI, on two truths:
+#   calibration.screen  flat   E10's flat random screen at E10's operating point (60 mm, six
+#                              levels, 50 um): a field is not needed; does fitting one do harm?
+#                       skull  the rough 4 mm skull through the wave solver's table, at the
+#                              full-wave operating point (28 mm, four levels, 100 um)
+#   calibration.route   how the estimator's operator is made from the same five pilot blocks:
+#                       oracle (the true field) | pilot (the on-axis pilot alone: one screen) |
+#                       interp (cubic interpolation of the five solves: E10's) |
+#                       spline (calibration.fieldfit.fit_field, SplineBasis: a cubic in x per
+#                       element, shrunk) | screen (fit_field, ThinScreenBasis at the depth of
+#                       calibration.field.screen_depth_mm that leaves least of the pilots).
+#                       The brief's axes "route x basis" are folded into this one axis: the basis
+#                       exists only for the fitted routes, and a product would run the other
+#                       three routes twice.
+#   estimator.null      truth (the null built from the true operator: the ideal of a null learned
+#                       from data; hence `reading: tissue`) | model (built from the estimator's
+#                       operator, with E10's recipe `selfcal`: clutter self-calibration and one
+#                       leak step). Modelled-null cells are reported, not gated.
+# On the skull both fits start from the nominal flat plate (the skull without its randomness,
+# taken as known: calibration.cases.skull.calibration.field.on_plate), as E20's M2 does. On the
+# flat screen the thin screen stands beside a screen per element (per_element): a flat random
+# screen is not a thin screen at any depth but zero.
+# PASS MARK, FIXED BEFORE THE RUN (the brief): under the truth null, depth within 0.5 level of
+# the oracle route and at most 0.2 more false features per seed (strict scoring), on BOTH
+# screens. Judged per basis; `passed` is that one of the two bases meets it on both screens.
+# If the fit misses on the skull, the named fallback is a field solved from the tissue's resting
+# echo: it is not built here.
+# Expected, from E20 (written before this run): on the flat screen both fits average the five
+# pilots (2e-2 / sqrt 5, under the 3.8e-2 at which false features start at 48.3 dB) and pass; on
+# the skull neither can pass, because four functions per element leave 0.3 (M3 at 10 mm knots)
+# and one thin screen on the plate 0.36 even when fitted to the whole table.
+extends: ../patch_2mhz_na030_fullwave.yaml
+name: E23_field_calibration
+experiment: E23
+reading: tissue
+question: Does a gain field fitted to five pilots give the ladder depth the true field gives, on a flat screen and behind a wave-simulated rough skull?
+scene: { gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress, "null": truth }     # quoted: a bare null is YAML's null
+noise: { rho_agg_at_s: 600 }
+calibration:
+  screen: skull
+  route: spline
+  recipe: selfcal               # modelled-null cells only
+  n_pilots: 5
+  field:
+    spline_knot_mm: 1000.0      # one interval: a cubic in x per element, four functions for five pilots
+    screen_knot_um: 250.0
+    screen_depth_mm: [2, 4, 6, 8, 10, 12, 14, 16]
+    per_element: false
+    on_plate: false
+  cases:                        # merged over the config for that screen
+    flat:
+      scene: { roi_mm: 60, n_levels: 6 }
+      operator: { quadrature_um: 50 }
+      estimator: { ell_max: 12 }
+      calibration: { field: { per_element: true, on_plate: false } }
+    skull:
+      fullwave: { case: [layered, 4.0] }
+      estimator: { ell_max: 8 }
+      calibration: { field: { per_element: false, on_plate: true } }
+score: { register_max_shift_w: 2.0 }
+sweep:
+  calibration.screen: [flat, skull]
+  calibration.route: [oracle, pilot, interp, spline, screen]
+  estimator.null: [model, truth]
+run: { seeds: 16, n_workers: 6 }
+outputs: [ell_realised_mean, false_features_per_seed, false_registered_per_seed, eps_cal_given_worst, marks]
+pass_condition: "under the truth null one basis of the fitted field gives a depth within 0.5 level of the oracle route and at most 0.2 more false features per seed, on the flat screen and on the skull"
+supports: []

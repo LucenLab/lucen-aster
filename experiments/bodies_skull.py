@@ -147,4 +147,50 @@ def e22_fullwave_estimator(cfg, outdir: Path, rng) -> dict:
             "sweep": {k: v for k, v in ladder.items() if k != "cells"}}
 
 
-BODIES = {"E20": e20_skull_model_order, "E22": e22_fullwave_estimator}
+def e23_field_calibration(cfg, outdir: Path, rng) -> dict:
+    """A calibration field fitted to five pilots, on E10's flat screen and behind the rough 4 mm
+    skull (experiments/fieldcal_seed.py). The pass mark was fixed before any run: under the
+    truth null the fitted field gives a depth within 0.5 level of the true field's and at most
+    0.2 more false features per seed, on both screens. It is judged for each basis; ``passed``
+    is that ONE basis meets it on both screens. Modelled-null cells are reported with the same
+    comparison and do not gate. Judges no claim."""
+    from experiments.fieldcal_seed import FIELD_ROUTES
+    from experiments.skull_seed import DEPTH_MARGIN, FALSE_MARGIN, holds
+    from experiments.sweep import run_sweep
+
+    cache, own = _cache(outdir)
+    cfg = {**cfg, "_fullwave_cache": cache}
+    try:
+        sweep = run_sweep(cfg, outdir, n_workers=_workers(cfg), body="experiments.fieldcal_seed")
+    finally:
+        if own:
+            shutil.rmtree(cache, ignore_errors=True)
+    cells = [{"axes": c["cell"], "hash": c["hash"], **c["summary"]} for c in sweep["cells"]]
+    oracle = {(c["screen"], c["null"]): c for c in cells if c["route"] == "oracle"}
+    for c in cells:
+        ref = oracle.get((c["screen"], c["null"]))
+        c["holds"] = None if ref is None else holds(c, ref)
+    screens = sorted({c["screen"] for c in cells})
+    marks = {}
+    for route in FIELD_ROUTES:
+        per_screen = {}
+        for screen in screens:
+            hit = [c for c in cells if (c["screen"], c["route"], c["null"]) == (screen, route, "truth")]
+            ref = oracle.get((screen, "truth"))
+            if hit and ref is not None:
+                c = hit[0]
+                per_screen[screen] = {"holds": bool(c["holds"]), "ell_realised_mean": c["ell_realised_mean"],
+                                      "oracle_ell_realised_mean": ref["ell_realised_mean"],
+                                      "false_features_per_seed": c["false_features_per_seed"],
+                                      "oracle_false_features_per_seed": ref["false_features_per_seed"],
+                                      "eps_cal_given_worst": c["eps_cal_given_worst"]}
+        marks[route] = {"screens": per_screen,
+                        "passed": bool(per_screen) and len(per_screen) == len(screens) and all(v["holds"] for v in per_screen.values())}
+    return {"passed": bool(cells) and any(m["passed"] for m in marks.values()), "marks": marks,
+            "margins": {"depth_levels": DEPTH_MARGIN, "false_features_per_seed": FALSE_MARGIN},
+            "fallback": "a field solved from the tissue's resting echo (named in the brief; not built)",
+            "cells": cells, "claims": {}, "supports": [], "refutes": [], "violation_allowed": False,
+            "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
+
+
+BODIES = {"E20": e20_skull_model_order, "E22": e22_fullwave_estimator, "E23": e23_field_calibration}
