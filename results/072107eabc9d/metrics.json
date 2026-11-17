@@ -1,0 +1,1452 @@
+{
+  "passed": true,
+  "cells": [
+    {
+      "axes": {
+        "time_axis.case": "baseline"
+      },
+      "hash": "53cc1fd53494",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        1.0,
+        0.7916666666666666,
+        0.2916666666666667,
+        0.041666666666666664,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 3.0,
+      "n_located_mean": 3.0,
+      "n_located_ci95": [
+        2.7110137659364018,
+        3.2889862340635982
+      ],
+      "ell_consecutive_mean": 2.625,
+      "ell_consecutive_sd": 1.2091139407595672,
+      "false_features_per_seed": 1.125,
+      "cluster_size_mean": [
+        2.4166666666666665,
+        1.5,
+        0.9166666666666666,
+        0.5,
+        0.08333333333333333,
+        0.0
+      ],
+      "raw_rms_db": [
+        44.07031638858031,
+        34.977736729788404,
+        28.279988455661954,
+        16.29258815592229,
+        8.870775947513833,
+        1.7656364354846996
+      ],
+      "mf_rms_db": [
+        39.91868546763615,
+        32.53411890722085,
+        26.32061013379417,
+        14.200740342039511,
+        7.5066746502285575,
+        -0.87148340974809
+      ],
+      "db_per_level_raw": {
+        "value": 8.623762354629752,
+        "ci95": [
+          8.183993919439073,
+          9.146032308914135
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696486826894027,
+        "ci95": [
+          7.9161136458006025,
+          9.520057929218169
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.31865848427579,
+        "ci95": [
+          7.784315770807105,
+          8.882113355470903
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 22.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 1.537607241113341,
+      "clutter_leak_snr_db_max": 10.071621257648522,
+      "n_peeled_mean": 6.541666666666667,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 2,
+        "gate": 22
+      },
+      "w_um": 1084.0,
+      "case": "baseline",
+      "height_error_rms_nm": 0.7676353154853206,
+      "height_error_mean_nm": 0.005155075387031527,
+      "height_sigma_nm_mean": 0.12723136649344483,
+      "height_error_over_sigma": 4.856473590721514,
+      "sigma_over_reference_db": 0.9487752336558261,
+      "unnulled_other_db_mean": 3.996424296738468,
+      "bulk_rms_um": 11.180491667813937,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "no_motion"
+      },
+      "hash": "a4e8af1f1762",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        0.9583333333333334,
+        0.7916666666666666,
+        0.2916666666666667,
+        0.08333333333333333,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 3.0,
+      "n_located_mean": 3.0,
+      "n_located_ci95": [
+        2.687859191937403,
+        3.312140808062597
+      ],
+      "ell_consecutive_mean": 2.5416666666666665,
+      "ell_consecutive_sd": 1.2150922908825974,
+      "false_features_per_seed": 1.125,
+      "cluster_size_mean": [
+        2.375,
+        1.5,
+        0.9166666666666666,
+        0.5,
+        0.08333333333333333,
+        0.0
+      ],
+      "raw_rms_db": [
+        44.07261799168981,
+        34.979963291879095,
+        28.28250061652405,
+        16.294461872814423,
+        8.87266991593381,
+        1.7678002075058263
+      ],
+      "mf_rms_db": [
+        40.0027097093922,
+        32.61401363946195,
+        26.372651510601685,
+        14.254498941260392,
+        7.53052386886643,
+        -0.8238132327086727
+      ],
+      "db_per_level_raw": {
+        "value": 8.623828794070437,
+        "ci95": [
+          8.184120829267531,
+          9.146126775784154
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.69658931839353,
+        "ci95": [
+          7.915963679192409,
+          9.519653207247016
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.328606759760918,
+        "ci95": [
+          7.799871759235223,
+          8.884105441269176
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 21.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": -8.3138012795104,
+      "clutter_leak_snr_db_max": -3.611559271309333,
+      "n_peeled_mean": 6.5,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 1,
+        "gate": 23
+      },
+      "w_um": 1084.0,
+      "case": "no_motion",
+      "height_error_rms_nm": 0.5126579429705921,
+      "height_error_mean_nm": 0.07789084407006763,
+      "height_sigma_nm_mean": 0.12503918006200324,
+      "height_error_over_sigma": 3.668006949860605,
+      "sigma_over_reference_db": 0.946288717232549,
+      "unnulled_other_db_mean": -9.28465425277439,
+      "bulk_rms_um": 0.0,
+      "n_nodes": 1,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "difference"
+      },
+      "hash": "27f0afb14efd",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        1.0,
+        0.7916666666666666,
+        0.25,
+        0.041666666666666664,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 2.9583333333333335,
+      "n_located_mean": 2.9583333333333335,
+      "n_located_ci95": [
+        2.682174597561685,
+        3.234492069104982
+      ],
+      "ell_consecutive_mean": 2.5833333333333335,
+      "ell_consecutive_sd": 1.1764599317505433,
+      "false_features_per_seed": 1.0,
+      "cluster_size_mean": [
+        2.375,
+        1.5,
+        0.9166666666666666,
+        0.5,
+        0.041666666666666664,
+        0.0
+      ],
+      "raw_rms_db": [
+        44.84209543362522,
+        35.74829292845167,
+        29.05171547661221,
+        17.064012003768166,
+        9.640527608377148,
+        2.5364227010699327
+      ],
+      "mf_rms_db": [
+        40.69034978964366,
+        33.30586139015732,
+        27.09194265850528,
+        14.972340684232899,
+        8.275566311220434,
+        -0.09979816234353697
+      ],
+      "db_per_level_raw": {
+        "value": 8.6239818027384,
+        "ci95": [
+          8.184335603374079,
+          9.146241101375372
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696936272201786,
+        "ci95": [
+          7.916122318195288,
+          9.519877164002265
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.318892199171971,
+        "ci95": [
+          7.784719983917342,
+          8.882130859122503
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 22.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 1.0286179866472391,
+      "clutter_leak_snr_db_max": 9.416450208019151,
+      "n_peeled_mean": 6.333333333333333,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 2,
+        "gate": 22
+      },
+      "w_um": 1084.0,
+      "case": "difference",
+      "height_error_rms_nm": 0.6596158839299654,
+      "height_error_mean_nm": 0.0040852506324865106,
+      "height_sigma_nm_mean": 0.11641944136198523,
+      "height_error_over_sigma": 4.580458399001669,
+      "sigma_over_reference_db": 0.17715400553822558,
+      "unnulled_other_db_mean": 40.717397661313235,
+      "bulk_rms_um": 11.180491667813937,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "regression_linear"
+      },
+      "hash": "3c5ad5cbf64f",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        1.0,
+        0.7916666666666666,
+        0.2916666666666667,
+        0.041666666666666664,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 3.0,
+      "n_located_mean": 3.0,
+      "n_located_ci95": [
+        2.7110137659364018,
+        3.2889862340635982
+      ],
+      "ell_consecutive_mean": 2.625,
+      "ell_consecutive_sd": 1.2091139407595672,
+      "false_features_per_seed": 1.0833333333333333,
+      "cluster_size_mean": [
+        2.4166666666666665,
+        1.5,
+        0.9166666666666666,
+        0.5,
+        0.08333333333333333,
+        0.0
+      ],
+      "raw_rms_db": [
+        44.07249638228822,
+        34.97981338188378,
+        28.282396193009887,
+        16.29435316297035,
+        8.872450388563717,
+        1.7676323456593754
+      ],
+      "mf_rms_db": [
+        39.920847391651385,
+        32.536580915388754,
+        26.322642764724588,
+        14.202757568811315,
+        7.508014236085868,
+        -0.8691153542110739
+      ],
+      "db_per_level_raw": {
+        "value": 8.623841491232684,
+        "ci95": [
+          8.184135413766171,
+          9.14613545975205
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696619431645821,
+        "ci95": [
+          7.915994786202222,
+          9.519686825120226
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.318725684660976,
+        "ci95": [
+          7.784472231594733,
+          8.881976743361273
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 22.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 1.489986183935321,
+      "clutter_leak_snr_db_max": 10.032986240441018,
+      "n_peeled_mean": 6.5,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 2,
+        "gate": 22
+      },
+      "w_um": 1084.0,
+      "case": "regression_linear",
+      "height_error_rms_nm": 0.764027245207984,
+      "height_error_mean_nm": 0.005738117124882702,
+      "height_sigma_nm_mean": 0.12720137297255374,
+      "height_error_over_sigma": 4.846747792536267,
+      "sigma_over_reference_db": 0.9464366845123914,
+      "unnulled_other_db_mean": 27.9590006550027,
+      "bulk_rms_um": 11.180491667813937,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "regression_known"
+      },
+      "hash": "99e3f796bbd9",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.9166666666666666,
+        0.9583333333333334,
+        0.7083333333333334,
+        0.125,
+        0.08333333333333333,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 2.7916666666666665,
+      "n_located_mean": 2.7916666666666665,
+      "n_located_ci95": [
+        2.5031825810868025,
+        3.0801507522465306
+      ],
+      "ell_consecutive_mean": 2.4583333333333335,
+      "ell_consecutive_sd": 1.0206207261596576,
+      "false_features_per_seed": 3.4166666666666665,
+      "cluster_size_mean": [
+        2.2916666666666665,
+        1.7083333333333333,
+        0.9583333333333334,
+        0.5833333333333334,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "raw_rms_db": [
+        44.07031638858031,
+        34.977736729788404,
+        28.279988455661954,
+        16.29258815592229,
+        8.870775947513833,
+        1.7656364354846996
+      ],
+      "mf_rms_db": [
+        39.97715512392398,
+        32.601576284988155,
+        26.362574926589794,
+        14.241445707888367,
+        7.5218785369824905,
+        -0.8239306424340259
+      ],
+      "db_per_level_raw": {
+        "value": 8.623762354629752,
+        "ci95": [
+          8.183993919439073,
+          9.146032308914135
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696486826894027,
+        "ci95": [
+          7.9161136458006025,
+          9.520057929218169
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.32473289412881,
+        "ci95": [
+          7.7957516712841075,
+          8.880367034488614
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 21.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 11.097606970099816,
+      "clutter_leak_snr_db_max": 22.485158210469205,
+      "n_peeled_mean": 9.625,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 2,
+        "gate": 22
+      },
+      "w_um": 1084.0,
+      "case": "regression_known",
+      "height_error_rms_nm": 0.7131853616134436,
+      "height_error_mean_nm": 0.0326222839638588,
+      "height_sigma_nm_mean": 0.12572276947078223,
+      "height_error_over_sigma": 4.834494726158995,
+      "sigma_over_reference_db": 0.9487752336558261,
+      "unnulled_other_db_mean": 3.996424296738468,
+      "bulk_rms_um": 11.180491667813937,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "difference_known"
+      },
+      "hash": "7acc81c35293",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.8333333333333334,
+        0.6666666666666666,
+        0.4583333333333333,
+        0.08333333333333333,
+        0.125,
+        0.125
+      ],
+      "depth_50": 2,
+      "summed_located_fraction": 2.2916666666666665,
+      "n_located_mean": 2.2916666666666665,
+      "n_located_ci95": [
+        1.9284325690631572,
+        2.654900764270176
+      ],
+      "ell_consecutive_mean": 1.5833333333333333,
+      "ell_consecutive_sd": 1.0179547554081032,
+      "false_features_per_seed": 14.958333333333334,
+      "cluster_size_mean": [
+        2.125,
+        1.6666666666666667,
+        1.375,
+        1.4166666666666667,
+        1.2916666666666667,
+        1.0833333333333333
+      ],
+      "raw_rms_db": [
+        44.84209543362522,
+        35.74829292845167,
+        29.05171547661221,
+        17.064012003768166,
+        9.640527608377148,
+        2.5364227010699327
+      ],
+      "mf_rms_db": [
+        40.74880409342803,
+        33.37332938343594,
+        27.133913656178272,
+        15.013047544307659,
+        8.290768662820726,
+        -0.052277853469132815
+      ],
+      "db_per_level_raw": {
+        "value": 8.6239818027384,
+        "ci95": [
+          8.184335603374079,
+          9.146241101375372
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696936272201786,
+        "ci95": [
+          7.916122318195288,
+          9.519877164002265
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.32497022880577,
+        "ci95": [
+          7.7963445125196795,
+          8.880608314467644
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 21.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 28.279590537210186,
+      "clutter_leak_snr_db_max": 41.594824144295465,
+      "n_peeled_mean": 23.916666666666668,
+      "stop_reasons": {
+        "ell_max": 14,
+        "gate": 10
+      },
+      "w_um": 1084.0,
+      "case": "difference_known",
+      "height_error_rms_nm": 3.754613272629337,
+      "height_error_mean_nm": -1.1102204184742728,
+      "height_sigma_nm_mean": 0.11503847602747935,
+      "height_error_over_sigma": 27.55659098762842,
+      "sigma_over_reference_db": 0.17715400553822558,
+      "unnulled_other_db_mean": 40.717397661313235,
+      "bulk_rms_um": 11.180491667813937,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "periodic"
+      },
+      "hash": "9b3cbfb88e33",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        0.9583333333333334,
+        0.7916666666666666,
+        0.25,
+        0.08333333333333333,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 2.9583333333333335,
+      "n_located_mean": 2.9583333333333335,
+      "n_located_ci95": [
+        2.682174597561685,
+        3.234492069104982
+      ],
+      "ell_consecutive_mean": 2.4583333333333335,
+      "ell_consecutive_sd": 1.1787674722451364,
+      "false_features_per_seed": 1.2916666666666667,
+      "cluster_size_mean": [
+        2.4166666666666665,
+        1.4583333333333333,
+        0.8333333333333334,
+        0.5,
+        0.08333333333333333,
+        0.0
+      ],
+      "raw_rms_db": [
+        43.909907377841726,
+        34.821423718627706,
+        28.12191702475159,
+        16.133700610310143,
+        8.715868808813816,
+        1.6095992613549512
+      ],
+      "mf_rms_db": [
+        39.752375044681166,
+        32.39237362186658,
+        26.171307436629576,
+        14.052054291279049,
+        7.359654607433049,
+        -1.0125771334561684
+      ],
+      "db_per_level_raw": {
+        "value": 8.623040620751912,
+        "ci95": [
+          8.183066013221456,
+          9.145498647971381
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.695478509168627,
+        "ci95": [
+          7.914569103920974,
+          9.51814364409594
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.315490602266793,
+        "ci95": [
+          7.778029512592342,
+          8.876231300617382
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 22.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 1.6660391607490619,
+      "clutter_leak_snr_db_max": 10.882708376511847,
+      "n_peeled_mean": 6.583333333333333,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 2,
+        "gate": 22
+      },
+      "w_um": 1084.0,
+      "case": "periodic",
+      "height_error_rms_nm": 0.8062431602077457,
+      "height_error_mean_nm": 0.07114233769672625,
+      "height_sigma_nm_mean": 0.12956462389061532,
+      "height_error_over_sigma": 4.735267651141267,
+      "sigma_over_reference_db": 1.1062792124823584,
+      "unnulled_other_db_mean": 3.4886530437698617,
+      "bulk_rms_um": 11.18014693923044,
+      "n_nodes": 13,
+      "n_clean_off_mean": 5245.0
+    },
+    {
+      "axes": {
+        "time_axis.case": "bulk_x0p1"
+      },
+      "hash": "a01856e45513",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        1.0,
+        0.75,
+        0.25,
+        0.08333333333333333,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 2.9583333333333335,
+      "n_located_mean": 2.9583333333333335,
+      "n_located_ci95": [
+        2.658029340814577,
+        3.25863732585209
+      ],
+      "ell_consecutive_mean": 2.5416666666666665,
+      "ell_consecutive_sd": 1.1787674722451364,
+      "false_features_per_seed": 1.3333333333333333,
+      "cluster_size_mean": [
+        2.375,
+        1.5416666666666667,
+        0.875,
+        0.5,
+        0.125,
+        0.0
+      ],
+      "raw_rms_db": [
+        44.070325336211084,
+        34.977741684136205,
+        28.27999514793281,
+        16.292591966523922,
+        8.870791895943492,
+        1.7656460988773748
+      ],
+      "mf_rms_db": [
+        40.00912055049014,
+        32.61095610284408,
+        26.36923001356803,
+        14.253741086836808,
+        7.528549709401354,
+        -0.8262157586280252
+      ],
+      "db_per_level_raw": {
+        "value": 8.623761392361587,
+        "ci95": [
+          8.183993624097628,
+          9.1460313577572
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696484721774675,
+        "ci95": [
+          7.916113261188885,
+          9.520056094379752
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.329696847218575,
+        "ci95": [
+          7.799541051513742,
+          8.885319718161513
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 21.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": -7.884854889711636,
+      "clutter_leak_snr_db_max": -3.9028456121921002,
+      "n_peeled_mean": 6.75,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 1,
+        "gate": 23
+      },
+      "w_um": 1084.0,
+      "case": "bulk_x0p1",
+      "height_error_rms_nm": 0.5127301035881558,
+      "height_error_mean_nm": 0.08751964395415131,
+      "height_sigma_nm_mean": 0.12508996476714485,
+      "height_error_over_sigma": 3.657193780302647,
+      "sigma_over_reference_db": 0.9487692512123763,
+      "unnulled_other_db_mean": -7.439460776865981,
+      "bulk_rms_um": 1.1180491667813934,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "bulk_x3"
+      },
+      "hash": "fac1f639d7f8",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.8333333333333334,
+        1.0,
+        0.7916666666666666,
+        0.2916666666666667,
+        0.041666666666666664,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 2.9583333333333335,
+      "n_located_mean": 2.9583333333333335,
+      "n_located_ci95": [
+        2.682174597561685,
+        3.234492069104982
+      ],
+      "ell_consecutive_mean": 2.4583333333333335,
+      "ell_consecutive_sd": 1.2846642825425558,
+      "false_features_per_seed": 1.5833333333333333,
+      "cluster_size_mean": [
+        2.1666666666666665,
+        1.5,
+        0.9166666666666666,
+        0.4583333333333333,
+        0.041666666666666664,
+        0.08333333333333333
+      ],
+      "raw_rms_db": [
+        44.07031573010361,
+        34.977736352469464,
+        28.279987906351405,
+        16.29258785331839,
+        8.870774852984018,
+        1.765635749734808
+      ],
+      "mf_rms_db": [
+        39.86481413271638,
+        32.47484007935393,
+        26.25759321655503,
+        14.167838748235607,
+        7.476633636006587,
+        -0.9174065553878487
+      ],
+      "db_per_level_raw": {
+        "value": 8.623762412952383,
+        "ci95": [
+          8.183993927352086,
+          9.146032371185893
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696486947018423,
+        "ci95": [
+          7.9161136656141595,
+          9.520058057018122
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.314156492539501,
+        "ci95": [
+          7.778805658687193,
+          8.88044721414864
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 23.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 19.86004060468024,
+      "clutter_leak_snr_db_max": 28.67512765925705,
+      "n_peeled_mean": 6.75,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 2,
+        "gate": 22
+      },
+      "w_um": 1084.0,
+      "case": "bulk_x3",
+      "height_error_rms_nm": 1.5016724090849416,
+      "height_error_mean_nm": -1.3853318529062122,
+      "height_sigma_nm_mean": 0.1298279968491795,
+      "height_error_over_sigma": 18.628146584516657,
+      "sigma_over_reference_db": 0.9487756817415002,
+      "unnulled_other_db_mean": 31.553701503884536,
+      "bulk_rms_um": 33.54147500344181,
+      "n_nodes": 14,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "locked_1e-3"
+      },
+      "hash": "2e2d48a1e5fe",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        1.0,
+        0.7916666666666666,
+        0.2916666666666667,
+        0.041666666666666664,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 3.0,
+      "n_located_mean": 3.0,
+      "n_located_ci95": [
+        2.7110137659364018,
+        3.2889862340635982
+      ],
+      "ell_consecutive_mean": 2.625,
+      "ell_consecutive_sd": 1.2091139407595672,
+      "false_features_per_seed": 1.125,
+      "cluster_size_mean": [
+        2.4166666666666665,
+        1.5,
+        0.9166666666666666,
+        0.5,
+        0.08333333333333333,
+        0.0
+      ],
+      "raw_rms_db": [
+        44.07031899484381,
+        34.977740871712875,
+        28.279990572754144,
+        16.29259105114145,
+        8.87078437884137,
+        1.7656433590130585
+      ],
+      "mf_rms_db": [
+        39.918688514816246,
+        32.534122319667944,
+        26.320613282558902,
+        14.200743283941053,
+        7.50668363063175,
+        -0.8714762446675584
+      ],
+      "db_per_level_raw": {
+        "value": 8.623761347982313,
+        "ci95": [
+          8.183992389754456,
+          9.14603195319479
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696484831352338,
+        "ci95": [
+          7.916112024773593,
+          9.520057161592554
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.318657424661296,
+        "ci95": [
+          7.784314146973943,
+          8.882112883039833
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 22.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 1.5404437732282414,
+      "clutter_leak_snr_db_max": 10.072632582715869,
+      "n_peeled_mean": 6.541666666666667,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 2,
+        "gate": 22
+      },
+      "w_um": 1084.0,
+      "case": "locked_1e-3",
+      "height_error_rms_nm": 0.7675951788338827,
+      "height_error_mean_nm": 0.005166324752558034,
+      "height_sigma_nm_mean": 0.12723130442589245,
+      "height_error_over_sigma": 4.8559719924290405,
+      "sigma_over_reference_db": 0.9487729113709,
+      "unnulled_other_db_mean": 3.9930402635581905,
+      "bulk_rms_um": 11.180489982560962,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "locked_1e-2"
+      },
+      "hash": "44d8a249b341",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        1.0,
+        0.7916666666666666,
+        0.2916666666666667,
+        0.041666666666666664,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 3.0,
+      "n_located_mean": 3.0,
+      "n_located_ci95": [
+        2.7110137659364018,
+        3.2889862340635982
+      ],
+      "ell_consecutive_mean": 2.625,
+      "ell_consecutive_sd": 1.2091139407595672,
+      "false_features_per_seed": 1.125,
+      "cluster_size_mean": [
+        2.4166666666666665,
+        1.5,
+        0.9166666666666666,
+        0.5,
+        0.08333333333333333,
+        0.0
+      ],
+      "raw_rms_db": [
+        44.07032680739285,
+        34.97776254926598,
+        28.27999404890558,
+        16.292601510188057,
+        8.870844634823023,
+        1.7656900100463282
+      ],
+      "mf_rms_db": [
+        39.91870031426644,
+        32.53413745940562,
+        26.320625991827967,
+        14.200754224688989,
+        7.506748845677949,
+        -0.8714273995895715
+      ],
+      "db_per_level_raw": {
+        "value": 8.623752293393686,
+        "ci95": [
+          8.183978624187313,
+          9.146028761541041
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696466899194283,
+        "ci95": [
+          7.916097425736577,
+          9.52005027618812
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.318647890788629,
+        "ci95": [
+          7.784299533590434,
+          8.882108650051402
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 22.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 1.570917640296577,
+      "clutter_leak_snr_db_max": 10.084786918470147,
+      "n_peeled_mean": 6.541666666666667,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 2,
+        "gate": 22
+      },
+      "w_um": 1084.0,
+      "case": "locked_1e-2",
+      "height_error_rms_nm": 0.7672387873131876,
+      "height_error_mean_nm": 0.005268048650566144,
+      "height_sigma_nm_mean": 0.1272309737847809,
+      "height_error_over_sigma": 4.8514652489835575,
+      "sigma_over_reference_db": 0.9487675911365007,
+      "unnulled_other_db_mean": 4.055048092228557,
+      "bulk_rms_um": 11.180511148768323,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "vessel"
+      },
+      "hash": "26882cb26ea5",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        0.9583333333333334,
+        0.7916666666666666,
+        0.25,
+        0.041666666666666664,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 2.9166666666666665,
+      "n_located_mean": 2.9166666666666665,
+      "n_located_ci95": [
+        2.606389402471675,
+        3.226943930861658
+      ],
+      "ell_consecutive_mean": 2.5416666666666665,
+      "ell_consecutive_sd": 1.2150922908825974,
+      "false_features_per_seed": 1.0,
+      "cluster_size_mean": [
+        2.4166666666666665,
+        1.5,
+        0.9166666666666666,
+        0.5,
+        0.041666666666666664,
+        0.0
+      ],
+      "raw_rms_db": [
+        44.070316316142865,
+        34.97773641897556,
+        28.27998832875241,
+        16.29258790564219,
+        8.870775334925858,
+        1.7656360523683814
+      ],
+      "mf_rms_db": [
+        39.9109299037578,
+        32.52733445987678,
+        26.133132083508027,
+        14.197279792952148,
+        7.496567682796666,
+        -0.8753080448319059
+      ],
+      "db_per_level_raw": {
+        "value": 8.623762428403763,
+        "ci95": [
+          8.183994017229868,
+          9.146032303786562
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696486939986844,
+        "ci95": [
+          7.916113752333067,
+          9.520057981683575
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.313124067564134,
+        "ci95": [
+          7.781262007231902,
+          8.877454040305215
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 23.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 1.5855463192440828,
+      "clutter_leak_snr_db_max": 10.099226854006517,
+      "n_peeled_mean": 6.375,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 1,
+        "gate": 23
+      },
+      "w_um": 1084.0,
+      "case": "vessel",
+      "height_error_rms_nm": 0.776677763437364,
+      "height_error_mean_nm": 0.009762063000063215,
+      "height_sigma_nm_mean": 0.12741481463688234,
+      "height_error_over_sigma": 4.848371219950923,
+      "sigma_over_reference_db": 0.9487754144561659,
+      "unnulled_other_db_mean": 5.222676897582779,
+      "bulk_rms_um": 11.180491667813937,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "clutter_per_block"
+      },
+      "hash": "b4afe453e46c",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        0.9166666666666666,
+        0.7916666666666666,
+        0.375,
+        0.08333333333333333,
+        0.0
+      ],
+      "depth_50": 3,
+      "summed_located_fraction": 3.0416666666666665,
+      "n_located_mean": 3.0416666666666665,
+      "n_located_ci95": [
+        2.74136267414791,
+        3.341970659185423
+      ],
+      "ell_consecutive_mean": 2.5416666666666665,
+      "ell_consecutive_sd": 1.3180739131701644,
+      "false_features_per_seed": 1.1666666666666667,
+      "cluster_size_mean": [
+        2.4166666666666665,
+        1.4166666666666667,
+        0.875,
+        0.4583333333333333,
+        0.08333333333333333,
+        0.0
+      ],
+      "raw_rms_db": [
+        44.07031539869655,
+        34.97773637267374,
+        28.279987537436277,
+        16.292587749878706,
+        8.870774900023688,
+        1.765635440854367
+      ],
+      "mf_rms_db": [
+        39.91207128669644,
+        32.521953801215226,
+        26.317356030121463,
+        14.190703448824147,
+        7.503205172082415,
+        -0.8662431816579981
+      ],
+      "db_per_level_raw": {
+        "value": 8.623762399849104,
+        "ci95": [
+          8.183993853273856,
+          9.146032388735204
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696486913960078,
+        "ci95": [
+          7.916113619468134,
+          9.520058175904314
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.316413451727655,
+        "ci95": [
+          7.783336276221173,
+          8.876105156610448
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 22.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 1.2162716921306949,
+      "clutter_leak_snr_db_max": 10.091013248464055,
+      "n_peeled_mean": 6.416666666666667,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 2,
+        "gate": 22
+      },
+      "w_um": 1084.0,
+      "case": "clutter_per_block",
+      "height_error_rms_nm": 0.6081199891050888,
+      "height_error_mean_nm": -0.02367987203178923,
+      "height_sigma_nm_mean": 0.12742943131727744,
+      "height_error_over_sigma": 4.609212694232297,
+      "sigma_over_reference_db": 0.948775923725373,
+      "unnulled_other_db_mean": 3.2282466718106506,
+      "bulk_rms_um": 11.180491667813937,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    },
+    {
+      "axes": {
+        "time_axis.case": "rho_62p8"
+      },
+      "hash": "4fcabb868bb1",
+      "n_seeds": 24,
+      "n_levels": 6,
+      "located_fraction": [
+        0.875,
+        0.9583333333333334,
+        0.9166666666666666,
+        0.625,
+        0.6666666666666666,
+        0.4583333333333333
+      ],
+      "depth_50": 5,
+      "summed_located_fraction": 4.5,
+      "n_located_mean": 4.5,
+      "n_located_ci95": [
+        4.187859191937403,
+        4.812140808062597
+      ],
+      "ell_consecutive_mean": 3.25,
+      "ell_consecutive_sd": 1.7003835884370582,
+      "false_features_per_seed": 4.25,
+      "cluster_size_mean": [
+        2.7916666666666665,
+        2.2916666666666665,
+        1.2083333333333333,
+        1.0416666666666667,
+        0.875,
+        0.6666666666666666
+      ],
+      "raw_rms_db": [
+        58.57031638858031,
+        49.4777367297884,
+        42.77998845566195,
+        30.79258815592228,
+        23.370775947513827,
+        16.265636435484694
+      ],
+      "mf_rms_db": [
+        54.34439331688804,
+        46.9707842136932,
+        40.75240420005801,
+        28.654959000213633,
+        21.968267295043113,
+        13.579796173585073
+      ],
+      "db_per_level_raw": {
+        "value": 8.623762354629752,
+        "ci95": [
+          8.183993919439073,
+          9.146032308914132
+        ],
+        "first_level": 0
+      },
+      "db_per_level_raw_from_2": {
+        "value": 8.696486826894027,
+        "ci95": [
+          7.916113645800601,
+          9.520057929218162
+        ],
+        "first_level": 2
+      },
+      "db_per_level_mf": {
+        "value": 8.312228047780268,
+        "ci95": [
+          7.776888251112693,
+          8.876865071567753
+        ],
+        "first_level": 0
+      },
+      "n_clutter_modes_mean": 23.0,
+      "null_cost_point_db_median": 0.0,
+      "clutter_leak_snr_db_mean": 15.617946123194187,
+      "clutter_leak_snr_db_max": 24.4652823832147,
+      "n_peeled_mean": 13.125,
+      "stop_reasons": {
+        "guard: 5 consecutive rejections": 5,
+        "gate": 19
+      },
+      "w_um": 1084.0,
+      "case": "rho_62p8",
+      "height_error_rms_nm": 0.6040311138191312,
+      "height_error_mean_nm": 0.00010117482883760982,
+      "height_sigma_nm_mean": 0.024599777547901994,
+      "height_error_over_sigma": 20.627002385305847,
+      "sigma_over_reference_db": 0.9487752336558267,
+      "unnulled_other_db_mean": 18.49642429673846,
+      "bulk_rms_um": 11.180491667813937,
+      "n_nodes": 13,
+      "n_clean_off_mean": 11992.291666666666
+    }
+  ],
+  "comparison": {
+    "baseline": {
+      "located_shortfall": 0.0,
+      "false_excess_per_seed": 0.0,
+      "within": true,
+      "leak_db_mean": 1.537607241113341,
+      "height_error_rms_nm": 0.7676353154853206,
+      "height_error_over_sigma": 4.856473590721514
+    },
+    "no_motion": {
+      "located_shortfall": 0.0,
+      "false_excess_per_seed": 0.0,
+      "within": true,
+      "leak_db_mean": -8.3138012795104,
+      "height_error_rms_nm": 0.5126579429705921,
+      "height_error_over_sigma": 3.668006949860605
+    },
+    "difference": {
+      "located_shortfall": 0.04166666666666652,
+      "false_excess_per_seed": -0.125,
+      "within": true,
+      "leak_db_mean": 1.0286179866472391,
+      "height_error_rms_nm": 0.6596158839299654,
+      "height_error_over_sigma": 4.580458399001669
+    },
+    "regression_linear": {
+      "located_shortfall": 0.0,
+      "false_excess_per_seed": -0.04166666666666674,
+      "within": true,
+      "leak_db_mean": 1.489986183935321,
+      "height_error_rms_nm": 0.764027245207984,
+      "height_error_over_sigma": 4.846747792536267
+    },
+    "regression_known": {
+      "located_shortfall": 0.20833333333333348,
+      "false_excess_per_seed": 2.2916666666666665,
+      "within": false,
+      "leak_db_mean": 11.097606970099816,
+      "height_error_rms_nm": 0.7131853616134436,
+      "height_error_over_sigma": 4.834494726158995
+    },
+    "difference_known": {
+      "located_shortfall": 0.7083333333333335,
+      "false_excess_per_seed": 13.833333333333334,
+      "within": false,
+      "leak_db_mean": 28.279590537210186,
+      "height_error_rms_nm": 3.754613272629337,
+      "height_error_over_sigma": 27.55659098762842
+    },
+    "periodic": {
+      "located_shortfall": 0.04166666666666652,
+      "false_excess_per_seed": 0.16666666666666674,
+      "within": true,
+      "leak_db_mean": 1.6660391607490619,
+      "height_error_rms_nm": 0.8062431602077457,
+      "height_error_over_sigma": 4.735267651141267
+    },
+    "bulk_x0p1": {
+      "located_shortfall": 0.04166666666666652,
+      "false_excess_per_seed": 0.20833333333333326,
+      "within": false,
+      "leak_db_mean": -7.884854889711636,
+      "height_error_rms_nm": 0.5127301035881558,
+      "height_error_over_sigma": 3.657193780302647
+    },
+    "bulk_x3": {
+      "located_shortfall": 0.04166666666666652,
+      "false_excess_per_seed": 0.45833333333333326,
+      "within": false,
+      "leak_db_mean": 19.86004060468024,
+      "height_error_rms_nm": 1.5016724090849416,
+      "height_error_over_sigma": 18.628146584516657
+    },
+    "locked_1e-3": {
+      "located_shortfall": 0.0,
+      "false_excess_per_seed": 0.0,
+      "within": true,
+      "leak_db_mean": 1.5404437732282414,
+      "height_error_rms_nm": 0.7675951788338827,
+      "height_error_over_sigma": 4.8559719924290405
+    },
+    "locked_1e-2": {
+      "located_shortfall": 0.0,
+      "false_excess_per_seed": 0.0,
+      "within": true,
+      "leak_db_mean": 1.570917640296577,
+      "height_error_rms_nm": 0.7672387873131876,
+      "height_error_over_sigma": 4.8514652489835575
+    },
+    "vessel": {
+      "located_shortfall": 0.08333333333333348,
+      "false_excess_per_seed": -0.125,
+      "within": true,
+      "leak_db_mean": 1.5855463192440828,
+      "height_error_rms_nm": 0.776677763437364,
+      "height_error_over_sigma": 4.848371219950923
+    },
+    "clutter_per_block": {
+      "located_shortfall": -0.04166666666666652,
+      "false_excess_per_seed": 0.04166666666666674,
+      "within": true,
+      "leak_db_mean": 1.2162716921306949,
+      "height_error_rms_nm": 0.6081199891050888,
+      "height_error_over_sigma": 4.609212694232297
+    },
+    "rho_62p8": {
+      "located_shortfall": -1.5,
+      "false_excess_per_seed": 3.125,
+      "within": false,
+      "leak_db_mean": 15.617946123194187,
+      "height_error_rms_nm": 0.6040311138191312,
+      "height_error_over_sigma": 20.627002385305847
+    }
+  },
+  "claims": {},
+  "supports": [],
+  "refutes": [],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [
+      "time_axis.case"
+    ],
+    "n_cells": 14,
+    "n_resumed": 0,
+    "n_workers": 30,
+    "blas_threads": 1
+  },
+  "experiment": "E19",
+  "name": "E19_time_axis",
+  "hash": "072107eabc9d",
+  "reading": "tissue"
+}

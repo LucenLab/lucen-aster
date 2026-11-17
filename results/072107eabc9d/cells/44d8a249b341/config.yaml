@@ -1,0 +1,180 @@
+acoustics:
+  focal_depth_mm: 40.0
+  frequency_mhz: 2.0
+  na: 0.3
+  sound_speed_m_s: 1540.0
+  w_paraxial_um: 654
+appendix:
+  boundary_nm: 274
+  centroid_nm: 1513
+  discovery_floor_um: 40.6
+array:
+  kind: random_sparse
+  layout_seed: 0
+  n_elements: 128
+  optimise_draws: 64
+calibration:
+  arfi:
+    jitter: 0.1
+    push_us: 10
+    rate_per_s: 72
+  epsilon_cal: 0.0
+  harmonic_remedy: none
+clutter:
+  above_band_floor_db: -40
+  amplitude_nm: 8.0
+  coherence_time_s: null
+  harmonic_hz: null
+  harmonic_rms_nm: 0.0
+  k_c_cycles_per_mm: 0.18
+  period_factor: 1.0
+db_convention: amplitude
+decode:
+  latent_dim: 10
+  n_trials: 200
+  snr_db: 6.0
+  snr_db_list: []
+estimator:
+  clutter_selfcal: 0
+  ell_max: 30
+  gate_z_db: 14.0
+  k_c_cycles_per_mm: null
+  kind_reselect: true
+  leak_projection: 0
+  null_period_factor: 1.0
+  on_reject: suppress
+  project_accepted_gains: false
+  refit: false
+  refit_max_passes: 5
+  selfcal_passes: 1
+  split_guard: true
+  variant: refit
+  width_nuisance: none
+experiment: E19
+isoplanatic:
+  lateral_patches: 1
+  n_patches: 100
+motion:
+  correlation_mm: 1.0
+  drift_um_per_s: 0.0
+  n_samples: 32
+  nonrigid_um:
+  - 0.7
+  - 7.0
+name: E19_time_axis
+noise:
+  block_ms: 20
+  integration_s: 600
+  rho_agg_db: 48.3
+operator:
+  quadrature_um: 50
+outputs:
+- located_fraction
+- false_features_per_seed
+- clutter_leak_snr_db_mean
+- height_error_rms_nm
+- comparison
+pass_condition: the body runs; each case is reported against no_motion, whatever it
+  says
+physiology:
+  bulk_scale: 1.0
+  cardiac_harmonics:
+  - 1.0
+  - 0.5
+  - 0.25
+  cardiac_hz: 1.1
+  cardiac_um: 5.0
+  locked_fraction: 0.0
+  rate_wander: 0.05
+  respiration_hz: 0.25
+  respiration_um: 10.0
+  vessel_extent_um: 200.0
+  vessel_offset_mm: 2.0
+  vessel_um: 0.0
+question: What does a lock-in leave of micrometre-scale physiological motion, and
+  what does the ladder then find?
+reading: tissue
+run:
+  save_raw_matrices: false
+  seed_base: 1000
+  seeds: 24
+scene:
+  allow_violation: false
+  amplitude_model: ladder
+  blob_width_um: 300.0
+  boundary_dc: 0.0
+  boundary_sigma_um: 50.0
+  gamma: 0.5
+  kinds:
+  - centroid
+  margin_w: 2
+  min_separation_w: 6
+  n_levels: 6
+  physical:
+    active_fraction: 0.05
+    coherent: false
+  roi_mm: 60
+skull:
+  drift_rms: 0.0
+  drift_time_s: 10.0
+  gain_lognormal_sigma: 0.3
+  phase: uniform
+  spatial_modes: 0
+  spatial_rms: 0.1
+stimulus:
+  jitter_s: 0.5
+  off_s: 0.5
+  on_s: 0.5
+  tau_s: 0.05
+supports: []
+time_axis:
+  case: locked_1e-2
+  cases:
+    baseline: {}
+    bulk_x0p1:
+      physiology.bulk_scale: 0.1
+    bulk_x3:
+      physiology.bulk_scale: 3.0
+    clutter_per_block:
+      tissue.clutter_held_blocks: 1
+    difference:
+      tissue.lockin: difference
+    difference_known:
+      tissue.clutter_null: known
+      tissue.lockin: difference
+    locked_1e-2:
+      physiology.locked_fraction: 0.01
+    locked_1e-3:
+      physiology.locked_fraction: 0.001
+    no_motion:
+      physiology.bulk_scale: 0.0
+    periodic:
+      stimulus.jitter_s: 0.0
+      stimulus.off_s: 0.409
+    regression_known:
+      tissue.clutter_null: known
+    regression_linear:
+      tissue.lockin: regression_linear
+    rho_62p8:
+      noise.rho_agg_db: 62.8
+    vessel:
+      physiology.vessel_um: 1.0
+  false_excess_max: 0.2
+  located_shortfall_max: 0.25
+  reference: no_motion
+tissue:
+  clutter_held_blocks: 30
+  clutter_null: learned
+  complex_reflectivity: true
+  height_nm: 12.0
+  lockin: regression
+  profile: gaussian
+  scatterers_per_node: 4
+  w_um: 1084.0
+validate:
+  heldout_alpha: 0.01
+  heldout_fraction: 0.1
+  n_bootstrap: 200
+  n_bootstrap_repeel: 0
+  n_remounts: 5
+  pose_shift_um: 0.0
