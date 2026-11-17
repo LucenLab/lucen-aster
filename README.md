@@ -34,7 +34,7 @@ Per-stub checklist and measured findings: [`docs/PLAN.md`](docs/PLAN.md).
 1. `units`, `constants`, `geometry`, `forward/steering`, `forward/psf`, E0, E1 -- **done**.
 2. `forward/{clutter,skull,noise,motion,operator,primitives}`, `estimator/{whiten,detect,fit}` -- one correct peel -- **done** (notebook 02 runs end to end).
 3. `estimator/peel`, `metrics/{depth,discovery}`, `experiments/{forward_data,ladder,sweep}`, E3, E4 -- **done**; first measurement in `docs/PLAN.md`.
-4. `calibration/*`, `experiments/blocks`, E2; `estimator/{whiten.extend_with_leak,refit,split_guard}`, `skull.GainField`, E5, E8 -- **built** (version 0.1.0); sweeps in progress, findings in `docs/PLAN.md`.
+4. `calibration/*`, `experiments/blocks`, E2; `estimator/{whiten.extend_with_leak,refit,split_guard}`, `skull.GainField`, E5, E8 -- **built** (version 0.1.0, fixes in 0.1.1); sweeps in progress, findings in `docs/PLAN.md`.
 5. `validate/*`, `estimator/decode.basis_from_features`, E6, E7 -- stubs (`decode` itself is real).
 6. `report/{tables,figures}`, `metrics/precision.precision_table` -- stubs; the claim ledger is real.
 

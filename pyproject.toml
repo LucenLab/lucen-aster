@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "asterism"
-version = "0.0.1"
+version = "0.1.1"   # kept equal to asterism.__version__, which is what result hashes carry
 description = "Falsification harness for the Asterism recursive p=1 estimator (Aster, Appendix C)"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Daniel Umemezie" }]
-# Compatible-release pins. Generate an exact lockfile (pip freeze / uv lock) before
-# the first results/ directory is committed; env.txt records what actually ran.
+# Compatible-release pins. requirements-lock.txt is the exact environment of the Linux
+# sweep machine (pip freeze); env.txt in each results directory records what actually ran.
 dependencies = [
   "numpy~=2.0",
   "scipy~=1.14",

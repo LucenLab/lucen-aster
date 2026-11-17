@@ -7,7 +7,8 @@ Public APIs take and return pint quantities (invariant 8). Import ``ureg`` and
 ``Q_`` from :mod:`asterism.units`; never build a second registry.
 """
 
-__version__ = "0.1.0"   # 0.1.0: build step 4 -- leak projection, refit, split guard, smooth screen, calibration
+__version__ = "0.1.1"   # 0.1.1: step-4 fixes -- E5 variant/refit, residue re-detection, listed claims only, sweep inheritance
+                        # 0.1.0: build step 4 -- leak projection, refit, split guard, smooth screen, calibration
 
 # Build-order step at which each subpackage becomes real (spec section 8).
 BUILD_ORDER = {
