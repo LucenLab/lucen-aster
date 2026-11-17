@@ -902,8 +902,20 @@ None of these recordings holds a displacement, bone at 2 MHz, or the instrument'
   truth in one scenario), mark 3 holds (1 miss in 8), mark 2's reference share is 4 of 7. The
   failing scenarios carry the largest element-position errors the brief allows (96 um rms
   axially), which the analysis does not solve; it was frozen unchanged (`docs/protocols/P08_seal.md`,
-  commit `0618921`). The sealed set's hashes are committed (`dacae12`); its analysis (E36) ran on the
-  instance and is reported with the reveal.
+  commit `0618921`). The sealed set's hashes are committed (`dacae12`), its answers (E36
+  `8bfaf5be81a3`, commit `8da7bf8`) before the reveal (`a23a2da`); the truth's and the nonce's hashes
+  match, and the truth's seed is SHA-256(nonce || the freeze commit).
+- **The sealed set (twelve scenarios: eight with patches, three empty, one artefact)**: mark 1 fails
+  (28 false validated features: none in the three empty scenarios, three in the artefact one, the
+  rest around true patches in every scenario that has them, including two with only 10-14 um of
+  element jitter: the shoulders of bright patches that the analysis's author named in advance);
+  mark 2 holds (8 of the 16 patches with at least 26 dB found, 5 needed from the open set's 4 of 7);
+  mark 3 holds (2 of 19 stated 95 % intervals miss, 3 allowed); mark 4 fails (the noise estimate is off
+  by more than 10 % in 6 of 12 scenarios: 20 times in an empty one, 31 times in the artefact one, 1.1-3
+  times in four others; cause not established). On data it did not write, the pipeline finds half the
+  patches with honest uncertainties and puts no feature in an empty scene, but it also maps false
+  features next to real ones and does not know its own noise. The open set's diagnosis (element
+  position errors) explains the noise failures in part and the false features hardly at all.
 
 ### Derived, not yet measured
 
