@@ -7,7 +7,7 @@ commit. The evidence section records what the harness has measured, whatever it 
 Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 [`ASTER_Appendix_C.pdf`](ASTER_Appendix_C.pdf) (claims under test).
 
-## State of evidence (updated 2026-11-17, second session; steps 1–6 built; E0–E8 run; estimator 0.3.0)
+## State of evidence (updated 2026-11-17, second session; steps 1–6 built; E0–E14 run; estimator 0.4.0)
 
 ### Corrections found on re-reading the results (2026-11-17, second session)
 
@@ -284,8 +284,341 @@ thread (`env.txt`). Hashes in backticks are `results/<hash>/`.
   `E8-floor3-deformation`; not yet judged by any body — `C3-parity-zero-cost`,
   `C4-centroid-precision`, `C4-boundary-precision`, `D1-null-cost-patch`, the three helmet
   floors.
-- **Open at 0.3.0:** a mixed ladder with the refit still accepts 0.3–0.6 false features per
-  seed; E7 has not been rerun.
+- **Open at 0.3.0, closed at 0.4.0 (next section):** a mixed ladder with the refit still
+  accepted 0.3–0.6 false features per seed (kind confusion), and E7 had not been rerun.
+
+### Measured at asterism 0.4.0 (2026-11-17, second session, continued)
+
+Estimator, validation and forward-model work after the fit fix. Runs are from clean commits on
+the 32-core machine unless marked *development run* (a delegated track's run in a scratch
+directory, to be repeated officially).
+
+**Estimator**
+
+- **A feature's kind is now a coordinate of the joint refit (0.4.0).** Every false feature the
+  mixed refit cases still had at 60 and 72 dB came from one seed in which the peel took a blob
+  for an edge. Off axis the nulled data are close to single-sideband (a source at −6 mm is seen
+  at two-way spatial frequencies from −0.4 to +1.1 cycles/mm and the null removes |k| ≤ 0.18),
+  so an edge template 40 µm away matches a 300 µm blob to 99.2 % of its energy, and an edge
+  8 mm away that has not been peeled yet flips the largest-evidence choice. The wrong kind leaves
+  a residue 21 dB under the blob, which is then fitted with features that are not there. With
+  `estimator.kind_reselect` the refit fits each feature as every kind on the residual with the
+  others subtracted and changes kind when another explains more energy by 6 (log-likelihood).
+  Scorecard `98ff90dca805` against `bf82f880ce22`, 12 seeds: mixed refit at 48 / 60 / 72 dB
+  4.67 → 5.00, 5.58 → 5.92, 5.83 → 6.00 of 6, false features per seed 0.58 → 0.08, 0.67 → 0.00,
+  0.58 → 0.00; the other twelve cases unchanged. Also: the fit no longer leaves the ROI (the
+  peel had accepted a blob at −30,047 µm).
+- **E5_mixed (`d1c4c8a834b6`, 24 seeds).** Refit 5.00 / 5.88 / 6.00 at 48 / 60 / 72 dB with
+  0.17 / 0.04 / 0.00 false features per seed; oracle 4.67 / 5.83 / 6.00; greedy 5.08 / 5.62 /
+  5.54 with 2.2 / 3.6 / 5.1. Located features sit at their bound with the refit (RMS error over
+  CRB 0.82–1.23 at every level) and 12–118 CRB off with the greedy peel at 72 dB: that is the
+  ladder bias, now visible because the per-level summary counts only the peel that located a
+  level. What is missed at 48 dB is under the noise (a level-2 blob at 15.9 dB has a CRB of
+  132 µm against a tolerance of 108). `S4-refit-gain`: still no verdict (gap 0.46 ± 0.16).
+- **Greedy ghosts.** Helmet ladders say the same at depth: greedy peaks at 10.6–11.0 of 12
+  levels near 75–81 dB and falls back to 6.5–8.5 at 99 dB, because residues of the strongest
+  sources are picked before the faintest true levels; the refit goes to 12.0. Greedy is a
+  baseline, not a variant to run.
+- **Where the time goes** (one seed, profiled): a mixed refit seed takes 4.3 s, 57 % of it in
+  `Operator.response` (1,444 calls of 1.7 ms); a leak-projection seed 14 s, 69 % in the
+  projection through a null of two to three thousand columns. Neither was optimised: the
+  remedies (support-restricted responses; a half projection or a structured leak basis) change
+  results at round-off, and the runs are minutes as they are.
+
+**Validation and end to end (E7 `3abee1cd90ea`, 24 seeds, 48.3 dB, mixed kinds)**
+
+- **The held-out test is now a test.** "Dropping the feature worsens the prediction" on a map
+  made from every channel passed everything (1.00) because a noise-born feature was selected on
+  the noise it was then tested on: in 400 empty scenes at an 8 dB gate its held-out z averages
+  0.80 where an honest test gives 0 (0.06, sd 1.05, none of 82 above the 1 % threshold, once
+  the map is made without those channels). The map is peeled on 90 % of the receive channels and
+  each feature is scored on the rest with a z that is N(0, 1) for a feature that is not there.
+- **Refit:** 5.17 features mapped per seed, 5.00 true; after the three tests 4.79 true and no
+  false one. True features pass held-out 97.5 % (the test's own power is 98 %), bootstrap
+  97.5 %, remount 98.3 %. **Greedy:** 6.67 mapped, 1.67 of them false; 4.75 true and 0.00–0.04
+  false survive. Of greedy's false features 37.5 % pass the held-out test (they are residues of
+  real sources, not noise), 15 % the bootstrap and 0–2.5 % the remount: the remount is what
+  removes ghosts.
+- **Remounts carry an unknown rigid offset** (±300 µm), registered from the two feature lists
+  to 1.8 µm RMS (refit; 5.4 µm greedy) and, for the decoder, from the data and the map's
+  templates to 2.1 µm.
+- **Decoder** on mounts the map never saw, 6 dB per decision: 0.789 (CI 0.752–0.826); by level
+  1.00 / 0.82 / 0.78 / 0.69 / 0.65 / 0.62; against decision SNR 0.72 (0 dB), 0.76, 0.79, 0.82,
+  0.85, 0.92 (18 dB).
+- **Deformation.** On features the map located to under 3 µm the between-mount scatter is
+  1.79 µm and a 7 µm static deformation raises it to 5.44: a floor of 5.1 µm (CI 3.7–6.3; the
+  rest goes into the registered offset), 0.35 µm (0–0.6) at 0.7 µm. Without the refit the
+  baseline is 5.9 µm. Within one acquisition 7 µm of zero-mean motion adds 1.05 µm (0.64–1.37).
+- **The cheap bootstrap agrees with the honest one** (`15591e6e74d3`: 8 seeds, 42 features,
+  40 resamples): conditional re-detection against a full re-peel, mean difference in survival
+  0.023, worst 0.25, the same verdict for all 42.
+
+**One primitive alone (E9)**
+
+- **`C4-centroid-precision` (`a1e737b52dcc`, 200 seeds per cell).** One centroid at 48.3 dB:
+  0.88 µm RMS on axis (CI 0.80–0.96), at its bound; 2.01 µm at 10 mm, 1.84 µm at 20 mm. The
+  quoted 1.57 µm is refuted as a number: better on axis, worse off it. An isolated edge or blob
+  at its own 48.3 dB: 1.18 / 0.97 µm on axis, 2.1–2.9 µm off.
+- **`C3-parity-zero-cost` (`6a6170ade804`): supported, with a condition the harness does not
+  meet.** After the null, unknown REAL contrast and width cost the position of an edge at most
+  0.012 dB anywhere in the ROI (a blob 0.2 dB at ±25 mm), on a sparse or a filled aperture,
+  behind any screen. The harness fits a COMPLEX amplitude (the scene draws a random phase):
+  that costs 0.2 dB on axis, 7–9 dB at 5–10 mm, 12 dB at 20 mm and 15 dB at 25 mm. An
+  estimator that trusts the calibrated phase would be that much more precise off axis; a phase
+  error of 1 mrad would then bias the position by about 0.14 µm at 20 mm.
+- **`C3-eps-cal-p1` (`8845d613625f`, 84 dB): supported, by a factor of 70, if the leak is
+  dealt with.** The source model alone leaves 0.026 / 0.042 / 0.073 / 0.18 / 0.36 µm at
+  ε = 5e-4 / 1e-3 / 1.9e-3 / 5e-3 / 1e-2: 37 µm × ε, where the appendix's w z ε gives 2,600 µm
+  × ε. With the 8 nm clutter and no leak projection the same ε leave 8.5 / 17 / 33 µm and then
+  nothing located (42 % at 5e-3, 8 % at 1e-2); with the projection 0.070 µm at 1.9e-3.
+
+**Depth at the helmet operating points (12-level ladders, refit; 24 seeds)**
+
+| point | dB per level | depth at 62.8 dB | floor at γ 0.5 | appendix |
+| --- | --- | --- | --- | --- |
+| helmet 2 MHz (`aa098606b3db`) | 6.08 (5.93–6.24) | 8.54 of 12 | 1.17 µm (1.02–1.35) | 6.2 µm |
+| helmet 3 MHz (`4aa5e8d7fe47`) | 6.12 (5.94–6.26) | 8.67 | 0.72 µm (0.63–0.82) | 4.1 µm |
+| helmet 1 MHz deep (`8d08d95a56bd`) | 6.04 (5.91–6.18) | 8.62 | 2.14 µm (1.87–2.46) | 11.7 µm |
+
+Every floor is five to six times finer than quoted at the assumed γ, for the reason the patch
+floor is: a level costs 6 dB, not 12. These ladders are not exhausted, so the floors are
+measurements, not bounds. The three claims read "refuted at the assumed γ" in the ledger.
+
+**Conditions the harness idealised**
+
+- **Drift of the sources during the acquisition (`b90065e27b73`).** Harmless up to 100 µm in
+  all at 48.3 dB and 30 µm at 72 dB; beyond that the smear the estimator does not model is
+  fitted as features: 1.8 false per seed at 300 µm (48.3 dB), 2.7 at 100 µm and 5.8 at 300 µm
+  (72 dB), depth 2.67 and 0.42 at 600 µm. "Irrelevant for p = 1" holds for the mean position
+  and below about a tenth of the width.
+- **Clutter that changes between blocks (`de387b429b12`).** The harness holds the 8 nm field
+  fixed for the whole 600 s; E.1 treats 8 nm as a per-block floor. With ε = 1.9e-3 and no leak
+  projection at 48.3 dB the depth is 2.21 (leak 34.9 dB) for a fixed field, 3.21 / 4.42 / 5.83
+  for coherence times of 60 / 6 / 0.6 s and 6.00 with no false feature (leak −6.6 dB) when the
+  field is new in every 20 ms block. The leak falls 10 dB per decade of coherence time. Whether
+  ε = 1.9e-3 is enough is therefore a statement about the clutter's coherence, by 40 dB.
+- **A null with the wrong band limit (`25c6f7a1d978`).** One mode pair short (0.15 for 0.18
+  cycles/mm): depth 0.75, leak 45.5 dB. 0.17 is the same null as 0.18. One to five pairs
+  generous: no change in depth, 0.13 to 0.70 dB more loss on the level-0 source.
+- **Clutter that is not periodic over the ROI (`297e95672e44`, 48.3 dB).** The harness draws the
+  clutter from modes that are periodic over the ROI and builds the null from the same modes:
+  exact by construction. The 21 mode responses span only about a dozen directions the array
+  senses (low frequencies are seen under the aperture only; singular values fall to 2e-5 by the
+  nineteenth), so clutter band-limited on a domain 1.37, 2 or 3.3 ROI lengths long leaks only
+  5e-4 of its amplitude through that null, and that is still 54-56 dB: depth 0.25-0.38 with 5-7
+  false features per seed. The leak projection does not help (it is built for gain errors:
+  0.38-0.46). A null from the modes of a domain twice as long (30 columns for 21, 0.4 dB more
+  loss on the level-0 source) restores 5.79-5.88 levels for all three, with the leak 68-86 dB
+  under the noise; one of four times as long (31 columns) the same.
+- **False alarms with everything switched on (`fc8e156f1f58`).** Refit, kind re-selection, guard
+  and leak projection behind a screen off by 1.9e-3: no feature in 200 empty scenes at the
+  14 dB gate (upper bound 0.018 per scene), 0.005 at 10 dB, 0.74 at 8 dB (0.44 for Algorithm 1
+  as written).
+
+**Calibration: what the pilot leaves, and what the clutter itself can fix**
+
+- **The false features left at ε = 1e-2 are clutter leak, not template mismatch**: they sit
+  3–8 mm from every source. Two leak-projection steps leave 12–20 dB of leak at 72 dB there
+  and 31 dB at 3e-2.
+- **Self-calibration on the clutter (`calibration/selfcal.py`, `estimator.clutter_selfcal`).**
+  The leak is linear in the per-element gain errors, with regressors the data supply (rows
+  and columns of the data's own clutter estimate), and the clutter is 2,500 times the level-0
+  source: the errors can be solved instead of only nulled. A Gauss–Newton iteration with a
+  shrunk (empirical-Bayes) solve converges in two steps from a 10 % error, infers the error
+  scale itself (2.0e-3, 1.1e-2, 3.1e-2, 1.0e-1 for 1.9e-3, 1e-2, 3e-2, 1e-1), moves a perfect
+  screen by 5e-6 (a plain least-squares step moved it by 3e-3), and improves the source model
+  10–18 times. The sources bias it: an image of them 30–45 dB under the brightest is left,
+  which one leak-projection step removes. Six seeds, depth of 6 / false features per seed /
+  clutter leak:
+
+  | ε_cal, SNR | two leak steps | self-calibration and one leak step |
+  | --- | --- | --- |
+  | 1e-2, 48.3 dB | 6.00 / 0.00 / −11 dB | 6.00 / 0.00 / −37 dB |
+  | 3e-2, 48.3 dB | 6.00 / 0.17 / 7.5 dB | 6.00 / 0.00 / −34 dB |
+  | 1e-2, 72 dB | 6.00 / 0.50 / 12 dB | 6.00 / 0.00 / −14 dB |
+  | 3e-2, 72 dB | 5.83 / 6.17 / 31 dB | 6.00 / 0.00 / −11 dB |
+
+  with half the null columns (275 against 530). It assumes one gain per element over the ROI
+  and clutter that is band-limited the way the null says.
+- **The chain on one acquisition (E10 `c83435116b61`, 16 seeds; 48.3 dB at 600 s).** Each
+  seed solves its screen from its own pilot blocks and peels its own ladder. With one screen
+  over the ROI and one on-axis pilot the pilot delivers ε = 2.0e-2 (6.1e-2 at 60 s). Pilot
+  alone: 0.06 of 6 levels and 11 false features. Pilot and two leak steps: 5.81 at 600 s
+  (0.12 false), 3.88 at 60 s (0.88 false). Pilot, self-calibration and one leak step: **5.75
+  and 4.25, the depths the true screen gives on the same data** (0.19 and 0.06 false, as the
+  oracle), with the screen error brought to 2.1e-3 and 5.3e-3.
+- **It fails as soon as the screen error varies with position.** Five pilots across the ROI
+  joined by interpolation, on the same flat screen: each patch's solve carries its own noise,
+  the estimated screen varies by 2–3e-2 from patch to patch, and no recipe recovers (0.2–0.6
+  levels, 11 false features). A screen that truly varies across the ROI (two modes, 10 %):
+  one pilot is off by 0.19 away from itself, five by 4–6e-2, and nothing recovers either;
+  the true screen gives 5.88. The leak projection and the self-calibration both describe ONE
+  error per element. A per-patch (field) self-calibration is the missing piece; it is not
+  built.
+- **The harmonic remedy (E2_harmonic `5a3011a2256e`).** With an 8 nm clutter harmonic at 0.72
+  or 1.44 Hz, commensurate with the pilot visits, the screen solved from the pilot pairs is
+  useless (ε 2.1–6.4; leak +45 to +85 dB even with the leak projection) unless the jitter
+  spans the cycle. Fitting the harmonic on the pilot-free blocks and subtracting what it
+  leaves in the pair difference returns ε = 1.9e-2 in every cell (three frequencies, three
+  jitters, with and without drift), the value with no harmonic at all, and −54 dB of leak
+  with the projection. The frequency is taken as known.
+- **E2_calibration, rerun (`541c3d382b8b`).** The numbers of `69fb89ab6b81`; it no longer
+  lists `C3-eps-cal-p1`, which it had judged by a proxy (the leak against the source).
+
+**A wave simulation through a skull (E13 `7e980b49c0fd`; 2-D, fluid, synthetic layered skull)**
+
+`docs/fullwave_design.md`. A finite-difference Helmholtz solver (reciprocity 3e-15; phase
+velocity within 9.5e-4; the free-space Green's function, a Born inclusion and, at 50 µm, slab
+transmission within their bars; slab transmission at 100 µm misses its 1 % bar by 0.1–0.3 %)
+gives every element's field through a three-layer skull, and a per-element complex gain is
+fitted per patch of the ROI.
+
+- **The screen error grows in proportion to the patch**: 0.070 / 0.082 / 0.119 per mm for a
+  rough skull of 2.5 / 4 / 6.5 mm, 0.033–0.098 for a smooth one, 0.026–0.061 for a flat slab.
+  It crosses the 2e-2 the pilot loop delivers at **0.31 / 0.26 / under 0.2 mm** (rough), 0.63 /
+  0.39 / 0.21 mm (smooth) and 0.79 / 0.53 / 0.36 mm (slab), against a two-way width of 1.08 mm,
+  and the 1.9e-3 of C.3.3 below the smallest patch measured (0.2 mm) in every cell.
+- The flat slab's error is the plate's apparent depth and a position fit absorbs it (2e-2 at
+  2.5–3.4 mm); a random skull's is not absorbed by a free amplitude or position.
+- **Reverberation**: the second singular value of a point target's gated matrix is above 1.9e-3
+  of the first for every gate shorter than about 13 µs (9.5e-3 to 2.3e-2 at 2 µs, 1.4e-3 at
+  16 µs).
+- One screen per isoplanatic patch therefore holds over less than a third of a resolution cell
+  in this model. It is two-dimensional, has no shear waves, and its thickness variation and
+  roughness are assumptions: roughness carries 18–54 % of the error.
+
+**Size, volume scaling, clutter level, and the end-of-session check**
+
+- **What can be said about size (E9_width `615aecd4d5b9`).** The bound on a blob's width, with
+  position and complex amplitude unknown, at the blob's own 48.3 dB on axis: 11.7 µm for a
+  50 µm blob (23 %), 5.9 µm for 100 µm, 2.4 µm for 300 µm, 9 µm for 2 mm. At 36 dB a 50 µm
+  blob is not a size (96 %) and a 100 µm one barely (24 %). An edge's σ at 48.3 dB: 14.8 µm
+  at 50 µm (30 %), 7.6 µm at 100 µm. The bound falls as 1/ρ. I had expected widths below the
+  resolution to be unmeasurable; at these SNRs they are not.
+- **Volume-scaled amplitudes (E3_physical `dcdf7e0552b2`).** Incoherent scaling (implied γ
+  0.354): 4.21 / 5.92 / 6.00 levels at 48.3 / 62.8 / 72 dB; coherent (0.125): 2.12 / 3.00 /
+  4.00. These are the two ends of the range the ledger attaches to every γ-dependent claim.
+- **Clutter level (E3_clutter_level `6fd1a199693e`).** Without the leak projection the leak
+  follows the clutter rms one for one: at ε = 1.9e-3 and 48.3 dB the depth is 5.12 / 3.46 /
+  2.21 / 0.54 / 0.00 for 0.8 / 2.5 / 8 / 25 / 80 nm. With it the ladder is complete at every
+  level for ε = 1.9e-3; at ε = 1e-2 it holds up to 8 nm at 48.3 dB (0.9 false features per
+  seed at 80 nm) and at 72 dB already gives 1.4 false features per seed at 8 nm and 5.8 at
+  25 nm.
+- **End-of-session scorecard (`b6daabf621d4`)**: identical to `98ff90dca805` in all fifteen
+  cases after every merge. E0 on the merged tree (`d4d54069b325`): 458 tests pass.
+
+**The first independent data path: time-domain channel data (E11, E12)**
+
+`docs/measurement_chain.md` derives how a displacement becomes a change in a received echo; a
+time-domain full-matrix-capture synthesiser (`asterism.synth`, which imports nothing from
+`asterism.forward`) and a front end (`asterism.acquisition`) produce the Tx–Rx matrix the
+estimator then sees.
+
+- **Plumbing passes (E11 `b82013dc3e46`).** A static scatterer through synthesiser and front end
+  equals `Operator.K` to 1e-13 (tolerance 1e-9; 1e-6 through a range gate that holds the echo
+  centre by six pulse widths); a 12 nm axial shift equals the displacement kernel to 9e-10 of
+  the change; the two-way width through the channel path is 1083.8 µm (E1: 1083.8); a 6-level
+  centroid ladder through it peels in the same order in 24 of 24 seeds, positions within 5e-7
+  CRB of the direct path.
+- **A displaced scatterer is not `A·E(x)` (E12 `bcb8581cb3a5`).** The echo change is a derivative
+  kernel; the point template misses 1.06 / 2.78 / 4.63 % of it at 0 / 10 / 20 mm. At 48.3 dB
+  the residue peaks at 1.2 / 4.0 / 7.7 σ against the 5 σ gate: over the gate at 20 mm in every
+  seed, and from 60 / 50 / 44.5 dB upward at the three positions. With the displacement
+  template the residue is 2e-4 σ. The fitted position moves by under 0.08 CRB. What is fitted
+  is the displacement along the line of sight.
+- **Clutter carried by speckle is not removed by the null.** An 8 nm band-limited clutter
+  displacement of a uniform sheet is rejected by 41.8 dB (CI 41.1–42.6) by the existing null; of
+  diffuse scatterers by **1.24 dB (0.97–1.50)**. The product of a random reflectivity and a
+  smooth displacement is not band-limited in the matrix. For a fixed set of scatterers the
+  clutter still fills only 21 dimensions, but a different 21 for every set. A null built from
+  the measured rest-frame matrix as carrier removes 23.5 dB (22.1–24.9) by least squares and
+  9.7 dB by delay-and-sum; with the scatterers known 90.9 dB; learned from 42 other clutter
+  fields on the same scatterers 87.3 dB (86.4–88.2). Checked three ways: a second data path
+  (agreement to 8e-9 dB), the closed form for a white reflectivity (1.000, CI 0.88–1.12), and
+  counting (21 of 89 significant directions is 1.17 dB). Limits: scatterers on one line at the
+  focal depth; a noise-free rest frame and exact gains for the carrier nulls.
+- **A 12-bit converter** recovers a 12 nm shift undithered until the echo is under half a
+  step (72 dB of backoff), but its error does not average; with half a step of dither the
+  recovered gain is 1.000 / 1.000 / 0.999 / 0.987 at 0 / 24 / 48 / 72 dB of backoff.
+
+**Two lateral dimensions, stage 1: centroids on a 20 × 20 mm patch (E14 `fccf003cc6cc`)**
+
+- **`D1-null-cost-patch`: refuted at the tolerance fixed in advance.** The 2-D clutter null
+  (37 modes) costs a point source 0.376 dB averaged over the patch (CI 0.373–0.379 over 24
+  aperture draws; 0.88 dB on axis, 0.12–0.23 dB at the corners) against the quoted 0.238 ± 0.1.
+  The mode count alone gives 0.216–0.238. The cost is 1.7–1.8 times the mode-count formula
+  across k_c, falls with the patch size (0.57 / 0.48 / 0.38 / 0.33 / 0.32 dB at 10 / 15 / 20 /
+  30 / 40 mm) and with the element count (0.69 / 0.43 / 0.38 / 0.36 at 32 / 64 / 128 / 256).
+- **A level costs 6 dB in 2-D too**: a 5-level ladder reaches 1.50 / 2.38 / 3.50 / 4.25 levels
+  at 20 / 26 / 32 / 38 dB (8 seeds): 6.4 dB per level (CI 5.8–8.0).
+- A one-row grid behind a collinear aperture reproduces the 1-D harness bit for bit (K, the
+  null, the evidence map, the peel). Edges of finite length and depth are not built: they need
+  a definition of an edge in 2-D and of its SNR (`docs/two_d_design.md`).
+- In 2-D the clutter is 140 dB above the level-0 source in the raw matrix (68 dB in 1-D): it
+  is a density integrated over an area while a centroid is a strength. With an exact null that
+  costs round-off; with any calibration error it decides everything.
+
+**γ**
+
+- "Lefebvre" and "Blodgett" in the appendix are one paper (Sci. Rep. 14, 24756 (2024)). Its
+  deposit is the journal supplement: seven RMS-velocity maps of 91–95 pixels of 30 µm, every
+  pixel an average over a 0.5 mm disc. They cannot give the contrast decay per level
+  (`docs/gamma_data_search.md`); `metrics/gamma.py` (octave-band contrast, per-octave ratio,
+  refusal off a power law; recovers 2^-H within 0.6 % on synthetic fields) refuses all seven.
+  `measured_from_spectrum` stays null and every γ-dependent claim stays unresolved.
+- The appendix's 12 nm median is not in that paper (6.7 nm in its text, 8.03 nm in its table).
+- A spectrum gives an RMS ratio per octave. That is `scene.gamma` only for a space-filling
+  texture: one compact feature per level reads γ/√2 in a profile, and edges read 0.707
+  whatever their amplitudes. If the appendix's 0.5 is a local contrast ratio and a level halves
+  in one lateral dimension, `scene.gamma` is 0.25 and the measured 6 dB-per-level law gives
+  12.04 dB (an inference, not a measurement).
+
+**Questions only the owner of the claims can answer**
+
+1. In which data is the 8 nm clutter a smooth band-limited field: the raw echo-difference
+   matrix (true for a uniform reflector only), the same with the rest-frame echo as carrier, or
+   a displacement map formed after focusing? The null works only in the first; speckle makes it
+   the second or third.
+2. Is the clutter one field for the whole acquisition or new in every block? The ε_cal verdict
+   moves by 40 dB between the two.
+3. Is "12 nm at level ℓ" a strength, or a height over an extent that halves with the level?
+   The clutter-to-signal ratio (2,500 in amplitude in 1-D, 1e7 in 2-D) follows from the answer.
+4. Is the phase of a source's amplitude known? If it is, positions off axis are 7–15 dB more
+   precise than the harness reports.
+5. Is the displacement axial or a vector, and is the lock-in one-sided or symmetric?
+6. Is the null a model or learned from the data (D.1 says "adaptive")? A learned null survives
+   speckle (87 dB); the modelled one does not (1.2 dB).
+7. What is γ measured on: a spectrum (RMS ratio) or feature amplitudes (`scene.gamma`)?
+8. What is an edge in two dimensions, and what is its SNR?
+
+**Ledger now** (`python -m asterism.report.claims`)
+
+| claim | resolves to |
+| --- | --- |
+| `C1-w-patch`, `D2-helmet-2mhz-w` | refuted: 1,084 and 437 µm against 654 and 231 |
+| `C2-arfi-rho-pilot` | supported: 78.66 dB against 78.8 |
+| `C2-residue-removed` | refuted as stated; restored by pilot plus leak projection |
+| `C3-parity-zero-cost` | supported for real contrast and width (0.012 dB); 7–15 dB off axis for an unknown phase |
+| `C3-eps-cal-p1` | supported with the leak projection (0.07 µm); 33 µm without it |
+| `C3-octave-rate` | refuted at the assumed γ: 6.02 dB per level at four operating points |
+| `C4-centroid-precision` | refuted as a number: 0.88 µm on axis, 1.8–2.0 µm off |
+| `C4-discovery-floor`, three helmet floors | refuted at the assumed γ, finer than quoted (18 µm or less; 1.2 / 0.7 / 2.1 µm) |
+| `D1-null-cost-patch` | refuted: 0.376 dB against 0.238 ± 0.1 |
+| `E7-rank1`, `E7-phase-dilution`, `S5-false-feature-rate` | supported |
+| `S4-refit-gain` | no verdict: no depth gap to close |
+| `C4-boundary-precision` | not judged: needs an edge of finite length in two dimensions |
+| `E8-floor3-deformation` | an input, not a claim |
+
+Every γ-dependent row stays "unsupported (γ unmeasured)" in the ledger itself, with the runs
+that agree or disagree at the assumed γ named beside it.
+
+**Not done**
+
+- Edges of finite length and depth in two dimensions (`C4-boundary-precision`); a 2-D run with
+  a calibration error; a ladder peeled on displaced scatterers or on speckle; a volume of
+  scatterers; an estimator on full-wave data; self-calibration of a screen that varies across
+  the ROI; a real-amplitude (known-phase) fit; a physical amplitude convention for edges.
+- The two optimisations the profile points to, and the worker-scaling benchmark.
 
 ### Derived, not yet measured
 
