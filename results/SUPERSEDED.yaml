@@ -13,3 +13,6 @@ f960d844ead8: { by: 3abee1cd90ea, why: "E7: pre-0.3.0 fit; held-out test on a ma
 2602cda7a077: { by: d4d54069b325, why: "E0: the suite and the two E.7 numbers on the merged 0.4.0 tree" }
 69fb89ab6b81: { by: 541c3d382b8b, why: "E2_calibration: it listed C3-eps-cal-p1 on a proxy; E9_eps_floor judges that claim" }
 632276ffb484: { by: 5a3011a2256e, why: "E2_harmonic: rerun with the harmonic remedy, a second commensurate frequency and drift" }
+c83435116b61: { by: cc707c1a5d7d, why: "E10: the selfcal recipe did nothing in the five-pilot cells (it rescaled base gains a sampled field ignores); rerun with the fix, every other cell identical" }
+62a902982caf: { by: 3acbc7b85b4d, why: "E4: its only run (0.0.3) was made with split_guard true and the config resolves to false; rerun at 0.5.0, same numbers" }
+d4d54069b325: { by: e8f7a985f119, why: "E0: the suite and the two E.7 numbers on the 0.5.0 tree" }
