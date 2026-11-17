@@ -16,7 +16,7 @@ from asterism.calibration.residual import model_residue
 from asterism.calibration.selfcal import _scaled, selfcal_on_clutter
 from asterism.forward.clutter import sample_field
 from asterism.forward.primitives import Centroid
-from asterism.forward.skull import sample_smooth_screen
+from asterism.forward.skull import GainField, sample_smooth_screen
 from asterism.units import Q_
 from experiments.ladder import run_seed
 from experiments.registry import resolve_config
@@ -112,6 +112,26 @@ def test_a_field_screen_is_corrected_through_its_base_gains():
         assert np.allclose(s_tx, g_tx * (1 + e_tx)) and np.allclose(s_rx, g_rx * (1 + e_rx))
     flat = _scaled(make_operator(n=16), e_tx, e_rx)
     assert np.allclose(flat.gains.at(0.0)[0], make_operator(n=16).gain_tx * (1 + e_tx))
+
+
+def test_a_screen_interpolated_from_pilots_is_corrected_through_its_samples(data):
+    """A field built from pilot samples (GainField.from_samples) IS the splines through them and
+    ignores its base gains, so the correction has to scale the samples. Up to 0.4.0 it scaled the
+    base gains: after several pilots the self-calibration did nothing, silently (E10
+    c83435116b61: eps_cal_used equals eps_cal_pilot in every five-pilot cell of the selfcal
+    recipe). Five equal pilots are one screen and must end where one screen ends."""
+    op, _, Y, _, _ = data
+    wrong = off_by(op, 0.02, 4)
+    x_p = [-24000.0, -12000.0, 0.0, 12000.0, 24000.0]
+    sampled = op.with_gains(GainField.from_samples(x_p, np.tile(wrong.gain_tx, (5, 1)), np.tile(wrong.gain_rx, (5, 1))))
+    e_tx, e_rx = 0.01 * np.arange(64), -0.02j * np.ones(64)
+    s_tx, s_rx = _scaled(sampled, e_tx, e_rx).gains.at(7000.0)
+    assert np.allclose(s_tx, wrong.gain_tx * (1 + e_tx)) and np.allclose(s_rx, wrong.gain_rx * (1 + e_rx))
+    flat = selfcal_on_clutter(Y, wrong, KC, KMAX, iterations=3)
+    sc = selfcal_on_clutter(Y, sampled, KC, KMAX, iterations=3)
+    assert sc.leak_rel[-1] < 0.2 * sc.leak_rel[0]
+    assert sc.leak_rel[-1] == pytest.approx(flat.leak_rel[-1], rel=1e-6)
+    assert model_residue(sc.operator, op, X0) == pytest.approx(model_residue(flat.operator, op, X0), rel=1e-6)
 
 
 def small_ladder(**estimator) -> dict:

@@ -73,11 +73,16 @@ class SelfCal:
 
 
 def _scaled(operator, e_tx: np.ndarray, e_rx: np.ndarray):
-    """``operator`` with its gains multiplied by (1 + e): the base gains of a field, or the
-    constant screen."""
+    """``operator`` with its gains multiplied by (1 + e) per element: the base gains of a mode
+    field or of the constant screen, and the samples of a field interpolated from pilots. That
+    last field is the splines through its samples and ignores its base gains, so scaling the base
+    alone changed nothing (the defect up to 0.4.0; E10 c83435116b61, five-pilot cells)."""
     g = operator.gains
     if g is None:
         return operator.with_gains(1.0 + e_tx, 1.0 + e_rx)
+    if g.samples is not None:
+        x_p, g_tx_p, g_rx_p = g.samples
+        return operator.with_gains(type(g).from_samples(x_p, g_tx_p * (1.0 + e_tx)[None, :], g_rx_p * (1.0 + e_rx)[None, :]))
     return operator.with_gains(dataclasses.replace(g, base_tx=g.base_tx * (1.0 + e_tx), base_rx=g.base_rx * (1.0 + e_rx)))
 
 

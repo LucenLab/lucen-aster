@@ -9,6 +9,24 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 
 ## State of evidence (updated 2026-11-17, second session; steps 1–6 built; E0–E14 run; estimator 0.4.0)
 
+### Corrections found by a design review (2026-11-17, third session)
+
+- **The self-calibration recipe was never applied to a screen interpolated from several
+  pilots.** `calibration.selfcal._scaled` rescaled the base gains of the estimator's
+  `GainField`; a field built by `GainField.from_samples` is the splines through its samples and
+  ignores them. In E10 `c83435116b61` the `selfcal` recipe therefore changed nothing in every
+  five-pilot cell (`eps_cal_used` equals `eps_cal_pilot`: 0.0722 and 0.0227 on the flat screen,
+  0.0807 and 0.0403 on the varying one). "No recipe recovers" was tested there for the pilot
+  alone and for the leak projection, not for the self-calibration. What stands as measured: with
+  ONE pilot on a screen that truly varies, the self-calibration did act (0.196 → 0.172) and one
+  gain per element cannot hold a field. Fixed in 0.5.0 (the correction scales the samples;
+  `tests/test_selfcal.py`); E10 is rerun and `c83435116b61` is listed in
+  `results/SUPERSEDED.yaml`.
+- **`E4_gamma_sensitivity` has no run that matches its config.** Its only run (`62a902982caf`,
+  asterism 0.0.3) was made with `estimator.split_guard: true`; the config has resolved to
+  `false` since the default changed. Found by `tests/test_run.py`, which now holds every key of
+  a run from 0.4.0 on fixed; E4 is rerun at 0.5.0.
+
 ### Corrections found on re-reading the results (2026-11-17, second session)
 
 Statements further down that were wrong. The runs that replace them are under "Measured at
@@ -447,7 +465,9 @@ measurements, not bounds. The three claims read "refuted at the assumed γ" in t
   (0.12 false), 3.88 at 60 s (0.88 false). Pilot, self-calibration and one leak step: **5.75
   and 4.25, the depths the true screen gives on the same data** (0.19 and 0.06 false, as the
   oracle), with the screen error brought to 2.1e-3 and 5.3e-3.
-- **It fails as soon as the screen error varies with position.** Five pilots across the ROI
+- *[Half tested, see Corrections (third session): in the five-pilot cells the self-calibration
+  recipe did nothing, so only the pilot alone and the leak projection were tested there.]*
+  **It fails as soon as the screen error varies with position.** Five pilots across the ROI
   joined by interpolation, on the same flat screen: each patch's solve carries its own noise,
   the estimated screen varies by 2–3e-2 from patch to patch, and no recipe recovers (0.2–0.6
   levels, 11 false features). A screen that truly varies across the ROI (two modes, 10 %):
