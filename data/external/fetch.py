@@ -172,8 +172,28 @@ def extract(workbook: Path, dest: Path) -> dict:
             }
             print(f"wrote  {name}.npy {a.shape} [{unit}] {condition}"
                   + (f"; {len(odd)} text cell(s): {odd}" if odd else ""))
+        manifest["fig5_total_displacement_nm"] = displacements(z)
     (dest / "maps.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest
+
+
+def displacements(z: zipfile.ZipFile) -> dict:
+    """{paradigm: {n, median, mean, q25, q75}} of sheet Fig5 (total displacement per event, nm):
+    the table behind the article's "median of 6.7 nm with wS1 activation" and the appendix's
+    "12 nm is the median". Printed so the three numbers can be set side by side."""
+    values, labels = read_range(z, "Fig5", "A2:B4554")
+    groups: dict = {}
+    for cell, text in labels:
+        v = values[_cell(cell)[0] - 2, 1]
+        if np.isfinite(v):
+            groups.setdefault(text, []).append(float(v))
+    out = {}
+    for name, v in groups.items():
+        q25, med, q75 = (float(q) for q in np.percentile(v, [25, 50, 75]))
+        out[name] = {"n": len(v), "median": med, "mean": float(np.mean(v)), "q25": q25, "q75": q75}
+        print(f"Fig5   {name}: n = {len(v)}, median {med:.2f} nm, mean {np.mean(v):.2f} nm, "
+              f"quartiles {q25:.2f}-{q75:.2f} nm")
+    return out
 
 
 def main(argv: list | None = None) -> int:
