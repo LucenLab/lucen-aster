@@ -34,21 +34,25 @@ Per-stub checklist and measured findings: [`docs/PLAN.md`](docs/PLAN.md).
 1. `units`, `constants`, `geometry`, `forward/steering`, `forward/psf`, E0, E1 -- **done**.
 2. `forward/{clutter,skull,noise,motion,operator,primitives}`, `estimator/{whiten,detect,fit}` -- one correct peel -- **done** (notebook 02 runs end to end).
 3. `estimator/peel`, `metrics/{depth,discovery}`, `experiments/{forward_data,ladder,sweep}`, E3, E4 -- **done**; first measurement in `docs/PLAN.md`.
-4. `calibration/*`, `experiments/blocks`, E2; `estimator/{whiten.extend_with_leak,refit,split_guard}`, `skull.GainField`, E5, E8 -- **built** (version 0.1.0, fixes in 0.1.1); sweeps in progress, findings in `docs/PLAN.md`.
-5. `validate/*`, `estimator/decode.basis_from_features`, E6, E7 -- stubs (`decode` itself is real).
-6. `report/{tables,figures}`, `metrics/precision.precision_table` -- stubs; the claim ledger is real.
+4. `calibration/*`, `experiments/blocks`, E2; `estimator/{whiten.extend_with_leak,refit,split_guard}`, `skull.GainField`, E5, E8 -- **done** (0.1.0, fixes in 0.1.1); sweeps run, findings in `docs/PLAN.md`.
+5. `validate/*`, `estimator/decode.basis_from_features`, E6, E7 -- **done** (0.2.0).
+6. `report/{tables,figures}`, `metrics/precision.precision_table` -- **done**.
 
 ## Reproduce
 
     python -m venv .venv && .venv/Scripts/activate      # or source .venv/bin/activate
     pip install -e ".[dev]"
-    pytest                                               # real tests pass, stubs xfail
+    pytest                                               # 180 tests, about 40 s
     python experiments/run.py configs/experiments/E1_psf_metrology.yaml
     python experiments/run.py configs/experiments/E3_depth_vs_snr.yaml --sweep
 
 Every run writes to `results/<config-hash>/` and refuses to overwrite an existing
-hash (invariant 10). `python -m asterism.report.tables` regenerates every appendix
+hash (invariant 10). Sweeps take `--workers N` (one task per seed; results do not depend
+on N). `python -m asterism.report.tables` regenerates every appendix
 table from those directories; a table with no run behind it prints `unsupported`.
+`python -m asterism.report.figures` writes the five figures to `results/figures/`, and
+`python -m asterism.report.claims` prints the claim ledger. `requirements-lock.txt` is the
+exact environment of the machine the step 4-6 sweeps ran on.
 
 ## Conventions that bite
 

@@ -7,7 +7,7 @@ commit. The evidence section records what the harness has measured, whatever it 
 Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 [`ASTER_Appendix_C.pdf`](ASTER_Appendix_C.pdf) (claims under test).
 
-## State of evidence (updated 2026-09-17; first pass — steps 1–3 — complete)
+## State of evidence (updated 2026-11-17; steps 1–6 built, every experiment E0–E8 run)
 
 ### Measured by the harness
 
@@ -100,6 +100,93 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
   amplitude 1.6e12, it poisoned the nulled space) — such nodes are now masked; and a
   source's own cross-kind offset peaks counted as isolation rivals — rivals are now
   same-kind only, and an unresolved best peak stops the peel until the split guard exists.
+
+### Measured on 2026-11-17 — steps 4–6 (asterism 0.1.1 and 0.2.0)
+
+Run on a 32-core Linux machine, every run from a clean commit with BLAS pinned to one
+thread (`env.txt`). Hashes in backticks are `results/<hash>/`.
+
+- **Refit removes the residue ghosts; it adds no depth at 128 elements (E5_algorithm_variants,
+  `12584a0bd895`: 48 cells, 24 seeds).** At 128 elements greedy, refit and the oracle all
+  reach 6.00 of 6 levels from 60 dB up (5.92 at 48 dB): there is no greedy-to-oracle gap for
+  the refit to close, so `S4-refit-gain` (7 → 9 at 72 dB) gets no measured value from this
+  run — the 6-level ladder saturates. What the refit changes is the false features: with the
+  guard on, greedy accepts 1.67 / 3.83 / 5.67 per seed at 60 / 72 / 84 dB (from 72 dB every
+  seed re-detects its own residue) and the refit accepts none. The step-4 one-seed smoke is
+  confirmed. At 32 elements greedy stalls at 5.3–5.7 levels and the refit closes 80–100 % of
+  the gap (0.21–0.67 levels).
+- **Mixed kinds: the ceiling is not algorithmic (E5_mixed, `0a9926c4b66b`: 9 cells, 24
+  seeds).** ℓ = 2.2–2.5 for greedy and refit and 1.8–2.5 for the oracle, which is given the
+  true positions, at 48 / 60 / 72 dB: knowing where the primitives are does not lift the
+  plateau. The body records `S4-refit-gain` as refuted here (share 0 of a 0.12-level gap at
+  72 dB); that verdict rests on a gap inside the seed scatter (sd 1.6–2.0 levels) and reads
+  better as "no gap to close", as on the patch.
+- **Helmet, 12 levels (E5_helmet_deep, `cb0f68686fdd`: 15 cells, 24 seeds, 256 elements).**
+  Greedy peaks at 10.6 levels at 84 dB and then falls (9.2 at 90 dB, 8.0 at 96 dB) with
+  2.3–2.9 false features per seed; refit equals the oracle at every ρ: 8.0 / 10.1 / 12.0 /
+  12.0 / 12.0 levels at 60 / 72 / 84 / 90 / 96 dB, no false features. Judges no claim.
+- **The accepted-gain projection is not needed where the refit works and does not help where
+  it is needed (E5_schur, `919acce1b938`: 12 cells, 8 seeds, 128 elements, 84 dB; supersedes
+  `9fa299c355f1`, whose greedy cells ran the refit).** At ε = 1.9e-3 greedy accepts 5.25
+  false features per seed; either the refit (0.33 µm mean error) or the projection (4.79 µm,
+  null grown to 2,029 columns) removes them all. At ε = 1e-2 nothing does: 5.9 (greedy),
+  6.0 (refit), 5.0 (either, with the projection, null 3,457 columns) per seed. The oracle
+  never enters the peel, so the projection axis does not apply to it (`projection_applies`).
+- **Leak projection removes the ε_cal plateau (E3_leak, `6d409f420a5f`: 33 cells, 24
+  seeds).** With two iterations the ladder reaches 6.0 levels from 54 dB at ε = 1.9e-3 and
+  at 1e-2 (without it: ℓ ≈ 1.5–3.1 and ≈ 0.2), at 5.73 dB/level (CI 5.14–6.13) against 5.97
+  (5.30–6.50) at ε = 0, where it tops out at 5.88. The E3 body judges no ε claim;
+  `C3-eps-cal-p1` is E2's.
+- **Calibration (E2_calibration, `69fb89ab6b81`: 72 cells, 16 seeds; supersedes
+  `6769e396713d`, which judged the schedule at its 3 s cell).** `C2-arfi-rho-pilot`
+  supported: 78.66 dB against 78.8. `C3-eps-cal-p1` supported: at ε = 1.9e-3 with no pilot
+  the clutter leak sits 13.3 dB below the level-0 source (CI −14.3 to −12.3).
+  `C2-residue-removed` refuted as stated: the pilot alone leaves ε = 1.9e-2 at 600 s and a
+  residue 43.8 dB above the noise-only map (leak 2.5 dB above the source). Pilot + leak
+  projection restores √N: deviation 0.0 dB at 600 s (0.6 dB at 100 s), leak −56.6 dB; a
+  drift of 1e-2 costs it 4 dB (−52.8 dB).
+- **A commensurate harmonic defeats the pilot unless the jitter spans its cycle
+  (E2_harmonic, `632276ffb484`: 12 cells, 16 seeds, 600 s).** At 0.72 Hz with jitter 0 / 0.1
+  the solve fails (ε ≈ 2.1 / 2.6; leak +58 / +65 dB, still +45 / +54 dB with the leak
+  projection). Jitter 0.5: ε = 0.062, leak −31.9 dB with the projection. At 1.0 Hz (not
+  commensurate) jitter only hurts: −48.0 / −30.4 / −21.3 dB at jitter 0 / 0.1 / 0.5. The
+  step-4 prediction holds.
+- **Separation violation, fenced (E8, `97d3e0a73b50`: 16 cells, 24 seeds).** With refit and
+  guard, ladders at 6 / 3 / 2 / 1 w separation reach 5.92–6.00 levels at 48.3 dB and 6.00 at
+  62.8 dB, false-feature rate ≤ 0.01, bias under 4 µm. `stop` and `suppress` give identical
+  rows: the guard never rejects.
+- **False alarms (E6, `f074681c0d3e`: 7 gates, 200 empty scenes each).**
+  `S5-false-feature-rate` supported: 0 features in 200 scenes at the 14 dB gate (95 % upper
+  bound 0.018 per scene). 0.405 per scene at 8 dB, 0.010 at 10 dB, none from 12 dB; the
+  noise-only map peaks at 7.4 dB on average and 11.0 dB at worst, 3 dB under the gate.
+- **End to end (E7, `f960d844ead8`: 24 seeds, mixed kinds, 48.3 dB, deformation 0 / 0.7 /
+  7 µm).** The map holds 3.83 features per seed, 2.75 of them true; 3.04 survive all three
+  validations and 0.54 of those are false (further than w/10 from any truth). Pass rates:
+  held-out 1.00, bootstrap 0.97, remount 0.80 — the held-out test rejects nothing. Decoder
+  accuracy on held-out remounts at 6 dB per decision: 0.875 (CI 0.833–0.918); by level
+  1.00 / 0.90 / 0.89 / 0.67 / 0.67 / 0.55. Within one acquisition the deformation adds
+  0.08 µm of position error at 0.7 µm and 0.78 µm at 7 µm (CI 0–1.39): the p = 1 immunity
+  holds to about a tenth. Between mounts it adds 0.57 µm (CI 0–1.87) and 8.31 µm (CI
+  1.75–12.92): `E8-floor3-deformation` supported, on a 24 µm baseline scatter that makes
+  the interval wide.
+- **Tables (`python -m asterism.report.tables`).** C.4 at 48 dB, measured against the
+  appendix: level-0 centroid 6.21 µm RMS (CRB 1.92; quoted 1.57 for an isolated source),
+  edges 42.5 µm RMS (n = 11; quoted 0.32 for a 10 mm border), floor 18 µm at γ 0.5 (quoted
+  41 at ℓ = 4). No helmet floor in D.2 is supported: there is no E3 run at a helmet
+  operating point.
+- **Ledger after these runs:** supported — `C1-w-patch`, `D2-helmet-2mhz-w`,
+  `C2-arfi-rho-pilot`, `C3-eps-cal-p1`, `E8-floor3-deformation`, `S5-false-feature-rate`;
+  refuted — `C2-residue-removed`, `S4-refit-gain` (see the caveat above), and
+  `C3-octave-rate` at the assumed γ; the rest unsupported (γ unmeasured, or no body judges
+  them: `C3-parity-zero-cost`, `C4-*`, `D1-null-cost-patch`, `E7-*`).
+- **Harness defects found by these runs and fixed (0.1.1 unless noted):** the sweep pool
+  forked on Linux, so the one-thread BLAS pin never reached the workers (now spawned, one
+  task per seed); `run.py` pinned BLAS after numpy had loaded; E5_schur's greedy cells
+  inherited `refit: true`; `residue_redetection_rate` could not be non-zero under the
+  suppress policy; E3 / E5 bodies judged claims their config did not list; a child config
+  inherited its parent's sweep axes (E2_harmonic was 216 cells for 12); `env.txt` called
+  every run dirty because of its own results directory; E2 judged the 600 s schedule figure
+  at its 3 s cell (0.2.0).
 
 ### Derived, not yet measured
 
@@ -194,7 +281,7 @@ Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 - [x] Full E3 (`d75fc1a3963c`) and E4 (`62a902982caf`) runs recorded in the evidence section;
       `45d13ed8d43c` is the mixed-kind E4 kept as evidence of the mixed-kind plateau
 
-### Step 4 — refit, split guard, leak projection, smooth screen, calibration (in progress; commit `8bf2ccf`)
+### Step 4 — refit, split guard, leak projection, smooth screen, calibration (done; runs at 0.1.1)
 
 Design review (measured, 128 elements, level 0 at 72 dB): the "Schur complement on the
 operator nuisance" belongs on the clutter side — extending the null with the data's own
@@ -222,9 +309,11 @@ the differenced pilot's doubled noise and a log-normal screen).
 - [x] Peel wiring: rejection policies, rival trigger, `project_accepted_gains` hook
 - [x] E5 (patch, helmet-deep, schur) and E8 bodies + configs; oracle variant = `joint_refit` from truth
 - [x] Tests: `test_leak_projection`, `test_smooth_screen`, `test_refit`, `test_split_guard`; 129 passed
-- [ ] One-seed smoke at 72 dB, guard on: greedy finds all 6 levels then accepts 6 false features from
+- [x] One-seed smoke at 72 dB, guard on: greedy finds all 6 levels then accepts 6 false features from
       its own residue (12 peels, ell_max); refit: 6 peels, stop at the gate, every error ≤ 2.9 CRB,
       numerically identical to the oracle. To be confirmed by E5.
+      Confirmed by `12584a0bd895` (24 seeds, guard on, 72 dB): greedy 6.00 levels and 3.83 false
+      features per seed; refit 6.00 levels, none, every seed stopping at the gate.
 - [x] Calibration: `arfi.schedule` (C.2 table within 0.7 dB from the 8 nm floor; the optimum
       emerges) / `inject`; `blocks.PairModel` — N blocks in closed form (no bundling: a block
       mean is the static matrix times the mean screen factor, one (M,n)@(n,Q) product; AR(1)
@@ -242,22 +331,46 @@ the differenced pilot's doubled noise and a log-normal screen).
       visit spacing is ±36° of a 0.72 Hz cycle and scales the differencing residue by only
       sin(0.63)/0.63 = 0.94; ±50 % spans the cycle and the residue averages as 1/√n (test).
       `calibration.arfi.jitter` stays 0.1 in `base.yaml`; E2_harmonic sweeps it.
-- [ ] Runs: E3_leak (18/33 cells in staging, resumes), E5 patch (48 cells), E5 helmet-deep (15),
-      E5 schur (12), E8 (16), E2 (72), E2_harmonic (12), then E5_mixed (9) — chained on this laptop with
-      `--affinity 0-7` (the four P-cores; workers inherit the mask, recorded in env.txt) and
-      five workers: the machine has 8 GB of RAM and a leak-projection worker peaks near
-      0.8 GB (eight workers plus E2 on the E-cores ran out of memory)
-- [ ] Findings recorded here; ledger rows C2-*, C3-eps-cal-p1, S4-refit-gain resolved
+- [x] Runs (2026-11-17, 32 cores, one task per seed, 30 s to 9 min each): E5 patch `12584a0bd895`,
+      E5 mixed `0a9926c4b66b`, E8 `97d3e0a73b50`, E3_leak `6d409f420a5f`, E2_harmonic `632276ffb484`,
+      E5 helmet-deep `cb0f68686fdd`, E5 schur `919acce1b938` (128 elements; supersedes `9fa299c355f1`),
+      E2 `69fb89ab6b81` (0.2.0; supersedes `6769e396713d`). The partial laptop staging was not reused.
+- [x] Findings recorded above; ledger: `C2-arfi-rho-pilot` and `C3-eps-cal-p1` supported,
+      `C2-residue-removed` refuted, `S4-refit-gain` refuted by E5_mixed on a 0.12-level gap (no
+      gap at all on the patch).
 
-### Step 5 — validation, decode (planned)
+### Step 5 — validation, decode (done; version 0.2.0)
 
-- [ ] `validate/heldout.py`, `bootstrap.py`, `remount.py`, `falsealarm.py`
-- [ ] `estimator/decode.py::basis_from_features`
-- [ ] E6, E7 bodies
+- [x] `validate/heldout.py`, `bootstrap.py`, `remount.py`, `falsealarm.py`
+- [x] `estimator/decode.py::basis_from_features` (the refit's template, one definition)
+- [x] E6, E7 bodies (`experiments/e7_seed.py`); `forward_data.assemble` takes a fixed scene on a
+      fresh mount and non-rigid deformation, drawn after everything else (existing runs
+      bitwise unchanged: 14 of 14 seeds re-checked). Tests: `test_validate`; 166 passed.
+- [x] Runs: E6 `f074681c0d3e`, E7 `f960d844ead8`.
 
-### Step 6 — reporting (planned)
+Definitions chosen where the appendix says only "predict held-out physical channels;
+null-calibrated bootstrap; remount test" (Algorithm 1 line 10) — each is a harness decision:
 
-- [ ] `report/tables.py` (4 tables), `report/figures.py` (5 figures), `metrics/precision.py::precision_table`
+- Held-out channels are receive elements (a tenth of them); the clutter null is re-derived on
+  each subset; a feature passes if dropping it worsens the held-out prediction. E7 shows this
+  rejects nothing at 48 dB.
+- A bootstrap resample is Y plus a fresh noise draw (the gate is told √2 σ, so it is 3 dB
+  harder), and each feature is re-detected conditionally on the rest of the map — one
+  evidence map, not a 25 s re-peel — passing if the evidence within w/10 of it clears the
+  gate and is within 1 dB of the strongest within 3 w. Threshold: max(0.5, null rate + 3 se).
+- A remount is a fresh screen, clutter and noise for the same scene; a feature passes if it is
+  found within w/10 on a majority of `validate.n_remounts` mounts.
+- Decoding uses `n_remounts` further mounts; each true validated feature is driven with a
+  random sign at `decode.snr_db` for the level-0 primitive, and accuracy is sign agreement.
+- Deformation: zero-mean within the acquisition (32 de-meaned blocks stand in for 30,000),
+  static per mount between mounts, correlation length 1 mm. `E8-floor3-deformation` is judged
+  on the between-mount excess over the 0 µm baseline, which is close to what was put in: it
+  shows the map inherits the deformation, not that 7 µm is the right number.
+
+### Step 6 — reporting (done)
+
+- [x] `report/tables.py` (4 tables), `report/figures.py` (5 figures), `metrics/precision.py::precision_table`.
+      Tests: `test_report`; 180 passed. Figures are written to `results/figures/` (not committed).
 
 ## Verification for the first pass (steps 2–3)
 
