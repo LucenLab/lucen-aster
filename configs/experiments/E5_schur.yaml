@@ -12,7 +12,7 @@ experiment: E5
 question: Does projecting accepted sources' gain directions remove the model-mismatch residue?
 array: { n_elements: 128 }
 scene: { kinds: [centroid], gamma: 0.5 }
-estimator: { leak_projection: 2, refit: true, split_guard: true, on_reject: suppress }
+estimator: { leak_projection: 2, split_guard: true, on_reject: suppress }   # refit comes from the variant axis
 sweep:
   estimator.variant: [greedy, refit, oracle_position]
   estimator.project_accepted_gains: [false, true]

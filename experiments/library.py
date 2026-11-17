@@ -88,6 +88,14 @@ def _claim(quoted: float, measured: float, ci: list, note: str = "") -> dict:
     return {"quoted": quoted, "measured": measured, "ci95": ci, "agrees": agrees, "note": note}
 
 
+def _listed(claims: dict, cfg: dict) -> dict:
+    """A run judges only the claims its config lists under ``supports`` (E3_leak must not
+    re-judge C3-octave-rate, E5_helmet_deep must not resolve S4-refit-gain, E2_harmonic has
+    no no_pilot arm): everything else a body can compute is dropped here."""
+    listed = set(cfg.get("supports", []) or [])
+    return {k: v for k, v in claims.items() if k in listed}
+
+
 def e_ladder_sweep(cfg, outdir: Path, rng, *, floors: bool = False) -> dict:
     """Shared body of E3 and E4: sweep the ladder, fit the octave rate per group, judge claims."""
     from experiments.sweep import run_sweep
@@ -135,6 +143,7 @@ def e_ladder_sweep(cfg, outdir: Path, rng, *, floors: bool = False) -> dict:
         passed = bool(groups) and all(np.all(np.isfinite(g["instrument_floor_um_measured"])) for g in groups)
     else:
         passed = any(np.isfinite(g["db_per_level"]) for g in groups)
+    claims = _listed(claims, cfg)
     return {
         "passed": passed,
         "groups": groups,
@@ -143,7 +152,7 @@ def e_ladder_sweep(cfg, outdir: Path, rng, *, floors: bool = False) -> dict:
         "refutes": [cid for cid, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
         "violation_allowed": bool(cfg["scene"].get("allow_violation", False)),
         "sweep": {k: v for k, v in sweep.items() if k != "cells"},
-        "split_guard": "not built (step 4)",
+        "split_guard": bool(cfg["estimator"].get("split_guard", False)),
     }
 
 
@@ -174,12 +183,43 @@ def _per_level_errors(records: list) -> dict:
             "error_over_crb": {lv: float(np.mean(v)) for lv, v in sorted(ratio.items())}}
 
 
+RESIDUE_STOPS = ("residue", "split_guard: residue", "not isolated")
+PROJECTION_AXIS = "estimator.project_accepted_gains"
+
+
+def _residue_stats(records: list) -> dict:
+    """How often the peel re-detected its own residue, from per-seed records.
+
+    A seed counts if it accepted at least one false feature (a peel further than w/10 from
+    every truth -- which also counts a badly located true source), if the guard rejected a
+    candidate as ``residue``, or if the run stopped on a residue rule (guard off, or
+    on_reject: stop). The stop reason alone misses the suppress policy, where a rejected
+    candidate is masked and an accepted ghost is simply one more peel."""
+    false = [int(r["n_false_features"]) for r in records]
+    rejected = [sum(1 for v in r.get("guard_verdicts", []) if not v["accept"] and v["reason"] == "residue")
+                for r in records]
+    stopped = [str(r["stop_reason"]).startswith(RESIDUE_STOPS) for r in records]
+    excess = [int(r["n_peeled"]) - int(r["ell_realised"]) for r in records]
+    if not records:
+        return {"residue_redetection_rate": float("nan"), "false_features_per_seed": float("nan"),
+                "excess_peels_per_seed": float("nan"), "guard_residue_rejections_per_seed": float("nan")}
+    return {"residue_redetection_rate": float(np.mean([f > 0 or j > 0 or s for f, j, s in zip(false, rejected, stopped)])),
+            "false_features_per_seed": float(np.mean(false)),
+            "excess_peels_per_seed": float(np.mean(excess)),
+            "guard_residue_rejections_per_seed": float(np.mean(rejected))}
+
+
 def e5_algorithm_variants(cfg, outdir: Path, rng) -> dict:
     """Greedy vs refit vs oracle-position: is the ceiling algorithmic or physical?"""
     from experiments.sweep import run_sweep
 
     if VARIANT_AXIS not in cfg.get("sweep", {}):
         raise ValueError("E5 needs estimator.variant in the sweep")
+    if cfg["estimator"].get("refit", False):
+        # ladder.peel_config: refit = estimator.refit or variant == "refit" -- with the base
+        # flag on, the greedy cells would run the refit too and the comparison would be empty
+        raise ValueError(f"{cfg.get('name')}: estimator.refit must be false when estimator.variant is swept "
+                         "(the refit variant turns it on)")
     sweep = run_sweep(cfg, outdir, n_workers=int(cfg.get("_workers", cfg["run"].get("n_workers", 1))))
     groups: dict = {}
     for c in sweep["cells"]:
@@ -196,7 +236,11 @@ def e5_algorithm_variants(cfg, outdir: Path, rng) -> dict:
                 "hash": c["hash"],
                 "ell_mean": c["summary"]["ell_realised_mean"],
                 "ell_sd": c["summary"]["ell_realised_sd"],
-                "residue_redetection_rate": float(np.mean([s.startswith(("residue", "split_guard: residue", "not isolated")) for s in stops])),
+                **_residue_stats(recs),
+                # the oracle branch never enters the peel, so the accepted-gain projection
+                # cannot apply to it: its cells are identical along that axis
+                "projection_applies": bool(axes.get(PROJECTION_AXIS, cfg["estimator"].get("project_accepted_gains", False))
+                                           and variant != "oracle_position"),
                 "stop_reasons": {s: stops.count(s) for s in set(stops)},
                 "per_level": _per_level_errors(recs),
                 "llr": [v["llr"] for r in recs for v in r.get("guard_verdicts", []) if v["llr"] is not None],
@@ -219,7 +263,8 @@ def e5_algorithm_variants(cfg, outdir: Path, rng) -> dict:
         out.append(g)
     # S4: "refit recovers most of the gap" judged at the cell nearest 72 dB, 128 elements, guard on
     cands = [g for g in out if abs(float(g["axes"].get("noise.rho_agg_db", 0)) - 72) < 3
-             and int(g["axes"].get("array.n_elements", 128)) == 128 and "share_of_gap_closed_by_refit" in g]
+             and int(g["axes"].get("array.n_elements", cfg["array"]["n_elements"])) == 128
+             and "share_of_gap_closed_by_refit" in g]
     if cands:
         g = sorted(cands, key=lambda g: not bool(g["axes"].get("estimator.split_guard", False)))[0]
         share = g["share_of_gap_closed_by_refit"]
@@ -227,6 +272,7 @@ def e5_algorithm_variants(cfg, outdir: Path, rng) -> dict:
                                   "agrees": bool(np.isfinite(share) and share >= 0.5),
                                   "note": "measured value is the share of the greedy-to-oracle gap closed by refit at 72 dB; "
                                           f"cause: {g.get('named_cause', '')}"}
+    claims = _listed(claims, cfg)
     return {"passed": bool(out), "groups": out, "claims": claims,
             "supports": [k for k, c in claims.items() if c["agrees"]],
             "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
@@ -315,9 +361,9 @@ def e2_calibration(cfg, outdir: Path, rng) -> dict:
                                    "note": f"eps_cal {rec0['eps_cal_config']:g} screen, no pilot, {g['integration_s'][-1]:g} s: "
                                            "measured = clutter leak through the null relative to the level-0 signal (dB); "
                                            "supported only if the leak sits below the source"}
-    # a run judges only the claims its config lists (E2_harmonic has no no_pilot arm and its
-    # pilot cells carry a harmonic: they must not resolve C2-residue-removed)
-    claims = {k: v for k, v in claims.items() if k in set(cfg.get("supports", []))}
+    # E2_harmonic has no no_pilot arm and its pilot cells carry a harmonic: they must not
+    # resolve C2-residue-removed
+    claims = _listed(claims, cfg)
     return {"passed": bool(out), "groups": out, "claims": claims,
             "supports": [k for k, c in claims.items() if c["agrees"]],
             "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
