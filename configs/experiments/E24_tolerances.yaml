@@ -1,0 +1,67 @@
+# E24 -- How well must each hardware property be known?
+# One property of the estimator's operator wrong at a time, everything else exact: the truth is the
+# nominal hardware through a transfer (forward/transfer.py), the estimator keeps the nominal one.
+#   mismatch.family     sound_speed (dc/c) | frequency (df/f) | focal_depth (um) | position_lateral,
+#                       position_axial (um rms, per element) | element_width (wavelengths; the model has
+#                       cos(theta) only) | attenuation (dB/cm, one way, unmodelled)
+#   mismatch.step       seven values log-spaced over a factor 100 (mismatch.span) about mismatch.centre
+#   mismatch.calibrate  none | pilot: ONE per-element screen fitted to a noise-free pilot on axis
+#                       (calibration/solve.py::solve_gains): what a pilot can do about a hardware error
+#   estimator.null      model (the modelled null on the estimator's operator) | truth (the ideal of a
+#                       null learned from the data)
+# The centres are first-order estimates, FIXED BEFORE THE RUN, of the value that leaves a nulled
+# template residue eps_r = 3.8e-2 at 48.3 dB under a data-given null. From the brief of the track:
+# sound speed 5e-3, element position 20 um lateral and 107 um axial (after one screen), element width
+# half a wavelength, attenuation 1.6 dB/cm. Derived here from the sound-speed figure, for the two the
+# brief leaves open: centre frequency 5e-3 (at one frequency df/f is -dc/c), focal depth 200 um
+# (a depth error dz and a sound-speed error share the defocus term when dz = z dc/c = 40 mm x 5e-3).
+# Clutter is the tissue reading's 0.008 nm: at the 8 nm of the strength reading a modelled null fails
+# some four thousand times below every value run here (E21 measures that), so its column would be empty.
+# Reported per property, calibration, null and SNR (experiments/bodies_mismatch.py, docs/tolerances.md):
+# the value that costs one ladder level, that gives 0.1 false feature per seed (strictly, and once the
+# rigid offset is registered out), that moves level 0 by one CRB, and that leaves eps_r = 3.8e-2 over the
+# estimate; whether one screen absorbs it, whether a registration does. No pass mark beyond "every cell
+# ran": the estimates are compared, not judged.
+# The rows that need a finite band (a per-element delay, the pulse bandwidth, the range gate) go through
+# synth.fmc and the front end on one point target (e24.channel; experiments/mismatch_channel.py).
+# Timing jitter and drift between blocks need frames from the tissue track: listed as pending, not run.
+extends: ../patch_2mhz_na030.yaml
+name: E24_tolerances
+experiment: E24
+reading: tissue
+question: How large may the error in each hardware property be before it costs a level, a false feature or a CRB?
+scene: { kinds: [centroid], gamma: 0.5 }
+clutter: { amplitude_nm: 0.008 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress, "null": truth }   # quoted: a bare null key is YAML's None
+mismatch:
+  family: sound_speed
+  calibrate: none
+  step: 0
+  steps: 7
+  span: 100
+  centre: { sound_speed: 5.0e-3, frequency: 5.0e-3, focal_depth: 200.0, position_lateral: 20.0,
+            position_axial: 107.0, element_width: 0.5, attenuation: 1.6 }
+e24:
+  channel:                         # the time-domain rows; null skips them
+    n_elements: 64                 # one point target through synth.fmc and the front end
+    fs_mhz: 8.0                    # D.5: 8 MS/s
+    record_us: [28.0, 100.0]       # holds the longest pulse run (bandwidth 0.075: 8 sigma_t = 20 us) and the widest gate
+    taper: 0.25
+    bandwidth: 0.6                 # except in the bandwidth row: 0.6 down to 0.075 (the pulse 8 times longer)
+    gate_margin_us: 3.0            # the ROI's echo centres to the end of the gate's flat part, except in the
+                                   # gate row: 3 down to -2 us (negative: the flat part starts inside the ROI's
+                                   # echoes; a pulse of bandwidth 0.6 is 0.31 us rms)
+    delay_ns: 2.1                  # centre of the delay row (seven values over a factor 100), first order:
+                                   # sqrt(2) 2 pi f0 tau = 3.8e-2
+    x_mm: [0.0, 10.0]              # the target: on axis (where a pilot sits), and off it
+    seed: 0                        # the draw of the element delays
+sweep:
+  mismatch.family: [sound_speed, frequency, focal_depth, position_lateral, position_axial, element_width, attenuation]
+  mismatch.step: [0, 1, 2, 3, 4, 5, 6]
+  mismatch.calibrate: [none, pilot]
+  estimator.null: [model, truth]
+  noise.rho_agg_db: [48.3, 72.0]
+run: { seeds: 16 }
+outputs: [rows, channel_rows]
+pass_condition: "every cell ran; thresholds per property, calibration, null and SNR, against the first-order estimates"
+supports: []

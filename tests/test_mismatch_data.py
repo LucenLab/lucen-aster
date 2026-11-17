@@ -126,6 +126,10 @@ def test_the_learned_null_is_left_to_the_tissue_track():
         assemble_mismatch(_cfg(null="adaptive"), SEED)
     with pytest.raises(ValueError):
         assemble_mismatch(_cfg(family="temperature"), SEED)
+    unquoted = _cfg()
+    unquoted["estimator"][None] = unquoted["estimator"].pop("null")       # what YAML makes of a bare `null: truth`
+    with pytest.raises(ValueError, match="quote"):
+        assemble_mismatch(unquoted, SEED)
     assert NULLS == ("model", "model+leak", "truth", "learned") and "gain" in FAMILIES
 
 

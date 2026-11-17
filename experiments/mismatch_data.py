@@ -153,6 +153,8 @@ def assemble_mismatch(cfg: dict, seed: int) -> MismatchData:
     """As ``forward_data.assemble`` (same draw order), with the truth behind a hardware transfer
     and the estimator's null chosen by ``estimator.null``. See the module docstring."""
     est, mm = cfg.get("estimator", {}), cfg.get("mismatch", {}) or {}
+    if None in est:
+        raise ValueError('estimator has a key None: in YAML a bare `null:` key is the null value; quote it ("null": truth)')
     null = str(est.get("null", "model"))
     if null not in NULLS:
         raise ValueError(f"estimator.null must be one of {NULLS}, got {null!r}")

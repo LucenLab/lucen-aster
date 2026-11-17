@@ -1,0 +1,70 @@
+# E21 -- What does an error in the estimator's operator cost, and how does that depend on the null?
+# Until now truth and model shared one aperture, wavelength and focal depth, and only the gains
+# differed. Here the truth is the nominal hardware through a transfer (forward/transfer.py) and the
+# estimator keeps the nominal hardware behind the true screen (experiments/mismatch_data.py).
+#   mismatch.family   gain (complex error per element, constant in x) | smooth (per element, varying
+#                     smoothly with x, zero mean over the ROI) | sound_speed (dc/c)
+#   mismatch.step     eight sizes log-spaced over a factor 300 (mismatch.span) about mismatch.centre
+#   estimator.null    model (the modelled null on the estimator's operator) | model+leak (plus two
+#                     leak-projection steps) | truth (build_whitener(op_true): the ideal of a null
+#                     learned from the data, which contains no model)
+#   clutter           8 nm (as written: 2,542 times the level-0 source in the raw matrix) | 0.008 nm
+#                     (the tissue reading, about 60 dB lower)
+# Per cell: depth, false features per seed (strictly at w/10, and once the rigid offset between the
+# truth and the peeled list is registered out), the level-0 bias over its CRB, the residue peak, the
+# error as model_residue and as the nulled template residue eps_r (after position and complex
+# amplitude are refitted, noise-free).
+#
+# PREDICTIONS, FIXED BEFORE THE RUN (first order; constants in experiments/bodies_mismatch.py):
+#  1. under `truth`, false features pass 0.5 per seed where eps_r rho0 is between 5 and 12.5
+#     (rho0 the amplitude SNR: eps_r 1.9e-2 to 4.8e-2 at 48.3 dB);
+#  2. the size at which false features start is larger under `truth` than under `model` by a factor
+#     within x3 of R_c kappa_c / kappa = 3,575 to 5,320 at 8 nm (R_c 2,542, kappa_c 0.9, kappa 0.43 to
+#     0.64); at 0.008 nm the two nulls nearly coincide (taken here as: within a factor 10);
+#  3. the level-0 position bias equals the noise-free shift of the fitted position under every null:
+#     in at least 90 % of the cells where level 0 is found, mean(error - shift) is within two standard
+#     errors of zero (95 % expected). Beside it: the shift reaches one CRB at an error of about 2.7e-3
+#     at 48.3 dB.
+# `passed` is "all three hold". A prediction that fails, or that the sizes run do not bracket, is a result.
+#
+# The centres are NOT predictions: they place each ladder of sizes where a peel-free first-order
+# predictor (at 60 dB, two seeds: the size at which the larger of the clutter leak and the template
+# residue of a true primitive shows a 14 dB peak on the estimator's map) expects false features to
+# start, so that a factor 300 brackets the thresholds from 48.3 to 72 dB. One grid for every null would
+# have to span the 3.3 decades between them and could not resolve a factor 3. Fixed before any ladder ran.
+extends: ../patch_2mhz_na030.yaml
+name: E21_mismatch_cost
+experiment: E21
+reading: tissue
+question: At what operator error do false features start under a modelled, a leak-projected and a data-given null, and what does the error cost in depth and bias before that?
+scene: { kinds: [centroid], gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress, "null": truth }   # quoted: a bare null key is YAML's None
+mismatch:
+  family: gain
+  calibrate: none
+  step: 0
+  steps: 8
+  span: 300
+  centre:                          # by family, null and clutter rms (nm); see the header
+    gain:
+      model: { "8": 4.8e-5, "0.008": 4.8e-2 }
+      model+leak: { "8": 2.5e-2, "0.008": 8.2e-2 }
+      truth: 9.3e-2
+    smooth:
+      model: { "8": 4.6e-5, "0.008": 4.6e-2 }
+      model+leak: { "8": 7.1e-5, "0.008": 5.4e-2 }
+      truth: 6.3e-2
+    sound_speed:
+      model: { "8": 4.6e-6, "0.008": 2.3e-3 }
+      model+leak: { "8": 7.4e-6, "0.008": 2.3e-3 }
+      truth: 2.3e-3
+sweep:
+  noise.rho_agg_db: [48.3, 60.0, 72.0]
+  clutter.amplitude_nm: [8.0, 0.008]
+  mismatch.family: [gain, smooth, sound_speed]
+  estimator.null: [model, model+leak, truth]
+  mismatch.step: [0, 1, 2, 3, 4, 5, 6, 7]
+run: { seeds: 16 }
+outputs: [predictions, curves]
+pass_condition: "all three first-order predictions of the header hold (each is reported as holds, fails or not determined)"
+supports: []
