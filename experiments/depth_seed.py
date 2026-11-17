@@ -192,6 +192,9 @@ def _xz_seed(cfg: dict, seed: int) -> tuple:
     cov = crb_position_cov(np.stack([W.apply_model(op.dK(theta, c)).reshape(-1) for c in (0, 1)]), sigma,
                            nuisance_basis=t[:, None])                     # the bound at the truth, in (x, y)
     grid = Q_(op.grid, "um")
+    # fit2d's own bracket (2 nodes) unless a probe asks otherwise: the experiment's config has no
+    # such key, and the pass mark is for the fit as it is (experiments/probes/depth_bracket_probe.py)
+    bracket = None if xa.get("bracket_um") is None else float(xa["bracket_um"])
     ex, ez, cx, cz, isolated, converged = [], [], [], [], [], []
     for _ in range(int(d["draws"])):
         r = W.apply(Y0 + sample(Y0.shape, sigma, s["rng"]))
@@ -202,7 +205,7 @@ def _xz_seed(cfg: dict, seed: int) -> tuple:
             ex.append(float("nan")), ez.append(float("nan")), cx.append(float("nan")), cz.append(float("nan"))
             converged.append(False)
             continue
-        f = fit2d.profile_likelihood(r, cand, op, W, sigma)
+        f = fit2d.profile_likelihood(r, cand, op, W, sigma, bracket_um=bracket)
         std = f.position_std.to("um").magnitude
         ex.append(float(f.theta.x.to("um").magnitude) - s["x_true"])
         ez.append((float(f.theta.y.to("um").magnitude) - y_true) * s["stretch"])

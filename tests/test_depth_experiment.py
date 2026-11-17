@@ -110,7 +110,7 @@ TILTED_LOBE = pytest.mark.xfail(strict=True, reason=(
     "correlate at 0.92 through the focal-sheet null), so the strongest node can sit two nodes from the truth along "
     "it. For this screen the truth is 0.8 um outside the fit's +-2 node bracket around that node; the coordinate "
     "search stops on the ridge inside the bracket (no bound is hit, so nothing widens) and the Newton polish, which "
-    "may not leave the bracket, is refused: 9 of 10 fits end unconverged about 135 CRB from the truth. Measured in "
+    "may not leave the bracket, is refused: 9 of 10 fits end unconverged about 137 CRB from the truth. Measured in "
     "E25's development run (bf54fee8a84f: this seed is the whole of its two failing cells); a 400 um bracket "
     "converges on all nine. Not fixed here: fit2d.py is not this track's to edit, and peel2d accepts a fit without "
     "reading its converged flag."))
