@@ -85,10 +85,14 @@ def config_hash(cfg: dict) -> str:
 
 
 def _git_line() -> str:
-    """Commit SHA (+dirty) or an explicit statement that there is no provenance."""
+    """Commit SHA (+dirty) or an explicit statement that there is no provenance.
+
+    Dirty means the code or configs differ from the commit. results/ is excluded: the run's
+    own directory exists, untracked, by the time this is called, so counting it marked every
+    run dirty, including one started from a clean tree."""
     try:
-        dirty = subprocess.check_output(["git", "status", "--porcelain"], text=True,
-                                        stderr=subprocess.DEVNULL).strip()
+        dirty = subprocess.check_output(["git", "status", "--porcelain", "--", ":(top)", ":(top,exclude)results"],
+                                        text=True, stderr=subprocess.DEVNULL).strip()
     except (OSError, subprocess.CalledProcessError):
         return "git unavailable"
     try:
