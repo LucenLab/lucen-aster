@@ -40,3 +40,8 @@ target-version = "py311"
 # on some 400 rules by default). These are the syntax errors, the import and statement rules
 # and pyflakes; nothing is restyled to satisfy a linter.
 select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# A notebook cell puts its imports, or a plot and its labels, on one line, and ends on a
+# semicolon to keep the last value out of the output: that is how a cell is written.
+"notebooks/*.ipynb" = ["E401", "E702", "E703"]

@@ -97,7 +97,7 @@ def discovery_curve(ell_realised_by_seed, rho_agg_db, n_levels: int | None = Non
     levels = np.arange(1, L + 1)
 
     def curves(e):
-        p = np.stack([(e >= l).mean(axis=1) for l in levels], axis=0)          # (L, n_rho)
+        p = np.stack([(e >= l).mean(axis=1) for l in levels], axis=0)          # (L, n_rho)  # noqa: E741
         r50 = np.array([_rho50(p[i], rho) for i in range(L)])
         primary = _slope(levels.astype(float), r50, min_points=MIN_CROSSINGS)
         mean_ell = e.mean(axis=1)

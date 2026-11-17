@@ -188,14 +188,14 @@ def main():
     print("| template used | centroid | edge | blob | residual / noise |")
     print("| --- | --- | --- | --- | --- |")
     amps = np.array([12.0, 6.0, 3.0])
-    print(f"| P K(unit amplitude), the harness template | " + " | ".join(f"{abs(v):.3f}" for v in a / amps)
+    print("| P K(unit amplitude), the harness template | " + " | ".join(f"{abs(v):.3f}" for v in a / amps)
           + f" | {np.linalg.norm(r - T @ a) / (sigma * np.sqrt(dof)):.2f} |")
     # the same fit against profiles WITHOUT the equal-energy factor c_kind: an amplitude then reads c_kind too large/small
     c = [1.0, op.scale(truth[1]), op.scale(truth[2])]
-    print(f"| the same with the raw erf / Gaussian profile (no equal-energy factor) | "
+    print("| the same with the raw erf / Gaussian profile (no equal-energy factor) | "
           + " | ".join(f"{abs(v) * ck:.3g}" for v, ck in zip(a / amps, c)) + " | (same fit) |")
     kept = [float(np.linalg.norm(T[:, i]) / np.linalg.norm(op.K(op.unit_amplitude(p)))) for i, p in enumerate(truth)]
-    print(f"| amplitude of the nulled template, ||P K|| / ||K|| | " + " | ".join(f"{k:.3f}" for k in kept) + " | - |")
+    print("| amplitude of the nulled template, ||P K|| / ||K|| | " + " | ".join(f"{k:.3f}" for k in kept) + " | - |")
     print(f"\nEqual-energy factors c_kind: edge {c[1]:.4g}, blob {c[2]:.4g} (a centroid is 1).")
 
 

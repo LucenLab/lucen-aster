@@ -22,7 +22,6 @@ def W(op):
 
 
 def _fit_at(r, op, W, sigma, x_um, kind="centroid", width=None):
-    grid = Q_(op.grid, "um")
     j = int(np.argmin(np.abs(op.grid - x_um)))
     cand = detect.Candidate(Q_(op.grid[j], "um"), 1.0, kind, width, True, j)
     return fit.profile_likelihood(r, cand, op, W, sigma)
