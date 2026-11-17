@@ -64,9 +64,9 @@ def pick(results: Path, name: str):
     return None if best is None else (best[1], best[2])
 
 
-def _ledger(results: Path, claim_id: str) -> str:
+def _ledger(results: Path, claim_id: str, reading: str = "as_written") -> str:
     claim = next(c for c in claims.CLAIMS if c.id == claim_id)
-    return claims.resolve(claim, Path(results))
+    return claims.resolve(claim, Path(results), reading=reading)
 
 
 def _acoustics(name: str) -> tuple:

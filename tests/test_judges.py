@@ -142,6 +142,30 @@ def test_a_claim_judged_without_a_verdict_says_so(tmp_path):
     assert claims.resolve(_claim_row("S4-refit-gain"), tmp_path) == "bbbb"
 
 
+def test_a_tissue_reading_run_sits_beside_the_verdict_as_written_and_cannot_move_it(tmp_path):
+    """A run tagged ``reading: tissue`` judges a claim under the working assumptions of
+    docs/ASSUMPTIONS.md. It gets its own column; the verdict as written never sees it."""
+    row = _claim_row("C4-centroid-precision")
+    _run(tmp_path, "aaaaaaaaaaaa", name="E9_centroid", supports=[], refutes=["C4-centroid-precision"])
+    assert claims.resolve(row, tmp_path) == "refuted (aaaaaaaaaaaa)"
+    assert claims.resolve(row, tmp_path, reading="tissue") == claims.NOT_JUDGED
+    _run(tmp_path, "bbbbbbbbbbbb", name="E18_tissue_ladder", reading="tissue", supports=["C4-centroid-precision"], refutes=[])
+    assert claims.resolve(row, tmp_path) == "refuted (aaaaaaaaaaaa)"
+    assert claims.resolve(row, tmp_path, reading="tissue") == "bbbbbbbbbbbb"
+    assert claims.resolve(_claim_row("E8-floor3-deformation"), tmp_path, reading="tissue").startswith("input")
+    # a gamma-dependent claim keeps its refusal under either reading once a run of that reading names it
+    _run(tmp_path, "cccccccccccc", name="E18_tissue_ladder", reading="tissue", supports=["C3-octave-rate"], refutes=[])
+    assert claims.resolve(_claim_row("C3-octave-rate"), tmp_path) == claims.resolve(_claim_row("C3-octave-rate"), tmp_path / "none")
+    rate = claims.resolve(_claim_row("C3-octave-rate"), tmp_path, reading="tissue")
+    assert rate.startswith("unsupported (gamma unmeasured") and "agrees at the assumed gamma in cccccccccccc" in rate
+    lines = claims.render(tmp_path).splitlines()
+    assert lines[0].endswith("| resolves to | under the tissue reading |")
+    assert next(ln for ln in lines if ln.startswith("| C4-centroid-precision ")).endswith("| refuted (aaaaaaaaaaaa) | bbbbbbbbbbbb |")
+    assert tables._ledger(tmp_path, "C4-centroid-precision", reading="tissue") == "bbbbbbbbbbbb"
+    with pytest.raises(ValueError, match="reading"):
+        claims.resolve(row, tmp_path, reading="generous")
+
+
 def test_the_committed_superseded_file_names_runs_that_exist():
     gone = claims.superseded(ROOT / "results")
     assert gone and all((ROOT / "results" / h / "metrics.json").exists() for h in gone)

@@ -21,6 +21,13 @@ its ``claims`` but in neither list, and the ledger says so.
 
 A claim of kind ``input`` is a number the harness takes in rather than tests (the biological
 cap is one; a deformation amplitude is another): it never resolves to a run.
+
+Two readings, two columns. A run's metrics may carry ``reading``: absent or ``as_written`` is
+the appendix as the harness first modelled it (a displacement is a source strength on a
+uniformly reflecting sheet, the clutter lies in a modelled null); ``tissue`` is a run under the
+working assumptions of docs/ASSUMPTIONS.md (speckle, a height over an extent, a learned null).
+Each reading resolves from its own runs only, so a tissue run can never move a verdict as
+written, and a claim no tissue run has named reads ``not judged under this reading``.
 """
 
 from __future__ import annotations
@@ -34,6 +41,8 @@ import yaml
 from ..metrics.discovery import db_per_octave
 
 SUPERSEDED_FILE = "SUPERSEDED.yaml"
+READINGS = ("as_written", "tissue")
+NOT_JUDGED = "not judged under this reading"
 
 GAMMA_FILE = Path(__file__).resolve().parents[3] / "data" / "derived" / "gamma_estimate.json"
 
@@ -86,11 +95,18 @@ def superseded(results_root: Path) -> dict:
     return {str(k): (v or {}) for k, v in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).items()}
 
 
-def _runs(results_root: Path) -> tuple:
+def _check_reading(reading: str) -> str:
+    if reading not in READINGS:
+        raise ValueError(f"reading must be one of {READINGS}; got {reading!r}")
+    return reading
+
+
+def _runs(results_root: Path, reading: str = "as_written") -> tuple:
     """(supports, refutes, judged): claim id -> run hashes listing it under ``supports`` /
     ``refutes``, and those whose ``claims`` carry it under neither (judged, no verdict).
-    Runs whose metrics carry ``violation_allowed`` (E8, the scorecard) and superseded runs are
-    ignored entirely."""
+    Only runs of ``reading`` count (a run without the key is ``as_written``). Runs whose metrics
+    carry ``violation_allowed`` (E8, the scorecard) and superseded runs are ignored entirely."""
+    _check_reading(reading)
     sup: dict = {}
     ref: dict = {}
     judged: dict = {}
@@ -104,6 +120,8 @@ def _runs(results_root: Path) -> tuple:
             continue
         if metrics.get("violation_allowed"):
             continue
+        if str(metrics.get("reading", "as_written")) != reading:
+            continue
         for cid in metrics.get("supports", []):
             sup.setdefault(cid, []).append(m.parent.name)
         for cid in metrics.get("refutes", []):
@@ -114,13 +132,16 @@ def _runs(results_root: Path) -> tuple:
     return sup, ref, judged
 
 
-def resolve(claim: Claim, results_root: Path, gamma: dict | None = None) -> str:
+def resolve(claim: Claim, results_root: Path, gamma: dict | None = None, reading: str = "as_written") -> str:
+    _check_reading(reading)
     if claim.kind == "input":
         return "input (taken in, not tested by the harness)"
     gamma = gamma if gamma is not None else load_gamma()
-    sup, ref, judged = _runs(results_root)
+    sup, ref, judged = _runs(results_root, reading)
     refuted = ref.get(claim.id, [])
     hashes = sup.get(claim.id, [])
+    if reading != "as_written" and not (hashes or refuted or judged.get(claim.id)):
+        return NOT_JUDGED
     if claim.requires_gamma and gamma.get("measured_from_spectrum") is None:
         lo, hi = gamma["range"]["coherent"], gamma["range"]["incoherent"]
         tail = f"; agrees at the assumed gamma in {', '.join(hashes)}" if hashes else ""
@@ -136,15 +157,15 @@ def resolve(claim: Claim, results_root: Path, gamma: dict | None = None) -> str:
     return "unsupported"
 
 
-def ledger(results_root: Path = Path("results")) -> list:
+def ledger(results_root: Path = Path("results"), reading: str = "as_written") -> list:
     g = load_gamma()
-    return [(c, resolve(c, results_root, g)) for c in CLAIMS]
+    return [(c, resolve(c, results_root, g, reading)) for c in CLAIMS]
 
 
 def render(results_root: Path = Path("results")) -> str:
-    rows = ["| id | section | claim | quoted | exp | resolves to |", "|---|---|---|---|---|---|"]
-    for c, r in ledger(results_root):
-        rows.append(f"| {c.id} | {c.section} | {c.statement} | {c.value} {c.unit} | {c.experiment} | {r} |")
+    rows = ["| id | section | claim | quoted | exp | resolves to | under the tissue reading |", "|---|---|---|---|---|---|---|"]
+    for (c, r), (_, t) in zip(ledger(results_root), ledger(results_root, "tissue")):
+        rows.append(f"| {c.id} | {c.section} | {c.statement} | {c.value} {c.unit} | {c.experiment} | {r} | {t} |")
     gone = superseded(results_root)
     if gone:
         rows += ["", "Superseded runs (kept on disk, ignored above):"]
