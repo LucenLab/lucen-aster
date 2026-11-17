@@ -2,13 +2,14 @@
 
 Every configuration reports a MEASURED ``w_2way`` from here and the reporting
 layer uses it, never the formula (spec 2.2). At NA 0.85 the paraxial
-expression gives 231 um; the non-paraxial two-way response measures ~380 um.
+expression gives 231 um; the non-paraxial two-way response measures 437 um on the helmet line (E1).
 The discrepancy is recorded on the report, not hidden.
 
-The sidelobe floor beyond 3w matters more than it looks: for a 128-element
-random sparse aperture it lands near -12 dB, and spec 5 argues it governs
-peel depth more tightly than SNR does, because every primitive not yet
-peeled leaks its sidelobes into every fit (spec 4.3).
+The sidelobe floor beyond 3w matters more than it looks: the spec expected
+-12 dB for a 128-element random sparse aperture and argued it governs peel
+depth more tightly than SNR does, because every primitive not yet peeled leaks
+its sidelobes into every fit (spec 4.3). E1 measures -30.5 dB at the patch
+(128 elements over 25 mm is quarter-wavelength pitch: dense, not sparse).
 
 ``k_support`` is the formula 2NA/lam. E1 is built and adopted no measured
 definition (it reports the same formula as ``k_max_cpmm``), so

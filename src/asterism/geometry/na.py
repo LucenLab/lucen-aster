@@ -8,7 +8,7 @@ difference is between an aperture that exists and one that does not.
 :func:`w_paraxial` is retained as a cross-check only (spec 2.2). Reporting
 must use the measured ``w_2way`` from :mod:`asterism.forward.psf`: at NA 0.85
 the formula gives 231 um where the non-paraxial two-way response measures
-roughly 380 um. Every config records the discrepancy.
+437 um on the helmet line (E1). Every config records the discrepancy.
 """
 
 from __future__ import annotations

@@ -6,11 +6,12 @@ succeed (spec 2.4). Patch count defaults to 100 for the temporal window (C.2,
 600 cm**2 helmet (D.5). Each patch has its own operator support and its own
 ARFI pilot budget; per-patch residue accounting lives in calibration/residual.
 
-Steps 2-3 run with ``isoplanatic.lateral_patches: 1`` -- one screen over the
-whole scene. A screen that jumps at patch boundaries makes K(x) discontinuous
-and breaks the 1-D profile likelihood; when the spatially varying screen
-returns with the step-4 solver it must vary smoothly (interpolated between
-patch centres), and this module's ``patch_index`` is then the lookup.
+The default is one screen over the whole scene. A screen that jumps at patch
+boundaries makes K(x) discontinuous and breaks the 1-D profile likelihood, so a
+spatially varying screen is a smooth field (``skull.spatial_modes`` > 0,
+forward.skull.GainField; the pilot solver's per-patch gains are joined by cubic
+interpolation, calibration.solve.solve_operator), and this module's
+``patch_index`` is the lookup between a position and its patch.
 """
 
 from __future__ import annotations

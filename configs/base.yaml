@@ -37,9 +37,9 @@ array:
 
 isoplanatic:
   n_patches: 100                  # C.2: the measured limiter in transcranial matrix imaging
-  lateral_patches: 1              # steps 2-3: ONE screen over the whole scene. A per-patch screen
-                                  # makes K(x) jump at patch boundaries and breaks the 1-D profile
-                                  # likelihood; the smooth spatially varying screen returns at step 4.
+  lateral_patches: 1              # documentation only (no code reads it): one screen over the whole scene
+                                  # by default. A screen that jumps at patch boundaries breaks the profile
+                                  # likelihood; a varying screen is the smooth field of skull.spatial_modes.
 
 operator:
   quadrature_um: 50               # lateral quadrature step for edge/blob/clutter responses.

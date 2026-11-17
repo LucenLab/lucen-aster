@@ -36,7 +36,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..forward.primitives import Blob, Boundary, Centroid, kind_of, position, width_of
+from ..forward.primitives import kind_of, position, width_of
 from ..units import Q_, Quantity
 from . import fit as fitmod
 from .detect import Candidate
@@ -119,7 +119,9 @@ def _two_source_models(theta_a, t_new, r_a, operator, whitener, sigma, x_lo, x_h
     tb = a_fits["broadened"].theta
     xb, wb = float(position(tb).to("um").magnitude), float(width_of(tb).to("um").magnitude)
     lo_w, hi_w = operator.dx, 3 * w_um
-    obj = lambda p: -_proj2(t_of(wkind, p[0], Q_(float(np.exp(p[1])), "um")), t_new, rv)
+    def obj(p):
+        return -_proj2(t_of(wkind, p[0], Q_(float(np.exp(p[1])), "um")), t_new, rv)
+
     res2 = minimize(obj, x0=[np.clip(xb, x_lo, x_hi), np.log(np.clip(wb, lo_w, hi_w))], method="Nelder-Mead",
                     bounds=[(x_lo, x_hi), (np.log(lo_w), np.log(hi_w))],
                     options={"xatol": 1e-3, "fatol": 1e-12, "maxiter": 400})

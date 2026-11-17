@@ -66,12 +66,13 @@ def test_the_pilot_schedule_claim_is_judged_at_the_longest_integration_time(run)
     assert out["sweep"]["n_cells"] == 6 and out["passed"]
 
 
-def test_the_residue_and_eps_claims_are_read_from_the_longest_cell_of_their_arm(run):
-    """C2-residue-removed is the pilot arm's deviation from sqrt(N) and C3-eps-cal-p1 the no-pilot
-    arm's leak against the source, both at the full integration: the number in each claim is
-    the one in the 600 s cell of its arm on disk. For the first, every other cell holds another
-    number, so the cell is pinned. For the second only the arm is: without drift the no-pilot
-    leak ratio is the same clutter through the same null at every T."""
+def test_the_residue_claim_and_the_no_pilot_leak_are_read_from_the_longest_cell_of_their_arm(run):
+    """C2-residue-removed is the pilot arm's deviation from sqrt(N) at the full integration: the
+    number in the claim is the one in the 600 s cell of that arm on disk, and every other cell
+    holds another number, so the cell is pinned. The no-pilot arm's leak against the source is
+    reported beside the claims (it stood in for C3-eps-cal-p1 until E9_eps_floor judged that
+    claim as written); only its arm can be pinned: without drift it is the same clutter
+    through the same null at every T."""
     _, outdir, out = run
     cells = {}
     for f in outdir.glob("cells/*/metrics.json"):
@@ -84,7 +85,8 @@ def test_the_residue_and_eps_claims_are_read_from_the_longest_cell_of_their_arm(
     assert residue == pytest.approx(cells[("pilot", longest)]["sqrt_n_deviation_db"]["mean"], abs=1e-12)
     assert all(abs(s["sqrt_n_deviation_db"]["mean"] - residue) > 1e-6 for key, s in cells.items() if key != ("pilot", longest))
 
-    leak = out["claims"]["C3-eps-cal-p1"]["measured"]
+    assert "C3-eps-cal-p1" not in out["claims"]
+    leak = out["no_pilot_leak"]["leak_ratio_db"]
     assert leak == pytest.approx(cells[("no_pilot", longest)]["leak_ratio_db"]["mean"], abs=1e-12)
     assert all(abs(cells[("pilot", t)]["leak_ratio_db"]["mean"] - leak) > 1e-6 for t in TIMES)
 

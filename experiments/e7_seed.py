@@ -51,7 +51,7 @@ from asterism.estimator.peel import peel
 from asterism.estimator.whiten import build_whitener, extend_with_leak
 from asterism.forward.motion import shifted
 from asterism.forward.noise import sample, sigma_for_rho_agg
-from asterism.forward.primitives import amplitude, position
+from asterism.forward.primitives import amplitude
 from asterism.geometry.na import k_max
 from asterism.units import Q_
 from asterism.validate import bootstrap, heldout

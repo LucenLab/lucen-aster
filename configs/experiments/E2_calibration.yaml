@@ -22,4 +22,5 @@ sweep:
 run: { seeds: 16 }
 outputs: [rho_agg_db_vs_T, sqrt_N_deviation_db, eps_cal_vs_T, leak_ratio_vs_T, pilot_rho_db]
 pass_condition: "sqrt(N) scaling restored, or the deviation quantified with CI"
-supports: [C2-arfi-rho-pilot, C2-residue-removed, C3-eps-cal-p1]
+# C3-eps-cal-p1 ("5 um needs eps_cal 1.9e-3") is judged as written by E9_eps_floor, not here.
+supports: [C2-arfi-rho-pilot, C2-residue-removed]

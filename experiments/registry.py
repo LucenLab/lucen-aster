@@ -6,8 +6,8 @@ is visibly a different run, and a code change is a different run.
 results/<hash>/ is write-once: :func:`allocate` raises if it exists. There
 is no --force flag on purpose. If you need to re-run, change something.
 
-Keys beginning with ``_`` are bookkeeping (source path) and are excluded
-from the hash.
+Top-level keys beginning with ``_`` are bookkeeping (source path) and are excluded
+from the hash; a nested key of that form is hashed like any other.
 """
 
 from __future__ import annotations

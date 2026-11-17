@@ -15,7 +15,6 @@ import pytest
 from asterism.calibration.residual import model_residue
 from asterism.calibration.selfcal import _scaled, selfcal_on_clutter
 from asterism.forward.clutter import sample_field
-from asterism.forward.noise import sample
 from asterism.forward.primitives import Centroid
 from asterism.forward.skull import sample_smooth_screen
 from asterism.units import Q_

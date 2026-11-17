@@ -480,18 +480,19 @@ def e2_calibration(cfg, outdir: Path, rng) -> dict:
         dev, ci = g["sqrt_n_deviation_db"]["mean"][-1], g["sqrt_n_deviation_db"]["ci95"][-1]
         claims["C2-residue-removed"] = _claim(0.0, dev, ci, f"pilot arm, drift 0, {g['integration_s'][-1]:g} s: peak residue above the "
                                               f"noise-only map; leak / level-0 = {g['leak_ratio_db']['mean'][-1]:.1f} dB")
+    # The no-pilot arm (the true screen off by eps_cal): how far the clutter that leaks through
+    # the null sits from the level-0 source. Until 0.4.0 this stood in for C3-eps-cal-p1
+    # ("supported if the leak is below the source"); that claim is about a 5 um position floor
+    # and is judged as written by E9_eps_floor. The number stays here as a measurement.
     g = at_longest("no_pilot")
+    no_pilot = None
     if g is not None:
-        ratio, ci = g["leak_ratio_db"]["mean"][-1], g["leak_ratio_db"]["ci95"][-1]
-        claims["C3-eps-cal-p1"] = {"quoted": 1.9e-3, "measured": float(ratio), "ci95": [float(v) for v in ci],
-                                   "agrees": bool(np.isfinite(ratio) and ci[1] < 0.0),
-                                   "note": f"eps_cal {rec0['eps_cal_config']:g} screen, no pilot, {g['integration_s'][-1]:g} s: "
-                                           "measured = clutter leak through the null relative to the level-0 signal (dB); "
-                                           "supported only if the leak sits below the source"}
+        no_pilot = {"eps_cal": rec0["eps_cal_config"], "integration_s": g["integration_s"][-1],
+                    "leak_ratio_db": g["leak_ratio_db"]["mean"][-1], "ci95": g["leak_ratio_db"]["ci95"][-1]}
     # E2_harmonic has no no_pilot arm and its pilot cells carry a harmonic: they must not
     # resolve C2-residue-removed
     claims = _listed(claims, cfg)
-    return {"passed": bool(out), "groups": out, "claims": claims,
+    return {"passed": bool(out), "groups": out, "claims": claims, "no_pilot_leak": no_pilot,
             "supports": [k for k, c in claims.items() if c["agrees"]],
             "refutes": [k for k, c in claims.items() if not c["agrees"] and np.isfinite(c["measured"])],
             "violation_allowed": False, "sweep": {k: v for k, v in sweep.items() if k != "cells"}}

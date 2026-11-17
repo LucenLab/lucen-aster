@@ -13,7 +13,7 @@ Beamforming first would discard it.
 
 Steering uses r_m = |x_m - r| exactly, with 1/r spreading and cos(theta)
 obliquity -- NOT a paraxial phase ramp (spec 2.2). The paraxial form is what
-makes NA 0.85 look like 231 um when it measures ~380 um.
+makes NA 0.85 look like 231 um when it measures 437 um (E1).
 """
 
 from __future__ import annotations

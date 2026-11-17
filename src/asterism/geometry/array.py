@@ -5,8 +5,9 @@ harness is lateral-1D (spec 9): elements sit on the x axis at z = 0 and look
 toward +z. Keeping three coordinates means the steering code needs no special
 case when the 2D-lateral milestone arrives.
 
-The sidelobe floor of a 128-element random sparse aperture lands near -12 dB
-beyond 3w, and spec 5 argues that number governs peel depth more tightly than
+The spec expected the sidelobe floor of a 128-element random sparse aperture
+near -12 dB beyond 3w (E1 measures -30.5 dB at the patch, -17 dB for one draw
+at 32 elements), and spec 5 argues that number governs peel depth more tightly than
 SNR does -- so :func:`random_sparse` takes an explicit rng and the layout seed
 is part of every config hash.
 """
