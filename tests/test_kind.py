@@ -108,3 +108,26 @@ def test_the_fit_does_not_leave_the_roi(op, W):
         f = fit.profile_likelihood(r, cand, op, W, sigma)
         if not f.degenerate:
             assert lo <= float(position(f.theta).to("um").magnitude) <= hi, kind
+
+
+def test_centroids_first_names_a_blob_a_centroid_until_the_refit_corrects_it(op, W):
+    """The redesign probe's staged order (centroids before anything else) is an experimental
+    switch. On its own it takes a lone blob for a centroid; with the refit's kind re-selection
+    the blob is a blob again. Measured on the scorecard's mixed cases (12 seeds,
+    experiments/probes/peel_order_probe.py): without the refit 3.83 levels against 5.58 for
+    evidence order at 72 dB; with it the same depth and false features, after 2.7-3.8 kind
+    swaps per seed. Evidence order stays the default."""
+    from asterism.estimator.peel import PeelConfig, peel
+
+    blob = Blob(Q_(3010.0, "um"), WIDTHS["blob"], 12.0 + 0j, 0)
+    Y, sigma, _, _ = assemble(op, W, [blob], 60.0, np.random.default_rng(9))
+    grid = Q_(op.grid, "um")
+    base = dict(gate_z_db=14.0, ell_max=1, split_guard=False, kinds=KINDS, widths=WIDTHS)
+    by_evidence = peel(Y, op, W, grid, sigma, W_UM, PeelConfig(**base))
+    staged = peel(Y, op, W, grid, sigma, W_UM, PeelConfig(**base, kind_order="centroid_first"))
+    fixed = peel(Y, op, W, grid, sigma, W_UM, PeelConfig(**base, kind_order="centroid_first", refit=True, kind_reselect=True))
+    assert kind_of(by_evidence.fits[0].theta) == "blob"
+    assert kind_of(staged.fits[0].theta) == "centroid"
+    assert kind_of(fixed.fits[0].theta) == "blob" and [s[2:4] for s in fixed.kind_swaps] == [("centroid", "blob")]
+    with pytest.raises(ValueError, match="kind_order"):
+        peel(Y, op, W, grid, sigma, W_UM, PeelConfig(**base, kind_order="nonsense"))

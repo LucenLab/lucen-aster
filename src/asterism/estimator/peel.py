@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ..forward.primitives import position
-from ..units import Q_, Quantity
+from ..units import Q_, Quantity, db_from_amplitude_ratio
 from . import detect, fit, refit, split_guard
 from .whiten import Whitener, extend_with_directions, gain_directions
 
@@ -39,6 +39,9 @@ class PeelConfig:
     project_accepted_gains: bool = False   # after acceptance, null the source's own gain directions
     width_nuisance: str = "none"           # none: width held | subspace: dK/dwidth a free nuisance (fit.py)
     kind_reselect: bool = False            # with refit: a feature changes kind when the joint fit says so (refit.py)
+    kind_order: str = "evidence"           # evidence: the strongest peak of any kind | centroid_first: a centroid
+                                           # candidate while one clears the gate (the redesign probe's staged peel;
+                                           # measured, not adopted: experiments/probes/peel_order_probe.py)
     kinds: tuple = ("centroid", "boundary", "blob")
     widths: dict = field(default_factory=lambda: {"boundary": Q_(50.0, "um"), "blob": Q_(300.0, "um")})
     residue_radius_w: float = 3.0     # with the split guard off: stop if a candidate lands this close to an accepted feature
@@ -90,8 +93,14 @@ def peel(
 
         evidence = {k: detect.evidence_map(r, operator, whitener, grid, sigma, k, cfg.widths.get(k))
                     for k in cfg.kinds}
+        kinds = cfg.kinds
+        if cfg.kind_order == "centroid_first" and "centroid" in cfg.kinds:
+            if db_from_amplitude_ratio(float(np.max(evidence["centroid"].values))) > cfg.gate_z_db:
+                kinds = ("centroid",)
+        elif cfg.kind_order != "evidence":
+            raise ValueError(f"unknown kind_order {cfg.kind_order!r}")
         try:
-            cand = detect.strongest_isolated(evidence, grid, w, cfg.kinds, exclude=tr.suppressed or None)
+            cand = detect.strongest_isolated(evidence, grid, w, kinds, exclude=tr.suppressed or None)
         except ValueError:
             tr.stop_reason = "all peaks suppressed"
             break

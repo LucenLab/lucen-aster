@@ -31,6 +31,7 @@ def peel_config(cfg: dict) -> PeelConfig:
         project_accepted_gains=bool(est.get("project_accepted_gains", False)),
         width_nuisance=str(est.get("width_nuisance", "none")),
         kind_reselect=bool(est.get("kind_reselect", False)),
+        kind_order=str(est.get("kind_order", "evidence")),
         kinds=tuple(str(k) for k in sc["kinds"]),
         widths={"boundary": Q_(float(sc.get("boundary_sigma_um", 50.0)), "um"),
                 "blob": Q_(float(sc.get("blob_width_um", 300.0)), "um")},
