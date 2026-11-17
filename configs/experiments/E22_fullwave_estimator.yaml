@@ -1,0 +1,49 @@
+# E22 -- The estimator on wave-simulated skull data.
+# Body: experiments/bodies_skull.py (per seed: experiments/skull_seed.py). One seed = one synthetic
+# skull of E13 and one four-level centroid ladder behind it. The data go through the harness's
+# steering times the skull's transfer table (asterism.fullwave.tabulate); the estimator
+# (experiments/ladder.py: peel with the joint refit) is handed a calibration model of E20,
+# fitted to the true table, as its operator. A model's error is what it cannot represent.
+#   fullwave.case      the skull: [kind, thickness in mm]. Five: the flat slab and the smooth
+#                      skull at 4 mm, the rough skull at 2.5 / 4 / 6.5 mm
+#   fullwave.model     M0 free space | M1 one screen | M2 one screen on the nominal plate |
+#                      M3_<s>mm a spline per element | M4_<n> thin screens | M4p_<n> thin screens
+#                      on the plate (not in the brief's list) | M5 the table itself
+#   estimator.null     model (built from the estimator's operator) | truth (built from the true
+#                      operator: the ideal of a null learned from data; hence `reading: tissue`)
+#   noise.rho_agg_db   48.3 / 60 / 72: the level-0 source through the true operator and null
+# Reported per cell: depth; false features per seed, strictly (w / 10) and after a rigid
+# registration (validate/remount.register, offsets up to score.register_max_shift_w widths);
+# the level-0 source's error over its bound; the peak left when the peel stops; the noise-free
+# template residue of the level-0 source through the null in use.
+# FIXED BEFORE THE RUN (the brief):
+#   1. With M5 a lone source's rms error over its CRB is within 1.10 and no false feature
+#      appears. Judged on the lone-source cells pooled (scene.n_levels 1, model M5, every skull,
+#      null and SNR: 30 cells of 16 seeds; one cell's rms is known to 18 % only). `passed`.
+#   2. Below M5 every modelled-null cell is expected to fail at 8 nm clutter. "Fail" was fixed
+#      here before the run: the cell does not hold against the M5 / truth-null cell on the same
+#      data (depth more than 0.5 level under it, or more than 0.2 more false features per seed).
+#      Reported with its exceptions, not gated.
+# Predictions under the truth null, from the thresholds the mismatch track derived (false
+# features start at a nulled template residue of 3.8e-2 at 48.3 dB, 1e-2 at 60 dB, 2.5e-3 at
+# 72 dB), written before the run: a model holds at an SNR where E20's registered error for it is
+# under that SNR's threshold, and not where it is above three times it.
+# Not done: range gates (two skulls at 4 and 16 us), listed in the metrics.
+extends: ../patch_2mhz_na030_fullwave.yaml
+name: E22_fullwave_estimator
+experiment: E22
+reading: tissue
+question: Given a calibration model of rising order as its operator, what does the estimator do on data generated through a wave-simulated skull?
+scene: { gamma: 0.5 }
+estimator: { variant: refit, split_guard: true, on_reject: suppress, "null": truth }     # quoted: a bare null is a YAML null, not a key
+fullwave: { case: [layered, 4.0], model: M5 }
+score: { register_max_shift_w: 2.0 }
+sweep:
+  fullwave.case: [[slab, 4.0], [smooth, 4.0], [layered, 2.5], [layered, 4.0], [layered, 6.5]]
+  fullwave.model: [M0, M1, M2, M3_10mm, M3_5mm, M3_2mm, M3_1mm, M3_0.5mm, M4_1, M4_2, M4_3, M4p_1, M4p_2, M5]
+  estimator.null: [model, truth]
+  noise.rho_agg_db: [48.3, 60.0, 72.0]
+run: { seeds: 16, n_workers: 6 }
+outputs: [ell_realised_mean, false_features_per_seed, false_registered_per_seed, level0_rms_error_over_crb, residue_peak_db, template_eps_r, marks]
+pass_condition: "with the table itself as the model a lone source's rms error over its CRB is within 1.10, pooled over the lone-source cells, and no false feature appears"
+supports: []

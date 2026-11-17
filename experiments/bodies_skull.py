@@ -77,4 +77,74 @@ def e20_skull_model_order(cfg, outdir: Path, rng) -> dict:
             "sweep": {k: v for k, v in sweep.items() if k != "cells"}}
 
 
-BODIES = {"E20": e20_skull_model_order}
+def _fits(cfg: dict, outdir: Path) -> dict:
+    """Fit every model once per skull and seed before an estimator sweep asks for them cell by
+    cell: E20's body over the skull axes alone, written to ``<run>/models`` (it is E20 on this
+    run's skulls and seeds, and says what the models the estimator was given could represent)."""
+    from experiments.sweep import run_sweep
+
+    axes = {k: v for k, v in cfg.get("sweep", {}).items() if k.startswith("fullwave.") and k != "fullwave.model"}
+    return run_sweep({**cfg, "sweep": axes}, Path(outdir) / "models", n_workers=_workers(cfg), body="experiments.skull_models")
+
+
+def e22_fullwave_estimator(cfg, outdir: Path, rng) -> dict:
+    """The estimator on wave-simulated skull data, given the models of E20 as its operator
+    (experiments/skull_seed.py). Two statements were fixed before any run:
+
+    m5_lone                  with the table itself as the model, a lone source's rms error over
+                             its bound is within 1.10 and no false feature appears. Judged on the
+                             lone-source cells pooled (one source, model M5, every skull, null
+                             and SNR): sixteen seeds give an rms to 18 %, the pool to a few.
+    below_m5_modelled_null   every modelled-null cell with a model below M5 is expected to fail
+                             at 8 nm clutter. A cell fails if it does not hold against the cell
+                             with the true table on the same data (skull_seed.holds: depth within
+                             0.5 level, at most 0.2 more false features per seed).
+
+    ``passed`` is the first; the second is reported with its exceptions. Judges no claim."""
+    from experiments.skull_seed import FALSE_MARGIN, LONE_RMS_OVER_CRB, holds, lone_config
+    from experiments.sweep import run_sweep
+
+    cache, own = _cache(outdir)
+    cfg = {**cfg, "_fullwave_cache": cache}
+    try:
+        fits = _fits(cfg, outdir)
+        ladder = run_sweep(cfg, Path(outdir) / "ladder", n_workers=_workers(cfg), body="experiments.skull_seed")
+        lone = run_sweep(lone_config(cfg), Path(outdir) / "lone", n_workers=_workers(cfg), body="experiments.skull_seed")
+    finally:
+        if own:
+            shutil.rmtree(cache, ignore_errors=True)
+    cells = [{"axes": c["cell"], "hash": c["hash"], **c["summary"]} for c in ladder["cells"]]
+    lone_cells = [{"axes": c["cell"], "hash": c["hash"], **c["summary"]} for c in lone["cells"]]
+
+    z = np.array([v for c in lone_cells for v in c["level0_error_over_crb"]], dtype=float)
+    lone_false = float(sum(c["false_features_per_seed"] * c["n_seeds"] for c in lone_cells))
+    located = float(np.mean([c["level0_located_fraction"] for c in lone_cells])) if lone_cells else float("nan")
+    rms = float(np.sqrt(np.mean(z**2))) if z.size else float("nan")
+    worst = float(np.nanmax([c["level0_rms_error_over_crb"] for c in lone_cells])) if lone_cells else float("nan")
+    m5_lone = {"rms_error_over_crb": rms, "bound": LONE_RMS_OVER_CRB, "n": int(z.size), "located_fraction": located,
+               "false_features": lone_false, "worst_cell_rms_over_crb": worst,
+               "passed": bool(z.size and rms <= LONE_RMS_OVER_CRB and lone_false == 0 and located == 1.0)}
+
+    def key(c: dict) -> tuple:
+        return (c["kind"], c["thickness_mm"], c["rho_agg_db"])
+
+    truth = {key(c): c for c in cells if c["model"] == "M5" and c["null"] == "truth"}
+    for c in cells:
+        ref = truth.get(key(c))
+        c["holds"] = None if ref is None else holds(c, ref)
+    below = [c for c in cells if c["model"] != "M5" and c["null"] == "model" and c["holds"] is not None]
+    not_failed = [{"kind": c["kind"], "thickness_mm": c["thickness_mm"], "model": c["model"], "rho_agg_db": c["rho_agg_db"],
+                   "ell_realised_mean": c["ell_realised_mean"], "false_features_per_seed": c["false_features_per_seed"]}
+                  for c in below if c["holds"]]
+    marks = {"m5_lone": m5_lone,
+             "below_m5_modelled_null": {"n_cells": len(below), "n_failed": len(below) - len(not_failed), "not_failed": not_failed,
+                                        "every_cell_failed": bool(below) and not not_failed, "false_margin": FALSE_MARGIN}}
+    return {"passed": bool(cells) and m5_lone["passed"], "marks": marks, "cells": cells, "lone": lone_cells,
+            "models": [{"cell": c["cell"], "hash": c["hash"], **c["summary"]} for c in fits["cells"]],
+            "not_done": ["range gates of 4 and 16 us on two skulls (the brief: if time allows): the gated matrix needs the "
+                         "transfer table at some thirty frequencies per skull (asterism.fullwave.broadband); not built here"],
+            "claims": {}, "supports": [], "refutes": [], "violation_allowed": False,
+            "sweep": {k: v for k, v in ladder.items() if k != "cells"}}
+
+
+BODIES = {"E20": e20_skull_model_order, "E22": e22_fullwave_estimator}

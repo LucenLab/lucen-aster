@@ -268,10 +268,21 @@ def _models_key(r, A: np.ndarray, spec: dict) -> str:
     return h.hexdigest()[:24]
 
 
+def with_case(cfg: dict) -> dict:
+    """``fullwave.case`` = [kind, thickness in mm] names a skull in ONE sweep axis (E22 and E23
+    run chosen skulls, not a grid of kinds by thicknesses): the config with that skull."""
+    case = cfg["fullwave"].get("case")
+    if case is None:
+        return cfg
+    fw = {**cfg["fullwave"], "skull": {**cfg["fullwave"]["skull"], "kind": str(case[0]), "thickness_mm": float(case[1])}}
+    return {**cfg, "fullwave": fw}
+
+
 def models_for(cfg: dict, seed: int, only=None) -> tuple:
     """(responses, steering on the nodes, {name: Model}) for the skull of ``cfg`` drawn from
     ``seed``. With ``cfg["_fullwave_cache"]`` the tables and the complete set of fits are stored
     there and read back (a skull that does not depend on the seed is fitted once)."""
+    cfg = with_case(cfg)
     cache = cfg.get("_fullwave_cache")
     spec = cfg["models"]
     r = tb.responses(cfg, seed, cache=cache)
@@ -300,6 +311,7 @@ def models_for(cfg: dict, seed: int, only=None) -> tuple:
 def run_seed(cfg: dict, seed: int) -> tuple:
     """(record, raw arrays) for one skull: every model's two errors over the ROI and its unknowns."""
     t0 = time.perf_counter()
+    cfg = with_case(cfg)
     sk = cfg["fullwave"]["skull"]
     r, A, models = models_for(cfg, seed)
     T = r.T
