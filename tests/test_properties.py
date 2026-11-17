@@ -13,9 +13,10 @@ Four families, each a statement the rest of the harness leans on without restati
   bookkeeping key (leading underscore), not run.n_workers (invariants 9 and 10);
 * an interval brackets its estimate wherever the package returns a resampled interval.
 
-Every example is fixed by the name of its test (``derandomize``) and nothing is read from or
-written to hypothesis's example database, so a run is reproducible (invariant 9). The
-tolerances below were fixed before the first run.
+The examples are derived from each test function itself (``derandomize``: the same ones on
+every run until the test or hypothesis changes) and nothing is read from or written to
+hypothesis's example database, so a run is reproducible (invariant 9). The tolerances below
+were fixed before the first run.
 """
 
 import copy
