@@ -1,0 +1,41 @@
+# E31 -- Is a real point target the matrix the harness assumes?  Also the loader's acceptance gate.
+# One wire of an ATS 549 phantom on each of three probes (Stanford deposit, Figshare+ 28291988),
+# through asterism.io and the front end, against the harness's model of the array that recorded it.
+# Body: experiments/point_target.py. Plan: docs/public_recordings.md (committed before any value
+# of any file was read). Judges no claim.
+#
+# Pass marks, FIXED BEFORE the run, per probe:
+#   delay     RMS over elements of the residual group delay after the fit of position, sound speed
+#             and one time-zero offset, at most 1/20 of a period (a path error of lambda / 20)
+#   rank one  s2 of the matrix gated about the target at most 1.5 x the median s1 of four gates of
+#             the same length at the same depth, 5 and 10 mm to either side
+#   width     the two-way width through the model's point responses within 10 % of
+#             forward.psf.measure_psf for the recorded aperture
+# Prediction of the simulation (run beside it): s2 at round-off, no residual delay, width ratio 1.
+extends: ../patch_2mhz_na030.yaml
+name: E31_point_target
+experiment: E31
+question: Is the matrix of a real wire target rank one, on the delay model with one time zero, and as wide as the model says?
+recordings:
+  dir: data/external/recordings          # python -I data/external/fetch_recordings.py --only stanford
+  point_targets: { c52v: c52v_point_fsa, l123v: l123v_point_fsa, l125: l125_point_fsa }
+point_target:
+  c_start_m_s: 1450.0                    # [after data] the deposit's nominal speed for the ATS 549; at the scanner's
+                                         # 1540 m/s the wires are out of focus and the brightest things are not wires
+  pixel_mm: 0.25                         # coarse image
+  n_transmits: 16
+  depth_fraction: [0.25, 0.75]           # the middle half of the recorded depths
+  footprint_mm: 2.0                      # a target is a point if its -6 dB footprint is under this either way
+  n_targets: 6                           # [after data] wires fitted for the time-zero and sound-speed question:
+  separation_mm: 4.0                     #   point-like maxima this far apart, within level_db of the brightest
+  level_db: 12.0
+  speed_rounds: 2                        #   rounds of "offset against two-way time gives the speed; fit again"
+  gate_periods: 8.0                      # gate about the target, in periods of f0
+  taper: 0.25
+  off_target_mm: [-10.0, -5.0, 5.0, 10.0]
+  marks: { delay_periods: 0.05, rank_one_factor: 1.5, width_rel: 0.10 }
+run: { seeds: 1 }
+outputs: [element_rms_periods, s2_over_off_s1, w_ratio, t_off_periods, c_m_s]
+pass_condition: "every probe: delay <= 1/20 period, s2 <= 1.5 x off-target s1, width within 10 % of the model"
+supports: []
+refutes: []

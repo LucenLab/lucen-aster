@@ -9,10 +9,7 @@ multiplexed probe measured twice, a coarse image to find a target in, the point-
 (position, sound speed and one time-zero offset from the group delay of every Tx-Rx pair),
 and scatterers filling the volume a range gate admits.
 
-Time zero. A single-frequency matrix cannot see a common delay: it is a phase all entries
-share. The fit therefore takes each pair's GROUP delay -- the slope of the phase of the gated
-echo across frequencies around f0 -- and fits  tau_mq = (d_m + d_q) / c + t_off  to those.
-``t_off`` is how much later an echo arrives on the recording's clock than geometry says.
+The point-target fit (position, sound speed, one time-zero offset) is experiments/point_fit.py.
 """
 
 from __future__ import annotations
@@ -21,14 +18,14 @@ import importlib.util
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import least_squares
 
-from asterism.acquisition import frontend
 from asterism.forward.operator import Operator
 from asterism.geometry.array import Aperture
 from asterism.io.recording import MatrixRecording, RawRecording
 from asterism.synth.scatter import Scatterers
 from asterism.units import Q_, Quantity, quantities
+
+from .point_fit import fit_point, gated_spectra  # noqa: F401  (the point-target fit lives in its own module)
 
 ROOT = Path(__file__).resolve().parents[1]
 FETCH = ROOT / "data" / "external" / "fetch_recordings.py"
@@ -166,125 +163,6 @@ def coarse_image(rec: RawRecording, xs: Quantity, zs: Quantity, *, frame: int = 
             vals = a[ch[None, :], idx] * np.exp(2j * np.pi * f0 * (tau - (t0[k] + idx / fs)))
             image[s:s + chunk] += np.sum(np.where(ok, vals, 0.0), axis=1)
     return np.abs(image).reshape(gx.shape)
-
-
-# ---- the point-target fit -----------------------------------------------------------------------------------
-
-def gated_spectra(rec: RawRecording, frame: int, centre_us: np.ndarray, length: Quantity, taper: float,
-                  freqs_mhz, max_bytes: float = 2.5e8) -> np.ndarray:
-    """(frequencies, events, channels): the Fourier integral of every kept trace through a gate
-    of ``length`` about ``centre_us`` (events, channels), at each frequency, with the phase
-    referred to the gate centre -- so an echo ``d`` after the centre has the phase -2 pi f d."""
-    t0 = np.asarray(rec.t0.to("us").magnitude, dtype=float)
-    centre = np.where(np.isfinite(centre_us), centre_us, 0.0)
-    out = np.zeros((len(freqs_mhz), rec.n_events, rec.n_channels), dtype=complex)
-    step = max(1, int(max_bytes // (rec.n_channels * rec.n_samples * 8)))
-    f_d = float(rec.f_demod.to("MHz").magnitude) if rec.iq else 0.0
-    for s in range(0, rec.n_events, step):
-        ev = np.arange(s, min(s + step, rec.n_events))
-        y = rec.traces(frame, ev)
-        for i, f in enumerate(freqs_mhz):
-            z = frontend.demodulate_about(y, rec.fs, Q_(float(f) - f_d, "MHz"), t0=Q_(t0[ev][:, None], "us"),
-                                          centre=Q_(centre[ev], "us"), length=length, taper=taper)
-            if rec.iq:                                   # half: the real trace's Fourier integral (demodulate_iq)
-                z = 0.5 * z
-            out[i, ev] = z * np.exp(2j * np.pi * float(f) * centre[ev])
-    out[:, np.asarray(rec.event_elements) < 0] = 0.0
-    return out
-
-
-def _profile(resid: np.ndarray, w: np.ndarray, index: np.ndarray, n: int) -> tuple:
-    """Weighted mean of ``resid`` per element ``index`` (same shape), and the weight each got."""
-    ok = w > 0
-    num = np.bincount(index[ok], weights=(w * resid)[ok], minlength=n)
-    den = np.bincount(index[ok], weights=w[ok], minlength=n)
-    return np.where(den > 0, num / np.maximum(den, 1e-300), np.nan), den
-
-
-@quantities(start="[length]", c="[length]/[time]")
-def fit_point(rec: RawRecording, start: Quantity, *, frame: int = 0, c: Quantity | None = None, fit_c: bool = False,
-              periods: float = 8.0, taper: float = 0.25, span: float = 0.2, n_freq: int = 7, floor: float = 0.1,
-              passes: int = 3) -> dict:
-    """Locate a point target from the group delays of its echo, pair by pair.
-
-    A gate of ``periods`` periods of f0 follows the current model's two-way delay; the gated
-    echo of every kept pair is taken at ``n_freq`` frequencies over f0 (1 +- ``span``) and its
-    delay after the gate centre read from the phase step between neighbouring frequencies
-    (amplitude-weighted). Position (two coordinates for a line array, three otherwise) and one
-    time-zero offset are fitted to those delays by weighted least squares, the sound speed too
-    with ``fit_c``; pairs weaker than ``floor`` of the strongest are left out. Repeated
-    ``passes`` times from the new model, then measured once more: the residuals returned are
-    read with the gate on the fitted model.
-
-    Returns a dict: position_um, c_m_s, t_off_us (an echo arrives that much later on the
-    recording's clock than the geometry says), pair_rms_us (weighted RMS residual over pairs),
-    element_rms_us (RMS over elements of the transmit and receive profiles: the residual
-    averaged over the other side, which is what one delay per element would have to absorb),
-    phase_rms_rad (residual phase at f0 about its mean), the two profiles and the pair count."""
-    pos = rec.aperture.positions.to("um").magnitude
-    f0 = float(rec.f0.to("MHz").magnitude)
-    length = Q_(float(periods) / f0, "us")
-    freqs = f0 * (1.0 + float(span) * np.linspace(-1.0, 1.0, int(n_freq)))
-    df = float(freqs[1] - freqs[0])
-    tx_el = rec.transmit_element()
-    els = np.asarray(rec.event_elements)
-    has = els >= 0
-    rx_el = np.clip(els, 0, None)
-    coords = [0, 2] if np.ptp(pos[:, 1]) == 0 else [0, 1, 2]
-    p = np.asarray(start.to("um").magnitude, dtype=float).reshape(3).copy()
-    cc = float((rec.c if c is None else c).to("um/us").magnitude)
-    t_off = 0.0
-
-    def model(p_now, c_now, off):
-        d = np.linalg.norm(p_now[None, :] - pos, axis=1) / c_now
-        return d[tx_el][:, None] + d[rx_el] + off
-
-    def measure(centre):
-        z = gated_spectra(rec, frame, centre, length, taper, freqs)
-        lag = np.sum(z[1:] * np.conj(z[:-1]), axis=0)
-        power = np.sum(np.abs(z) ** 2, axis=0)
-        w = np.where(has, power / max(float(power.max()), 1e-300), 0.0)
-        w = np.where(np.sqrt(w) >= float(floor), w, 0.0)
-        return centre - np.angle(lag) / (2.0 * np.pi * df), w, z[len(freqs) // 2]
-
-    for _ in range(int(passes)):
-        tau, w, _ = measure(model(p, cc, t_off))
-        use = w > 0
-        root_w = np.sqrt(w[use])
-
-        def residual(q, p0=p.copy(), c0=cc):
-            p_now = p0.copy()
-            p_now[coords] += q[:len(coords)]
-            c_now = c0 * (1.0 + q[len(coords) + 1]) if fit_c else c0
-            return root_w * (tau - model(p_now, c_now, q[len(coords)]))[use]
-
-        q0 = np.zeros(len(coords) + 1 + int(fit_c))
-        q0[len(coords)] = t_off
-        scale = np.array([100.0] * len(coords) + [0.05] + [1e-3] * int(fit_c))
-        sol = least_squares(residual, q0, x_scale=scale, xtol=1e-12, ftol=1e-12, gtol=1e-12)
-        p[coords] += sol.x[:len(coords)]
-        t_off = float(sol.x[len(coords)])
-        if fit_c:
-            cc *= 1.0 + float(sol.x[len(coords) + 1])
-
-    final = model(p, cc, t_off)
-    tau, w, z_mid = measure(final)
-    use = w > 0
-    resid = np.where(use, tau - final, 0.0)
-    pair_rms = float(np.sqrt(np.sum(w * resid**2) / np.sum(w)))
-    tx_index = np.broadcast_to(tx_el[:, None], els.shape)
-    tx_prof, tx_w = _profile(resid, w, tx_index, rec.n_elements)
-    rx_prof, rx_w = _profile(resid, w, rx_el, rec.n_elements)
-    kept = np.concatenate([tx_prof[tx_w >= 0.05 * tx_w.max()], rx_prof[rx_w >= 0.05 * rx_w.max()]])
-    mean_phasor = np.sum(w * z_mid / np.maximum(np.abs(z_mid), 1e-300))
-    phase = np.angle(z_mid * np.conj(mean_phasor))
-    return {"position_um": [float(v) for v in p], "c_m_s": float(Q_(cc, "um/us").to("m/s").magnitude),
-            "t_off_us": t_off, "pair_rms_us": pair_rms, "element_rms_us": float(np.sqrt(np.mean(kept**2))),
-            "element_max_us": float(np.max(np.abs(kept))),
-            "phase_rms_rad": float(np.sqrt(np.sum(w * phase**2) / np.sum(w))),
-            "n_pairs": int(use.sum()), "n_pairs_kept_fraction": float(use.sum() / max(int(has.sum()), 1)),
-            "tx_profile_us": [float(v) for v in tx_prof], "rx_profile_us": [float(v) for v in rx_prof],
-            "gate_periods": float(periods), "taper": float(taper), "fit_c": bool(fit_c)}
 
 
 # ---- speckle: scatterers that fill what a gate admits ------------------------------------------------------------

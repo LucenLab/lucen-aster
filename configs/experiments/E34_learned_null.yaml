@@ -1,0 +1,29 @@
+# E34 -- What does a null learned from repeated resting frames remove on frames it has not seen?
+# Rat liver in vivo on the L12-3v (Stanford deposit, Figshare+ 28291985): two files of ten frames.
+# Body: experiments/learned_null.py. Plan: docs/public_recordings.md. Judges no claim.
+#
+# Pass mark, FIXED BEFORE the run, per file: learned on frames 0, 2, 4, 6, 8 (all four directions of
+# their deviations) and tested on frames 1, 3, 5, 7, 9 under a range gate at 12 mm, the rejection is
+# within 6 dB of the frame SNR limit (what is left is then the noise of one firing, read from the
+# pairs the multiplexed probe measured twice in a frame).
+# Prediction of the simulation: clutter of a few directions on scatterers that stay put is removed to
+# the limit (E12: 87 dB from 42 fields on the same scatterers).
+reading: tissue                          # a learned null: assumption 6 of docs/ASSUMPTIONS.md
+extends: ../patch_2mhz_na030.yaml
+name: E34_learned_null
+experiment: E34
+question: How close to the noise does a null learned on five resting frames bring five frames it has not seen?
+recordings:
+  dir: data/external/recordings          # python -I data/external/fetch_recordings.py --only rats
+  resting: { rat1: rat1_fsa, rat14_fast: rat14_invivo_fsa_fast }
+learned_null:
+  gate_periods: 16.0
+  taper: 0.25
+  depth_mm: 12.0
+  depths_mm: [8.0, 12.0, 16.0]
+  marks: { shortfall_db: 6.0 }
+run: { seeds: 1 }
+outputs: [rejection_db, limit_db, shortfall_db]
+pass_condition: "every file: held-out rejection within 6 dB of the frame SNR limit"
+supports: []
+refutes: []

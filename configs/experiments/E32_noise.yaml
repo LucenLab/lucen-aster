@@ -1,0 +1,37 @@
+# E32 -- Is the entry noise of a real array white and Gaussian, and does the estimator find features in it?
+# A still phantom on the C5-2v (Stanford deposit, Figshare+ 28291988), ten frames, element by element and
+# Hadamard-encoded. Body: experiments/real_noise.py. Plan: docs/public_recordings.md. Judges no claim.
+#
+# Three noise samples under 40 range gates each: A frame differences (added when the files turned out to
+# hold ten frames), B the reciprocity residual, C Hadamard against element by element.
+# Pass marks, FIXED BEFORE the run, applied to each sample:
+#   correlation  median |correlation| between receive channels under 0.05
+#   kurtosis     excess kurtosis of real and imaginary parts within 0.2 of zero
+#   features     at most 3 features in 200 matrices at the estimator's 14 dB gate (not asked of B: an
+#                antisymmetric matrix is invisible to templates of a common aperture)
+# Prediction of the simulation (run beside it): white Gaussian matrices give the independence value
+# sqrt(ln 2 / n) for the correlation, kurtosis 0 and no feature (E6: none in 200 empty scenes).
+extends: ../patch_2mhz_na030.yaml
+name: E32_noise
+experiment: E32
+question: Is the noise of a real Tx-Rx matrix white across receive channels and Gaussian, and how many features does the estimator find in it?
+recordings:
+  dir: data/external/recordings          # python -I data/external/fetch_recordings.py --only stanford
+  frames: c52v_nolayer_fsa
+  hadamard: c52v_nolayer_had             # the same view 25 s earlier
+noise_samples:
+  n_gates: 40
+  gate_periods: 12.0                     # [after the headers were read] the plan's 16 periods do not fit 40 times,
+                                         # side by side, in the middle 80 % of a 156 us record; 12 do
+  taper: 0.25
+  record_fraction: 0.8
+  frame_pairs: [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
+  hadamard_frames: [0, 1, 2, 3, 4]
+  operator: { depth_mm: 40.0, roi_mm: [-20.0, 20.0] }
+  n_simulated: 200
+  marks: { correlation: 0.05, kurtosis: 0.2, features: 3 }
+run: { seeds: 1 }
+outputs: [correlation, kurtosis, features, entry_snr_db]
+pass_condition: "every sample: correlation < 0.05, |excess kurtosis| <= 0.2, at most 3 features in 200 matrices"
+supports: []
+refutes: []

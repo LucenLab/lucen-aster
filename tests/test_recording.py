@@ -375,11 +375,52 @@ def test_a_planted_time_zero_offset_is_recovered(tmp_path, shift_us):
     period_us = 1.0 / float(F0.to("MHz").magnitude)
     assert abs(fit["t_off_us"] - shift_us) < period_us / PERIOD_FRACTION
     assert np.linalg.norm(np.asarray(fit["position_um"]) - [X_UM, 0.0, 40000.0]) < LAM_UM / 20
-    assert fit["pair_rms_us"] < period_us / 200 and fit["element_rms_us"] < period_us / 200
+    assert fit["pair_phase_rms_rad"] < 2 * np.pi / 200 and fit["element_rms_us"] < period_us / 200
+    assert fit["coherence"] > 0.999
     assert fit["c_m_s"] == pytest.approx(1540.0)                                  # held at the scanner's value
     free = fit_point(rec, Q_([X_UM + 300.0, 0.0, 40000.0 - 400.0], "um"), fit_c=True)
     assert free["c_m_s"] == pytest.approx(1540.0, rel=5e-3)
     assert abs(free["t_off_us"] - shift_us) < period_us / 4                       # c, depth and offset trade off
+
+
+def test_a_wire_no_brighter_than_the_speckle_around_it_is_still_located():
+    """What the phantom recordings are: trace by trace the wire's echo is as strong as the
+    speckle arriving with it, and its image stands out by the coherent gain alone. A fit to the
+    delay of each pair's echo (the first version of ``fit_point``) is then a fit to noise; one
+    read from sums over the aperture finds the wire and the planted time zero."""
+    from asterism.io.recording import RawRecording
+    from asterism.synth.scatter import Scatterers
+    from experiments.real_data import fit_point, gate_volume
+
+    ap = _planar(n=32)
+    truth, shift_us = np.array([X_UM, 0.0, 40000.0]), 0.2
+    wire = Scatterers(Q_(truth[None, :], "um"), np.array([1.0]))
+    lo, hi = echo_window(ap, ap, wire, C).to("us").magnitude
+    speckle = gate_volume(ap, Q_([lo - 2.0, hi + 2.0], "us"), C, 3000, np.random.default_rng(8))
+    keep = np.linalg.norm(speckle.positions.to("um").magnitude - truth[None, :], axis=1) > 1500.0
+    speckle = Scatterers(Q_(speckle.positions.to("um").magnitude[keep], "um"), speckle.chi[keep])
+    s_lo, s_hi = echo_window(ap, ap, speckle, C).to("us").magnitude
+    record = Q_([np.floor(s_lo - 9 * PULSE.sigma_t_us), np.ceil(s_hi + 9 * PULSE.sigma_t_us)], "us")
+    first = float(record.magnitude[0])
+    y_wire = synthesise(ap, ap, wire, FS, F0, record, C)
+    y_speckle = synthesise(ap, ap, speckle, FS, F0, record, C)
+
+    def about(y):
+        rec = RawRecording.from_arrays(ap, y[None], FS, F0, C, Q_(first, "us"))
+        return rec.to_matrix(about=Q_(truth, "um"), length=Q_(4.0, "us"))
+
+    level = np.linalg.norm(about(y_wire)) / np.linalg.norm(about(y_speckle))      # equal energy under the wire's gate
+    rec = RawRecording.from_arrays(ap, (y_wire + level * y_speckle)[None], FS, F0, C, Q_(first + shift_us, "us"))
+    fit = fit_point(rec, Q_(truth + np.array([200.0, 0.0, -300.0]), "um"))
+    period_us = 0.5
+    assert 0.6 < fit["coherence"] < 0.9          # equal parts wire and speckle pair by pair: 1 / E|1 + exp(i phi)| = 0.79
+    assert fit["pair_phase_rms_rad"] > 0.6       # ... and a phase that is anywhere in a half turn
+    # depth comes from the wavefront's curvature alone, which speckle blurs; what the fit then
+    # holds to a twentieth of a period is the echo's arrival, depth and time zero taken together
+    depth_error_us = 2.0 * (fit["position_um"][2] - truth[2]) / float(C.to("um/us").magnitude)
+    assert abs(fit["t_off_us"] - shift_us + depth_error_us) < period_us / PERIOD_FRACTION
+    assert abs(fit["position_um"][0] - truth[0]) < 150.0 and abs(fit["position_um"][2] - truth[2]) < 3000.0
+    assert fit["element_rms_us"] < period_us / 8                                # 32 elements a side: 15 dB of gain each
 
 
 @needs_h5py
@@ -522,6 +563,13 @@ def test_an_in_memory_recording_goes_through_the_same_front_end():
     assert _rel(rec.to_matrix(pulse_gain=PULSE.gain), K) < MATRIX_TOL
     with pytest.raises(ValueError, match="frames"):
         RawRecording.from_arrays(ap, y, FS, F0, C, Q_(44.0, "us"))
+    # a sub-array is the same recording with fewer elements, in the order asked for
+    keep = [9, 1, 4, 5]
+    sub = rec.select(keep)
+    assert sub.shape == (1, 4, 4, 320) and sub.is_element_basis
+    assert np.array_equal(sub.aperture.positions.magnitude, ap.positions.magnitude[keep])
+    assert np.allclose(sub.to_matrix(pulse_gain=PULSE.gain), rec.to_matrix(pulse_gain=PULSE.gain)[np.ix_(keep, keep)],
+                       rtol=0, atol=1e-18)
 
 
 def test_the_simulated_point_of_a_recorded_array_is_found_where_it_was_put():

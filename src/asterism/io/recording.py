@@ -62,6 +62,16 @@ REQUIRED_FIELDS = ("format", "f0_mhz", "c_m_s", "tx_positions_um", "tx_normals",
 _NPZ_KEYS = ("matrices", "header")
 
 
+class _EventSubset:
+    """A reader that sees only some events of another (``RawRecording.select``)."""
+
+    def __init__(self, reader, events):
+        self.reader, self.events = reader, np.asarray(events, dtype=int)
+
+    def __call__(self, frame: int, event: int, start: int, stop: int) -> np.ndarray:
+        return self.reader(frame, int(self.events[event]), start, stop)
+
+
 @dataclass(frozen=True, eq=False)
 class RawRecording:
     aperture: Aperture             # recorded element positions and normals
@@ -264,6 +274,26 @@ class RawRecording:
             total[int(u), els[ok]] += e[k, ok]
             count[int(u), els[ok]] += 1
         return total / np.maximum(count, 1)
+
+    def select(self, elements) -> "RawRecording":
+        """The recording a sub-array would have made: the transmits of ``elements`` alone, and
+        those elements on receive, renumbered in the order given. Needs one firing element per
+        transmit. Nothing is read; the channels that are dropped are simply not looked at."""
+        keep = np.asarray(elements, dtype=int).reshape(-1)
+        index = np.full(self.n_elements, -1, dtype=int)
+        index[keep] = np.arange(keep.size)
+        fired = self.transmit_element()
+        events = np.flatnonzero(index[fired] >= 0)
+        els = np.asarray(self.event_elements)[events]
+        ap = Aperture(Q_(self.aperture.positions.to("um").magnitude[keep], "um"),
+                      np.asarray(self.aperture.normals)[keep], self.aperture.kind)
+        return RawRecording(aperture=ap, fs=self.fs, f0=self.f0, c=self.c, weights=np.eye(keep.size),
+                            delays=Q_(np.zeros((keep.size, keep.size)), "us"), event_transmit=index[fired[events]],
+                            event_elements=np.where(els >= 0, index[np.clip(els, 0, None)], -1),
+                            t0=Q_(np.asarray(self.t0.to("us").magnitude)[events], "us"), n_frames=self.n_frames,
+                            n_samples=self.n_samples, reader=_EventSubset(self.reader, events),
+                            dead=np.asarray(self.dead)[keep], iq=self.iq, f_demod=self.f_demod,
+                            meta={**self.meta, "elements": [int(e) for e in keep]})
 
     def to_matrix(self, frame: int = 0, *, overlap: str = "mean", decode: bool = True, **front_end) -> np.ndarray:
         """The Tx-Rx matrix of one frame: (elements, elements) in element coordinates, or

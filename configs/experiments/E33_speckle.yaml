@@ -1,0 +1,33 @@
+# E33 -- How many directions does a real speckle matrix have, against scatterers filling the gate's volume?
+# The C5-2v on an ATS 549 phantom with nothing above it (Figshare+ 28291988) and the ESPCI 32 x 32 array on
+# pork over a phantom (Zenodo 8159177). Body: experiments/speckle_seed.py. Plan: docs/public_recordings.md.
+# Judges no claim.
+#
+# Pass mark, FIXED BEFORE the run, per case: the participation ratio and the 90 %-energy rank of the real
+# gated matrix each within 20 % of the mean over 24 simulated draws (same array, same gate, scatterers
+# uniform over what the gate admits, the harness's point-element model with cos obliquity, the band of
+# the recording's own echo, white noise at its entry SNR where it has a second frame).
+reading: tissue                          # speckle: assumption 1 of docs/ASSUMPTIONS.md
+extends: ../patch_2mhz_na030.yaml
+name: E33_speckle
+experiment: E33
+question: Does gated speckle on a real array fill as many directions of the matrix as scatterers filling the gate's volume do in the harness's model of that array?
+recordings:
+  dir: data/external/recordings          # python -I data/external/fetch_recordings.py --only stanford,espci
+speckle:
+  gate_periods: 16.0
+  taper: 0.25
+  n_scatterers_plane: 50000              # a line array: the imaging plane
+  n_scatterers_volume: 100000            # a two-dimensional array: the volume
+  n_scatterers_line: 4000                # the harness's line model, for contrast
+  frames_reported: 4
+  cases:
+    c52v_phantom: { key: c52v_nolayer_fsa, depth_mm: 40.0, c_m_s: 1448.0 }   # c: E31's wires, the same phantom [after E31]
+    espci_pork: { key: espci_pork, depth_mm: 15.0, stride: 4 }               # every fourth element both ways: 8 x 8
+    espci_phantom: { key: espci_pork, depth_mm: 45.0, stride: 4 }
+  marks: { relative: 0.20 }
+run: { seeds: 24, n_workers: 6 }
+outputs: [participation_ratio, rank_90]
+pass_condition: "every case: participation ratio and 90 %-energy rank within 20 % of the mean of 24 simulated draws"
+supports: []
+refutes: []
