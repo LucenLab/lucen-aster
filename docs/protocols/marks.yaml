@@ -1,0 +1,354 @@
+# Pass marks of the protocols in this folder. One row per mark.
+#
+#   id, protocol   the mark and the protocol that cites it
+#   what           what is measured on the bench and compared
+#   unit           unit of the number
+#   config         name of the simulation config the number comes from (configs/experiments/<config>.yaml)
+#   run            the run folder under results/ the mark was written against. If that run is later
+#                  listed in results/SUPERSEDED.yaml the mark FAILS until it is re-read and this
+#                  field is changed: a pass mark may not move without someone looking.
+#   path           where the number is in that run's metrics.json: a string is a key, an integer an
+#                  index, a mapping selects the one list element that contains it. null = a place
+#                  kept for a run whose metrics are not yet known.
+#   guards         statements about the same metrics that must hold for the path to mean what it did
+#   reduce, scale  optional: max | min | mean over a list or mapping; a factor applied to the number
+#   rule           at_most | at_least (number x scale + add) | within (tolerance, or relative) |
+#                  within_factor (factor) | compare (reported beside, no bound)
+#   expected       true: the config is not in this branch yet (another track's, or the lead's)
+#   value, basis   instead of config and path: a mark fixed by a rule or a regulation, with its basis
+#
+# `python -m asterism.report.protocols` prints every mark with its number from the NEWEST run of
+# its config. Nothing in the protocol documents is to be read as a number unless it is here.
+
+marks:
+  # ---- P10: a skull in the path ---------------------------------------------------------------
+  - id: P10-M1
+    protocol: P10
+    what: "control, no skull: two-way full width at half maximum of the wire's response, scaled by lambda z / D of the bench"
+    unit: um
+    config: E1_psf_metrology
+    run: cda352e0c61c
+    path: [operating_points, patch_2mhz_na030, w_2way_um]
+    rule: {kind: within, relative: 0.05}
+  - id: P10-M2
+    protocol: P10
+    what: "control, no skull: second over first singular value of the wire's matrix in the simulation (round-off; the bench's floor is its noise)"
+    unit: ""
+    config: E0_invariants
+    run: e8f7a985f119        # on main; it supersedes d4d54069b325 with the same number (2.11e-16). This branch
+                             # still holds only the older run, so here the mark reads that one and says so.
+    path: [rank_ratio, max]
+    rule: {kind: compare}
+  - id: P10-M3
+    protocol: P10
+    what: "the bar: model error the appendix's C.3.3 allows; without a skull both the second singular value and the gain error at 1 mm must be under it"
+    unit: ""
+    config: E13_fullwave_screen
+    run: 7e980b49c0fd
+    path: [bars, 0]
+    rule: {kind: at_most}
+  - id: P10-M4
+    protocol: P10
+    what: "gain error of one screen over a 1 mm patch (the error per mm of separation), rough skull of 2.5 mm"
+    unit: per mm
+    config: E13_fullwave_screen
+    run: 7e980b49c0fd
+    path: [groups, {kind: layered, thickness_mm: 2.5}, eps_centred, mean, 3]
+    guards: [{path: [groups, {kind: layered, thickness_mm: 2.5}, patch_mm, 3], equals: 1.0}]
+    rule: {kind: within_factor, factor: 2.0}
+  - id: P10-M5
+    protocol: P10
+    what: "gain error of one screen over a 1 mm patch, rough skull of 4 mm"
+    unit: per mm
+    config: E13_fullwave_screen
+    run: 7e980b49c0fd
+    path: [groups, {kind: layered, thickness_mm: 4.0}, eps_centred, mean, 3]
+    guards: [{path: [groups, {kind: layered, thickness_mm: 4.0}, patch_mm, 3], equals: 1.0}]
+    rule: {kind: within_factor, factor: 2.0}
+  - id: P10-M6
+    protocol: P10
+    what: "gain error of one screen over a 1 mm patch, rough skull of 6.5 mm"
+    unit: per mm
+    config: E13_fullwave_screen
+    run: 7e980b49c0fd
+    path: [groups, {kind: layered, thickness_mm: 6.5}, eps_centred, mean, 3]
+    guards: [{path: [groups, {kind: layered, thickness_mm: 6.5}, patch_mm, 3], equals: 1.0}]
+    rule: {kind: within_factor, factor: 2.0}
+  - id: P10-M7
+    protocol: P10
+    what: "patch size at which the gain error reaches the 2e-2 a pilot calibration delivers, rough skull of 2.5 mm"
+    unit: mm
+    config: E13_fullwave_screen
+    run: 7e980b49c0fd
+    path: [groups, {kind: layered, thickness_mm: 2.5}, crossing, eps_centred, {bar: 0.02}, patch_mm]
+    rule: {kind: compare}
+  - id: P10-M8
+    protocol: P10
+    what: "what the claim needs: one screen must hold to 2e-2 over at least one resolution cell (scaled by lambda z / D of the bench)"
+    unit: mm
+    config: E1_psf_metrology
+    run: cda352e0c61c
+    path: [operating_points, patch_2mhz_na030, w_2way_um]
+    scale: 0.001
+    rule: {kind: at_least}
+  - id: P10-M9
+    protocol: P10
+    what: "gain error of one screen over the smallest patch, 0.2 mm, rough skull of 2.5 mm (to be set against the bar of P10-M3)"
+    unit: ""
+    config: E13_fullwave_screen
+    run: 7e980b49c0fd
+    path: [groups, {kind: layered, thickness_mm: 2.5}, eps_centred, mean, 0]
+    guards: [{path: [groups, {kind: layered, thickness_mm: 2.5}, patch_mm, 0], equals: 0.2}]
+    rule: {kind: compare}
+  - id: P10-M10
+    protocol: P10
+    what: "one-way insertion loss per element, rough skull of 2.5 mm (the noise budget carries 9.8 to 18.4 dB)"
+    unit: dB
+    config: E13_fullwave_screen
+    run: 7e980b49c0fd
+    path: [groups, {kind: layered, thickness_mm: 2.5}, insertion_loss_db, mean]
+    rule: {kind: compare}
+  - id: P10-M11
+    protocol: P10
+    what: "arrival-time error per element, RMS about its mean, rough skull of 2.5 mm"
+    unit: ns
+    config: E13_fullwave_screen
+    run: 7e980b49c0fd
+    path: [groups, {kind: layered, thickness_mm: 2.5}, aberration_ns_rms, mean]
+    rule: {kind: within_factor, factor: 2.0}
+  - id: P10-M12
+    protocol: P10
+    what: "second over first singular value against gate length behind the skull (so far a development probe, docs/fullwave_design.md 7.5: 9.5e-3 to 2.3e-2 at 2 us, 1.3e-3 to 1.5e-3 at 16 us)"
+    unit: ""
+    config: E13_broadband_gate
+    expected: true
+    path: null
+    rule: {kind: within_factor, factor: 2.0}
+  - id: P10-M13
+    protocol: P10
+    what: "order of the calibration model a measured skull needs (the skull track's model-order run)"
+    unit: ""
+    config: E20_skull_model_order
+    expected: true
+    path: null
+    rule: {kind: compare}
+  - id: P10-M14
+    protocol: P10
+    what: "depth the estimator reaches on data through a wave-simulated skull with a fitted calibration model"
+    unit: levels
+    config: E22_fullwave_estimator
+    expected: true
+    path: null
+    rule: {kind: compare}
+
+  # ---- P11: a driven target in a tissue phantom ------------------------------------------------
+  - id: P11-M1
+    protocol: P11
+    what: "linearity: slope of the displacement the estimator reads against the vibrometer's (simulated: 12 nm read with the displacement template, over 12)"
+    unit: ""
+    config: E12_speckle
+    run: bcb8581cb3a5
+    path: [summary, point, {x_mm: {mean: 0.0}}, displacement, amplitude_abs, mean]
+    guards: [{path: [summary, shift_nm, mean], equals: 12.0}]
+    scale: 0.0833333333333
+    rule: {kind: within, relative: 0.10}
+  - id: P11-M2
+    protocol: P11
+    what: "noise: measured displacement noise per frame over lambda / (4 pi rho), rho the measured SNR of the focused echo of the same cell"
+    unit: ""
+    value: 1.5
+    basis: "docs/noise_budget.md section 3: the phase noise of an echo of SNR rho is 1 / rho; 1.5 allows 3.5 dB for what is not thermal"
+    rule: {kind: at_most}
+  - id: P11-M3
+    protocol: P11
+    what: "noise against the budget: measured focused SNR per frame minus the budget recomputed with the bench's own measured inputs, absolute"
+    unit: dB
+    value: 6.0
+    basis: "docs/noise_budget.md sections 5 and 10: with the receive noise, the pressures and the phantom's backscatter measured, what is left unmeasured is the shape of the cell"
+    rule: {kind: at_most}
+  - id: P11-M4
+    protocol: P11
+    what: "averaging: deviation from the square root of the number of blocks at 600 s (simulated with a pilot and the leak projection)"
+    unit: dB
+    config: E2_calibration
+    run: 541c3d382b8b
+    path: [groups, {axes: {calibration.arm: pilot_leak, skull.drift_rms: 0.0}}, sqrt_n_deviation_db, mean, -1]
+    guards: [{path: [groups, {axes: {calibration.arm: pilot_leak, skull.drift_rms: 0.0}}, integration_s, -1], equals: 600.0}]
+    rule: {kind: within, tolerance: 1.0}
+  - id: P11-M5
+    protocol: P11
+    what: "controls: features per control recording at the 14 dB gate (upper 95 % bound of none in 200 empty scenes)"
+    unit: per recording
+    config: E6_estimator
+    run: fc8e156f1f58
+    path: [rows, {gate_z_db: 14.0}, ci95, 1]
+    guards: [{path: [rows, {gate_z_db: 14.0}, false_features_per_scene], equals: 0.0}]
+    rule: {kind: at_most}
+  - id: P11-M6
+    protocol: P11
+    what: "validation: share of recordings in which the driven inclusion passes the held-out-channel test"
+    unit: ""
+    config: E7_end_to_end
+    run: 3abee1cd90ea
+    path: [amplitudes, {deformation_um: 0.0}, pass_rate_by_truth, heldout, true_features]
+    rule: {kind: at_least, add: -0.075}
+  - id: P11-M7
+    protocol: P11
+    what: "validation: share of remounts in which the driven inclusion is found again at its place"
+    unit: ""
+    config: E7_end_to_end
+    run: 3abee1cd90ea
+    path: [amplitudes, {deformation_um: 0.0}, pass_rate_by_truth, remount, true_features]
+    rule: {kind: at_least, add: -0.0833333333333}
+  - id: P11-M8
+    protocol: P11
+    what: "validation: features away from the inclusion that survive all three tests, per recording"
+    unit: per recording
+    config: E7_end_to_end
+    run: 3abee1cd90ea
+    path: [amplitudes, {deformation_um: 0.0}, false_surviving_mean]
+    rule: {kind: at_most}
+  - id: P11-M9
+    protocol: P11
+    what: "position: RMS error of the inclusion's fitted position over its Cramer-Rao bound (simulated worst level at 48 dB, refit)"
+    unit: ""
+    config: E5_mixed
+    run: d1c4c8a834b6
+    path: [groups, {axes: {noise.rho_agg_db: 48}}, variants, refit, per_level, error_over_crb]
+    reduce: max
+    rule: {kind: at_most, scale: 1.5}
+  - id: P11-M10
+    protocol: P11
+    what: "the smallest step of the amplitude ladder the estimator finds on speckle at the measured noise (the tissue ladder)"
+    unit: nm
+    config: E18_tissue_ladder
+    expected: true
+    path: null
+    rule: {kind: within_factor, factor: 2.0}
+  - id: P11-M11
+    protocol: P11
+    what: "one displaced patch of speckle against every template a receiver could fit it with"
+    unit: ""
+    config: E17_tissue_feature
+    expected: true
+    path: null
+    rule: {kind: compare}
+  - id: P11-M12
+    protocol: P11
+    what: "hardware tolerances (element position, timing, gain) the estimator bears before it invents features"
+    unit: ""
+    config: E24_tolerances
+    expected: true
+    path: null
+    rule: {kind: at_most}
+
+  # ---- P12: a stimulus-locked recording in vivo ------------------------------------------------
+  - id: P12-M1
+    protocol: P12
+    what: "uniformity: mean resultant length of the cardiac phase, and of the respiratory phase, at the stimulus onsets of a recording, for each of the first three harmonics"
+    unit: ""
+    value: 0.06
+    basis: "the share of a clutter harmonic that reaches the lock-in is the mean resultant length of its phase at the onsets: 0.06 of 8 nm is 0.5 nm, a third of the standard error P12-M10 allows; 2,400 onsets drawn uniformly exceed 0.06 with probability exp(-2400 x 0.06^2) = 2e-4"
+    rule: {kind: at_most}
+  - id: P12-M2
+    protocol: P12
+    what: "what events in step with a clutter harmonic cost: clutter left over the level-0 source, no jitter (simulated for calibration pilots, with the leak projection; for a stimulus it is an inference)"
+    unit: dB
+    config: E2_harmonic
+    run: 5a3011a2256e
+    path: [groups, {axes: {calibration.arfi.jitter: 0.0, calibration.arm: pilot_leak, calibration.harmonic_remedy: none, clutter.harmonic_hz: 0.72, skull.drift_rms: 0.0}}, leak_ratio_db, mean, 0]
+    rule: {kind: compare}
+  - id: P12-M3
+    protocol: P12
+    what: "the same with the jitter spanning the cycle"
+    unit: dB
+    config: E2_harmonic
+    run: 5a3011a2256e
+    path: [groups, {axes: {calibration.arfi.jitter: 0.5, calibration.arm: pilot_leak, calibration.harmonic_remedy: none, clutter.harmonic_hz: 0.72, skull.drift_rms: 0.0}}, leak_ratio_db, mean, 0]
+    rule: {kind: compare}
+  - id: P12-M4
+    protocol: P12
+    what: "controls (sham, post mortem, shuffled labels): features per control recording at the 14 dB gate"
+    unit: per recording
+    config: E6_estimator
+    run: fc8e156f1f58
+    path: [rows, {gate_z_db: 14.0}, ci95, 1]
+    guards: [{path: [rows, {gate_z_db: 14.0}, false_features_per_scene], equals: 0.0}]
+    rule: {kind: at_most}
+  - id: P12-M5
+    protocol: P12
+    what: "validation: share of remounts in which a feature of the map is found again at its place"
+    unit: ""
+    config: E7_end_to_end
+    run: 3abee1cd90ea
+    path: [amplitudes, {deformation_um: 0.0}, pass_rate_by_truth, remount, true_features]
+    rule: {kind: at_least, add: -0.0833333333333}
+  - id: P12-M6
+    protocol: P12
+    what: "validation: share of features of the map that pass the held-out-channel test"
+    unit: ""
+    config: E7_end_to_end
+    run: 3abee1cd90ea
+    path: [amplitudes, {deformation_um: 0.0}, pass_rate_by_truth, heldout, true_features]
+    rule: {kind: at_least, add: -0.075}
+  - id: P12-M7
+    protocol: P12
+    what: "validation: features that survive all three tests in a control recording"
+    unit: per recording
+    config: E7_end_to_end
+    run: 3abee1cd90ea
+    path: [amplitudes, {deformation_um: 0.0}, false_surviving_mean]
+    rule: {kind: at_most}
+  - id: P12-M8
+    protocol: P12
+    what: "exposure: mechanical index, recorded for every sequence used"
+    unit: ""
+    value: 1.9
+    basis: "FDA guidance of 21 February 2023, section 5.2.8 (data/derived/budget_inputs.yaml)"
+    rule: {kind: at_most}
+  - id: P12-M9
+    protocol: P12
+    what: "exposure: derated spatial-peak temporal-average intensity, recorded for every sequence used"
+    unit: mW/cm2
+    value: 720.0
+    basis: "FDA guidance of 21 February 2023, sections 5.2.4 and 5.2.8 (data/derived/budget_inputs.yaml)"
+    rule: {kind: at_most}
+  - id: P12-M10
+    protocol: P12
+    what: "go or no-go: per-block displacement floor measured in P11 at the settings of the recording (5 sigma for 8.03 nm in the 12,000 on/off pairs of one condition)"
+    unit: nm
+    value: 248.0
+    basis: "8.03 nm (data/derived/displacement_inputs.json, paper_table) x sqrt(2 x 12000) / 10^(14/20); docs/noise_budget.md section 3 for the floor and why a pair counts as two blocks"
+    rule: {kind: at_most}
+  - id: P12-M11
+    protocol: P12
+    what: "clutter rejection of a null learned from stimulus-off blocks (simulated: 42 other clutter fields on the same scatterers, noise-free, exact gains)"
+    unit: dB
+    config: E12_speckle
+    run: bcb8581cb3a5
+    path: [summary, clutter, diffuse, nulls, learned, rejection_db, mean]
+    rule: {kind: compare}
+  - id: P12-M12
+    protocol: P12
+    what: "the same with noise and a learning set of the recording's size (the learned-null run)"
+    unit: dB
+    config: E16_learned_null
+    expected: true
+    path: null
+    rule: {kind: within, tolerance: 10.0}
+  - id: P12-M13
+    protocol: P12
+    what: "features per recording at the gate in empty scenes under the tissue reading"
+    unit: per recording
+    config: E16_empty
+    expected: true
+    path: null
+    rule: {kind: at_most}
+  - id: P12-M14
+    protocol: P12
+    what: "depth of the ladder the estimator reaches on speckle at the noise P11 measured"
+    unit: levels
+    config: E18_tissue_ladder
+    expected: true
+    path: null
+    rule: {kind: compare}
