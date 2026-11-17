@@ -1,0 +1,152 @@
+acoustics:
+  focal_depth_mm: 40.0
+  frequency_mhz: 2.0
+  na: 0.3
+  sound_speed_m_s: 1540.0
+  w_paraxial_um: 654
+appendix:
+  boundary_nm: 274
+  centroid_nm: 1513
+  discovery_floor_um: 40.6
+array:
+  kind: random_sparse
+  layout_seed: 0
+  n_elements: 128
+  optimise_draws: 64
+  shape: disc
+calibration:
+  arfi:
+    jitter: 0.1
+    push_us: 10
+    rate_per_s: 72
+  epsilon_cal: 0.0
+  harmonic_remedy: none
+clutter:
+  above_band_floor_db: -40
+  amplitude_nm: 8.0
+  coherence_time_s: null
+  harmonic_hz: null
+  harmonic_rms_nm: 0.0
+  k_c_cycles_per_mm: 0.36
+  period_factor: 1.0
+db_convention: amplitude
+decode:
+  latent_dim: 10
+  n_trials: 200
+  snr_db: 6.0
+  snr_db_list: []
+estimator:
+  clutter_selfcal: 0
+  ell_max: 12
+  gate_z_db: 14.0
+  k_c_cycles_per_mm: null
+  kind_reselect: true
+  leak_projection: 0
+  null_period_factor: 1.0
+  on_reject: stop
+  project_accepted_gains: false
+  refit: false
+  refit_max_passes: 5
+  selfcal_passes: 1
+  split_guard: false
+  variant: greedy
+  width_nuisance: none
+experiment: E14
+geometry:
+  dim: 2
+isoplanatic:
+  lateral_patches: 1
+  n_patches: 100
+motion:
+  correlation_mm: 1.0
+  drift_um_per_s: 0.0
+  n_samples: 32
+  nonrigid_um:
+  - 0.7
+  - 7.0
+name: E14_null_cost_2d
+noise:
+  block_ms: 20
+  integration_s: 600
+  rho_agg_db: 48.3
+null_cost:
+  arms:
+    array.n_elements:
+    - 32
+    - 64
+    - 128
+    - 256
+    array.shape:
+    - disc
+    - square
+    clutter.k_c_cycles_per_mm:
+    - 0.09
+    - 0.135
+    - 0.18
+    - 0.27
+    - 0.36
+    null_cost.screen:
+    - ungained
+    - lognormal
+    operator.quadrature_um:
+    - 200
+    - 100
+    scene.roi_mm:
+    - 10
+    - 15
+    - 20
+    - 30
+    - 40
+  draw_base: 0
+  draws: 24
+  screen: ungained
+  tolerance_db: 0.1
+operator:
+  quadrature_um: 100
+outputs:
+- mean_db
+- on_axis_db
+- worst_corner_db
+- arms
+- ladder.mean_ell
+- ladder.db_per_level_secondary
+pass_condition: patch-averaged loss measured with its interval over aperture draws;
+  verdict by the fixed tolerance
+question: What does the 2-D clutter null cost a point source on the patch, and does
+  a level still cost 6 dB?
+run:
+  save_raw_matrices: false
+  seed_base: 0
+  seeds: 24
+scene:
+  allow_violation: false
+  amplitude_model: ladder
+  blob_width_um: 300.0
+  boundary_dc: 0.0
+  boundary_sigma_um: 50.0
+  gamma: 0.5
+  kinds:
+  - centroid
+  margin_w: 2
+  min_separation_w: 6
+  n_levels: 5
+  physical:
+    active_fraction: 0.05
+    coherent: false
+  roi_mm: 20
+skull:
+  drift_rms: 0.0
+  drift_time_s: 10.0
+  gain_lognormal_sigma: 0.3
+  phase: uniform
+  spatial_modes: 0
+  spatial_rms: 0.1
+supports:
+- D1-null-cost-patch
+validate:
+  heldout_alpha: 0.01
+  heldout_fraction: 0.1
+  n_bootstrap: 200
+  n_bootstrap_repeel: 0
+  n_remounts: 5
+  pose_shift_um: 0.0
