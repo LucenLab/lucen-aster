@@ -153,7 +153,8 @@ def test_a_seed_is_reproducible_and_the_slab_does_not_depend_on_it():
     c, _ = fs.run_seed(with_kind(cfg, "layered"), 4)
 
     def same(r, s, ignore=("seconds",)):                                      # wall time is not reproducible; nan == nan here
-        return json.dumps({k: v for k, v in r.items() if k not in ignore}, sort_keys=True) ==             json.dumps({k: v for k, v in s.items() if k not in ignore}, sort_keys=True)
+        text = [json.dumps({k: v for k, v in d.items() if k not in ignore}, sort_keys=True) for d in (r, s)]
+        return text[0] == text[1]
 
     assert same(a, b) and all(np.array_equal(raw_a[k], raw_b[k]) for k in raw_a)
     assert a["eps_tiled"] != c["eps_tiled"]

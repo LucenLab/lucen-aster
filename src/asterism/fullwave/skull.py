@@ -50,7 +50,7 @@ and any variation along the out-of-plane axis.
 The skull is voxelised on the lattice it is drawn on (the 100 um grid of the operating
 point): a node belongs to the layer its centre lies in, so every face sits half-way between
 two rows of nodes. That is where the solver's interface error is smallest -- the transmitted
-amplitude of a slab is 1 % low there at 7.7 points per wavelength, against 6 to 11 % for a
+amplitude of a slab is 1 % low there at 7.7 points per wavelength, against 3 to 13 % for a
 face placed elsewhere in a cell by averaging the two materials (docs/fullwave_design.md) --
 and it is what a CT-derived skull is, at a coarser pitch. The price is stated here: each
 interface is rounded to the lattice, which adds 29 um rms (pitch / sqrt 12) to its
