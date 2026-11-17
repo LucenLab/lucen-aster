@@ -1,18 +1,35 @@
 """gamma from a map: contrast per dyadic scale, its per-octave ratio, and when not to quote one.
 
 The appendix (C.7.1) says the contrast decay per recursion level is "extractable today from the
-deposited maps (spatial power spectrum of the neural response)". This module is that extraction
-and the conditions under which it means something. docs/gamma_data_search.md records what the
-deposited maps are and what they can support.
+deposited maps (spatial power spectrum of the neural response)". This module is that
+extraction and the conditions under which it means something. docs/gamma_data_search.md
+records what the deposited maps are and what they can support.
 
 What is measured
 ----------------
-The field (a 1-D profile or a 2-D map, real or complex) is split into octave bands: band j is
-the field filtered by an isotropic log-Gaussian window centred on the wavelength
-lambda_j = lambda_min * 2**j, with a power FWHM of exactly one octave. Three statistics of the
-band-passed detail D_j are taken over the pixels further than ``margin`` wavelengths from the
-border (the cone of influence; the field is reflected at its borders before filtering, never
-wrapped):
+The field (a 1-D profile or a 2-D map, real or complex) is split into bands one octave apart,
+band j centred on the wavelength lambda_j = lambda_min * 2**j. A band is made in two steps:
+
+1. the fourth difference of the field at a lag of a quarter wavelength (in a map, the
+   five-point Laplacian at that lag, twice), taken only where the stencil fits. It is exact
+   and local, and it annihilates any cubic trend before anything else touches the data;
+2. an isotropic log-Gaussian window in the Fourier domain, on the differenced field reflected
+   at its borders.
+
+Step 1 is there because of the range that matters: at gamma = 0.125 the detail ten octaves
+below the largest scale is 1e-9 of the field, and a window applied to the raw field lets the
+border through at 1e-6 (the first run of tests/test_gamma.py returned 0.38 for a true 0.125).
+After the difference the large scales are gone and the window only shapes the band. The lag
+scales with the wavelength, so every band is an exact dilation of every other and a power law
+is measured without a pixel-scale correction. Transfer, with u = k * lambda_j:
+
+    T(u) = [sin(pi u / 4) / sin(pi / 4)]**4
+           * exp(-(ln u + s)**2 / (2 sigma**2) + s**2 / (2 sigma**2))
+
+sigma**2 = ln 2 / 4 and s = pi sigma**2 put the peak at u = 1 with unit gain (in a map, along
+the axes; up to 24 % more along the diagonals). T is 0.19 an octave below the centre frequency
+and 0.11 an octave above. Three statistics of the detail D_j are taken over the pixels further
+than ``margin`` wavelengths from the border of the differenced field (the cone of influence):
 
     contrast   c_j = sqrt(<|D_j|^2>)                 RMS amplitude; what a power spectrum gives
     local      a_j = sqrt(<|D_j|^4> / <|D_j|^2>)     amplitude where the band's energy sits
@@ -76,22 +93,36 @@ Refusals
 * fewer than MIN_SCALES octave bands lie in the fitted range (a bend cannot be told from a
   power law on fewer);
 * a fitted band departs from the fitted power law by more than ``max_misfit_db`` (amplitude
-  dB) and by more than MISFIT_Z bootstrap standard deviations of its own residual: the single
-  ratio then mispredicts the contrast at that scale, which is what the octave law consumes;
+  dB) and by more than MISFIT_Z standard deviations of its own residual (the larger of the
+  bootstrap value and what a Gaussian field with N_valid / lambda**d independent samples
+  would give): the single ratio then mispredicts the contrast at that scale, which is what
+  the octave law consumes;
 * fewer than MIN_BLOCKS bootstrap blocks fit in the map (no interval, so no number);
+* the ratio comes out below GAMMA_FLOOR = 2**-3.5 (see Limits);
 * a fitted band has no detail at all.
 A departure larger than the tolerance that is within its sampling noise is not a refusal: the
 number is returned with its (wide) interval and ``reason`` says so.
 
 Limits
 ------
-The finest band is centred on 4 pixels (half the Nyquist frequency, where its window is down
-to a quarter in amplitude, 6 % in power). The coarsest is the shortest side over
-2 * margin + 4. Nothing here knows about the map's own resolution, noise floor or smoothing:
-a band below the map's resolution measures the instrument that made the map. Pixels are
-assumed square. The bootstrap treats blocks one coarsest wavelength wide as independent,
-which at the coarsest band they are not quite; the interval is the sampling spread of the
-slope over the map, not a bound on how far the field is from a power law.
+Band centres are multiples of four pixels (the lag is a whole number of pixels); the finest is
+4 pixels, half the Nyquist frequency. The coarsest is the shortest side over 2 * margin + 4
+(a band loses half a wavelength to the difference and ``margin`` wavelengths to the cone of
+influence on each side, and three must be left). The difference has four vanishing moments:
+a field smoother than H = 3.5 (gamma below 2**-3.5 = 0.088) is refused rather than measured.
+
+A band below the map's own resolution measures the instrument that made the map, and it can
+do so as a clean power law: a red field averaged over a sliding disc reads 0.21-0.28 per
+octave inside the disc, white noise through the same disc reads 0.70 (the disc's rim is an
+edge). Nothing in the data says where that sets in, so it is an input: with ``resolution``
+(the map's PSF FWHM or averaging-window diameter) only bands at least RESOLUTION_WAVELENGTHS
+resolutions long are fitted (a Gaussian PSF takes under 1 dB off such a band, a disc 0.3 dB).
+Without it every band is taken at face value.
+
+Pixels are assumed square. The bootstrap treats blocks one coarsest wavelength wide as
+independent, which at the coarsest band they are not quite; the interval is the sampling
+spread of the slope over the map, not a bound on how far the field is from a power law (a
+deterministic ladder has an interval of width 1e-6).
 
 Command line: ``python -m asterism.metrics.gamma MAP --spacing-um 30`` (see :func:`main`).
 """
@@ -111,21 +142,27 @@ from scipy import fft as sfft
 
 from ..units import Q_, Quantity, db_from_amplitude_ratio, quantities, require_quantity
 
-BAND_SIGMA_LN = float(np.sqrt(np.log(2.0)) / 2.0)   # log-Gaussian band: power FWHM = one octave
-MIN_WAVELENGTH_PX = 4.0          # finest band centre; below this the window is cut by Nyquist
+ORDER = 4                        # order of the difference = its vanishing moments (even)
+BAND_SIGMA_LN = float(np.sqrt(np.log(2.0)) / 2.0)             # log-Gaussian window, sigma of ln k
+WINDOW_SHIFT = ORDER * (np.pi / 4.0) * BAND_SIGMA_LN**2       # ln(window centre / band centre)
+BAND_GAIN = float((4.0 * np.sin(np.pi / 4.0) ** 2) ** (ORDER // 2)
+                  * np.exp(-0.5 * (WINDOW_SHIFT / BAND_SIGMA_LN) ** 2))  # both steps, at the centre
+MIN_WAVELENGTH_PX = 4.0          # finest band centre: a lag of one pixel
 MARGIN_WAVELENGTHS = 2.0         # cone of influence dropped at each border, per band
-MIN_INTERIOR_WAVELENGTHS = 4.0   # what must be left of the shortest side at the coarsest band
-PAD_WAVELENGTHS = 2.0            # reflection padding, in coarsest wavelengths
+MIN_INTERIOR_WAVELENGTHS = 3.0   # what must be left of the shortest side at the coarsest band
+PAD_WAVELENGTHS = 2.0            # reflection padding, in window wavelengths
+RESOLUTION_WAVELENGTHS = 6.0     # shortest fitted band, in units of the map's own resolution
+GAMMA_FLOOR = float(2.0 ** -(ORDER - 0.5))   # below this the ratio is the difference's own
 MIN_SCALES = 4                   # fewer fitted bands than this and a power law is untestable
 MIN_BLOCKS = 8                   # fewer bootstrap blocks than this and there is no interval
-MAX_BLOCKS = 4096                # more than this and blocks are made larger (memory of the resampling)
-MAX_MISFIT_DB = 1.0             # a fitted band may sit this far (amplitude dB) off the power law
-MISFIT_Z = 3.0                   # ... unless the departure is within this many sigma of noise
+MAX_BLOCKS = 4096                # more than this and the blocks are made larger (memory)
+MAX_MISFIT_DB = 1.0              # a fitted band may sit this far (amplitude dB) off the line
+MISFIT_Z = 3.0                   # ... or further, if within this many sigma of its noise
 STATISTICS = ("rms", "local")
-# A Gaussian bump of FWHM s puts its strongest band response at lambda = MATCH[d] * s:
+# A Gaussian bump of FWHM s is strongest in the band at FEATURE_WAVELENGTH[d] * s:
 # k**d * exp(-2 pi**2 k**2 sigma**2) peaks at k = sqrt(d) / (2 pi sigma), sigma = s / 2.355.
-FEATURE_WAVELENGTH = {1: 2.0 * np.pi / (2.0 * np.sqrt(2.0 * np.log(2.0))),
-                      2: 2.0 * np.pi / (2.0 * np.sqrt(2.0 * np.log(2.0))) / np.sqrt(2.0)}
+FEATURE_WAVELENGTH = {1: float(2.0 * np.pi / (2.0 * np.sqrt(2.0 * np.log(2.0)))),
+                      2: float(2.0 * np.pi / (2.0 * np.sqrt(2.0 * np.log(2.0))) / np.sqrt(2.0))}
 
 
 class NotAPowerLaw(ValueError):
@@ -138,7 +175,7 @@ def gamma_from_spectral_exponent(beta: float, ndim: int) -> float:
 
 
 def spectral_exponent(gamma: float, ndim: int) -> float:
-    """beta = d + 2 log2(1 / gamma): the d-dimensional PSD exponent of a texture with this gamma."""
+    """beta = d + 2 log2(1 / gamma): the d-dimensional PSD exponent of a texture of this gamma."""
     if not gamma > 0.0:
         raise ValueError(f"gamma must be positive; got {gamma}")
     return float(int(ndim) + 2.0 * np.log2(1.0 / float(gamma)))
@@ -154,7 +191,7 @@ class ScalingFit:
     refused: bool
     reason: str
     misfit_db: float              # largest |residual| of a fitted band from the line, amplitude dB
-    misfit_z: float               # that residual over the bootstrap sd of the same residual
+    misfit_z: float               # that residual over the sd of the same residual
     residual_db: tuple            # per fitted band, finest first
     n_boot_ok: int
 
@@ -175,11 +212,13 @@ class GammaEstimate:
     spacing: Quantity
     wavelengths: Quantity         # (J,) band centres, finest first
     fitted: np.ndarray            # (J,) bool
+    below_resolution: np.ndarray  # (J,) bool: left out because shorter than 6 resolutions
     contrast: np.ndarray          # (J,) RMS of the detail, in the field's own units
     local_amplitude: np.ndarray   # (J,) sqrt(<|D|^4> / <|D|^2>)
     flatness: np.ndarray          # (J,)
     n_valid: np.ndarray           # (J,) pixels outside the cone of influence
     fits: dict                    # {"rms": ScalingFit, "local": ScalingFit}
+    resolution: Quantity | None
     n_blocks: int
     n_boot: int
     seed: int
@@ -228,9 +267,13 @@ class GammaEstimate:
     def as_dict(self) -> dict:
         """JSON-ready summary (what ``--write`` records as provenance, and ``--json`` prints)."""
         rng = self.fitted_range
+        res = self.resolution
+        rows = zip(self.wavelengths.to("um").magnitude, self.fitted, self.below_resolution,
+                   self.contrast, self.local_amplitude, self.flatness, self.n_valid)
         out = {
             "statistic": self.statistic, "ndim": self.ndim, "shape": list(self.shape),
             "spacing_um": float(self.spacing.to("um").magnitude),
+            "resolution_um": None if res is None else float(res.to("um").magnitude),
             "gamma": self.gamma, "ci95": list(self.ci95) if self.ci95 else None,
             "refused": self.refused, "reason": self.reason,
             "hurst": self.fit.hurst,
@@ -244,11 +287,10 @@ class GammaEstimate:
             "n_blocks": self.n_blocks, "n_boot": self.n_boot, "n_boot_ok": self.fit.n_boot_ok,
             "seed": self.seed, "margin_wavelengths": self.margin,
             "scales": [
-                {"wavelength_um": float(lam), "fitted": bool(f), "contrast": float(c),
-                 "local_amplitude": float(a), "flatness": float(fl), "n_valid": int(n)}
-                for lam, f, c, a, fl, n in zip(self.wavelengths.to("um").magnitude, self.fitted,
-                                               self.contrast, self.local_amplitude,
-                                               self.flatness, self.n_valid)
+                {"wavelength_um": float(lam), "fitted": bool(f), "below_resolution": bool(b),
+                 "contrast": float(c), "local_amplitude": float(a), "flatness": float(fl),
+                 "n_valid": int(n)}
+                for lam, f, b, c, a, fl, n in rows
             ],
         }
         for name, f in self.fits.items():
@@ -259,22 +301,29 @@ class GammaEstimate:
     def report(self) -> str:
         """The table and the verdict, as printed by the command line."""
         lam = np.asarray(self.wavelengths.to("um").magnitude, dtype=float)
-        lines = [f"{self.ndim}-D field {'x'.join(str(n) for n in self.shape)}, spacing "
-                 f"{self.spacing.to('um').magnitude:g} um; {self.n_blocks} bootstrap blocks, "
-                 f"{self.n_boot} resamples, seed {self.seed}",
-                 "  wavelength_um  cycles/mm   contrast(rms)   local_amp  flatness  ratio_to_coarser"
-                 "  fit  resid_dB"]
-        res = dict(zip(np.flatnonzero(self.fitted).tolist(), self.fit.residual_db))
+        res = ("not given: every band taken at face value" if self.resolution is None
+               else f"{self.resolution.to('um').magnitude:g} um")
+        lines = [
+            f"{self.ndim}-D field {'x'.join(str(n) for n in self.shape)}, spacing "
+            f"{self.spacing.to('um').magnitude:g} um, resolution {res}; {self.n_blocks} bootstrap "
+            f"blocks, {self.n_boot} resamples, seed {self.seed}",
+            "  wavelength_um  cycles/mm   contrast(rms)   local_amp  flatness  ratio_to_coarser"
+            "  fit  resid_dB",
+        ]
+        resid = dict(zip(np.flatnonzero(self.fitted).tolist(), self.fit.residual_db))
         stat = self.contrast if self.statistic == "rms" else self.local_amplitude
         for j in range(lam.size):
-            ratio = stat[j] / stat[j + 1] if j + 1 < lam.size and stat[j + 1] > 0 else float("nan")
-            lines.append(f"  {lam[j]:13.1f}  {1000.0 / lam[j]:9.3f}  {self.contrast[j]:14.5g}  "
-                         f"{self.local_amplitude[j]:10.5g}  {self.flatness[j]:8.2f}  {ratio:16.3f}"
-                         f"  {'yes' if self.fitted[j] else ' no'}  "
-                         + (f"{res[j]:+8.2f}" if j in res else "        "))
+            up = j + 1 < lam.size and stat[j + 1] > 0
+            ratio = stat[j] / stat[j + 1] if up else float("nan")
+            used = "yes" if self.fitted[j] else ("res" if self.below_resolution[j] else " no")
+            lines.append(
+                f"  {lam[j]:13.1f}  {1000.0 / lam[j]:9.3f}  {self.contrast[j]:14.5g}  "
+                f"{self.local_amplitude[j]:10.5g}  {self.flatness[j]:8.2f}  {ratio:16.3f}  {used}  "
+                + (f"{resid[j]:+8.2f}" if j in resid else ""))
         rng = self.fitted_range
-        span = (f"wavelengths {rng.magnitude[0]:.1f}-{rng.magnitude[1]:.1f} um "
-                f"({int(self.fitted.sum())} octave bands)") if rng is not None else "no band"
+        span = "no band" if rng is None else (
+            f"wavelengths {rng.magnitude[0]:.1f}-{rng.magnitude[1]:.1f} um "
+            f"({int(self.fitted.sum())} octave bands)")
         if self.gamma is None:
             lines.append(f"REFUSED ({self.statistic}): {self.reason}")
         else:
@@ -283,20 +332,21 @@ class GammaEstimate:
             if self.statistic == "rms":
                 tail = (f"; H = {self.fit.hurst:.3f}, PSD exponent beta_{self.ndim} = "
                         f"{spectral_exponent(self.gamma, self.ndim):.3f}")
-            lines.append(f"gamma ({self.statistic}) = {self.gamma:.4f}  (95 % CI {lo:.4f}-{hi:.4f}) "
-                         f"over {span}; worst band {self.fit.misfit_db:.2f} dB off the power law "
-                         f"(z = {self.fit.misfit_z:.1f}){tail}")
+            lines.append(
+                f"gamma ({self.statistic}) = {self.gamma:.4f}  (95 % CI {lo:.4f}-{hi:.4f}) over "
+                f"{span}; worst band {self.fit.misfit_db:.2f} dB off the power law "
+                f"(z = {self.fit.misfit_z:.1f}){tail}")
             if self.reason:
                 lines.append(f"note: {self.reason}")
         other = self.fits["local" if self.statistic == "rms" else "rms"]
-        if other.gamma is not None:
-            lines.append(f"gamma ({other.statistic}) = {other.gamma:.4f}  (95 % CI "
-                         f"{other.ci95[0]:.4f}-{other.ci95[1]:.4f})"
-                         + (f"; co-dimension 2 log2(local/rms) = {self.codimension:.2f} "
-                            "(0 texture, 1 edges, d isolated blobs)"
-                            if self.codimension is not None else ""))
-        else:
+        if other.gamma is None:
             lines.append(f"gamma ({other.statistic}): refused -- {other.reason}")
+        else:
+            codim = "" if self.codimension is None else (
+                f"; co-dimension 2 log2(local/rms) = {self.codimension:.2f} "
+                "(0 texture, 1 edges, d isolated blobs)")
+            lines.append(f"gamma ({other.statistic}) = {other.gamma:.4f}  (95 % CI "
+                         f"{other.ci95[0]:.4f}-{other.ci95[1]:.4f}){codim}")
         return "\n".join(lines)
 
 
@@ -311,33 +361,55 @@ def _radial_frequency(shape: tuple, real: bool) -> np.ndarray:
     return np.sqrt(k2)
 
 
-def band_details(field: np.ndarray, wavelengths_px: np.ndarray):
-    """Yield the band-passed detail of ``field`` at each wavelength (pixels), on the field's own
-    support. The field is reflected at its borders (to a fast FFT length at least
-    PAD_WAVELENGTHS coarsest wavelengths beyond each border) so that no band sees the jump a
-    periodic wrap would make; what a band sees of the border is a kink, and the caller drops
-    the cone of influence. The band is exp(-ln(|k| lambda)**2 / (2 sigma**2)), unit gain at
-    its centre, zero at k = 0. Internal numerical boundary: pixels, no units."""
-    a = np.asarray(field)
-    real = not np.iscomplexobj(a)
-    a = a.astype(float if real else complex) - a.mean()
-    lam = np.asarray(wavelengths_px, dtype=float)
-    want = int(np.ceil(PAD_WAVELENGTHS * lam.max())) if lam.size else 0
+def _lag_laplacian(a: np.ndarray, h: int) -> np.ndarray:
+    """Second difference at lag ``h`` summed over the axes, on the points where the stencil
+    fits: the result is 2 h shorter along every axis and its [i] sits at ``a``'s [i + h]."""
+    core = tuple(slice(h, n - h) for n in a.shape)
+    out = -2.0 * a.ndim * a[core]
+    for ax, n in enumerate(a.shape):
+        lo, hi = list(core), list(core)
+        lo[ax], hi[ax] = slice(0, n - 2 * h), slice(2 * h, n)
+        out = out + a[tuple(lo)] + a[tuple(hi)]
+    return out
+
+
+def _window(g: np.ndarray, lam_px: float) -> np.ndarray:
+    """``g`` through the log-Gaussian window centred on ``lam_px``, on ``g``'s own support.
+    ``g`` is reflected at its borders (to a fast FFT length, PAD_WAVELENGTHS beyond each
+    border where the array is long enough), never wrapped; the caller drops the cone of
+    influence."""
+    real = not np.iscomplexobj(g)
+    want = int(np.ceil(PAD_WAVELENGTHS * lam_px))
     pads = []
-    for n in a.shape:
+    for n in g.shape:
         left = min(n - 1, want)
-        fast = sfft.next_fast_len(n + 2 * left, real=real)
-        right = fast - n - left
+        right = sfft.next_fast_len(n + 2 * left, real=real) - n - left
         pads.append((left, right if right <= n - 1 else left))
-    padded = np.pad(a, pads, mode="reflect")
-    spec = sfft.rfftn(padded) if real else sfft.fftn(padded)
+    padded = np.pad(g, pads, mode="reflect")
     with np.errstate(divide="ignore"):
         lnk = np.log(_radial_frequency(padded.shape, real))
-    crop = tuple(slice(p[0], p[0] + n) for p, n in zip(pads, a.shape))
-    for lam_j in lam:
-        window = np.exp(-0.5 * ((lnk + np.log(lam_j)) / BAND_SIGMA_LN) ** 2)   # exp(-inf) = 0 at k = 0
-        d = sfft.irfftn(spec * window, s=padded.shape) if real else sfft.ifftn(spec * window)
-        yield d[crop]
+    window = np.exp(-0.5 * ((lnk + np.log(lam_px)) / BAND_SIGMA_LN) ** 2)   # 0 at k = 0
+    d = (sfft.irfftn(sfft.rfftn(padded) * window, s=padded.shape) if real
+         else sfft.ifftn(sfft.fftn(padded) * window))
+    return d[tuple(slice(p[0], p[0] + n) for p, n in zip(pads, g.shape))]
+
+
+def band_details(field: np.ndarray, wavelengths_px: np.ndarray):
+    """Yield (detail, offset) for each band centre (pixels, multiples of four): the ORDER-th
+    difference at a quarter-wavelength lag, then the log-Gaussian window, with unit gain at
+    the band centre (module docstring). ``detail`` is 2 * offset shorter than the field along
+    every axis and its [i] sits at the field's [i + offset]; its outer ``margin`` wavelengths
+    are the cone of influence, for the caller to drop. Internal numerical boundary: pixels."""
+    a = np.asarray(field)
+    a = a.astype(complex if np.iscomplexobj(a) else float)
+    for lam in np.asarray(wavelengths_px, dtype=float):
+        h = int(round(lam / 4.0))
+        if h < 1 or abs(lam / 4.0 - h) > 1e-6:
+            raise ValueError(f"band centre {lam:g} pixels is not a multiple of four")
+        g = a
+        for _ in range(ORDER // 2):
+            g = _lag_laplacian(g, h)
+        yield _window(g, lam * np.exp(WINDOW_SHIFT)) / BAND_GAIN, (ORDER // 2) * h
 
 
 def _block_sums(a: np.ndarray, starts: list) -> np.ndarray:
@@ -355,36 +427,50 @@ def _wls(x: np.ndarray, y: np.ndarray, w: np.ndarray):
     return slope, y - ym - slope[..., None] * (x - xm)
 
 
+def _db(log2_ratio) -> np.ndarray:
+    """Amplitude dB of a ratio given as its log2 (through units.py, the one place dB is made)."""
+    ratio = 2.0 ** np.asarray(log2_ratio, dtype=float)
+    return np.asarray(db_from_amplitude_ratio(ratio), dtype=float)
+
+
 def _fit(statistic: str, x: np.ndarray, y: np.ndarray, w: np.ndarray, y_boot: np.ndarray,
-         lam_um: np.ndarray, n_blocks: int, max_misfit_db: float) -> ScalingFit:
-    """Power-law fit of one statistic over the fitted bands, with its refusals (module docstring).
-    ``y`` (J,) and ``y_boot`` (R, J) are log2 of the statistic; ``x`` is log2 of the wavelength."""
-    span = (f"wavelengths {lam_um.min():.1f}-{lam_um.max():.1f} um ({lam_um.size} octave bands)"
-            if lam_um.size else "no band in the fitted range")
+         lam_um: np.ndarray, n_blocks: int, max_misfit_db: float, left_out: str) -> ScalingFit:
+    """Power-law fit of one statistic over the fitted bands, with its refusals (module
+    docstring). ``y`` (J,) and ``y_boot`` (R, J) are log2 of the statistic, ``x`` is log2 of
+    the wavelength, ``w`` the number of independent samples per band."""
+    span = "no band in the fitted range" if not lam_um.size else (
+        f"wavelengths {lam_um.min():.1f}-{lam_um.max():.1f} um ({lam_um.size} octave bands)")
 
     def refuse(why: str, misfit=float("nan"), z=float("nan"), resid=(), n_ok=0) -> ScalingFit:
-        return ScalingFit(statistic, None, None, True, f"{why}; fitted range: {span}", misfit, z,
-                          tuple(resid), n_ok)
+        return ScalingFit(statistic, None, None, True, f"{why}; fitted range: {span}{left_out}",
+                          misfit, z, tuple(float(v) for v in resid), n_ok)
 
     if lam_um.size < MIN_SCALES:
-        return refuse(f"{lam_um.size} octave bands in the fitted range, {MIN_SCALES} needed to tell "
-                      "a power law from a bend")
+        return refuse(f"{lam_um.size} octave bands in the fitted range, {MIN_SCALES} needed to "
+                      "tell a power law from a bend")
     if not np.all(np.isfinite(y)):
         bad = lam_um[~np.isfinite(y)]
         return refuse(f"no detail at wavelength {bad[0]:.1f} um (the field is constant there)")
     slope, resid = _wls(x, y, w)
-    resid_db = np.asarray(db_from_amplitude_ratio(2.0 ** resid), dtype=float)
+    resid_db = _db(resid)
     worst = int(np.argmax(np.abs(resid_db)))
     if n_blocks < MIN_BLOCKS:
-        return refuse(f"{n_blocks} bootstrap blocks of one largest fitted wavelength fit in the map, "
-                      f"{MIN_BLOCKS} needed for an interval", float(abs(resid_db[worst])), resid=resid_db)
+        return refuse(f"{n_blocks} bootstrap blocks of one largest fitted wavelength fit in the "
+                      f"map, {MIN_BLOCKS} needed for an interval", abs(resid_db[worst]),
+                      resid=resid_db)
     ok = np.all(np.isfinite(y_boot), axis=1)
     n_ok = int(ok.sum())
     if n_ok < max(20, y_boot.shape[0] // 2):
-        return refuse(f"only {n_ok} of {y_boot.shape[0]} bootstrap resamples had detail in every "
-                      "fitted band", float(abs(resid_db[worst])), resid=resid_db, n_ok=n_ok)
+        return refuse(f"only {n_ok} of {y_boot.shape[0]} bootstrap resamples had detail in "
+                      "every fitted band", abs(resid_db[worst]), resid=resid_db, n_ok=n_ok)
     slope_b, resid_b = _wls(x, y_boot[ok], w)
-    sd = np.asarray(db_from_amplitude_ratio(2.0 ** resid_b.std(axis=0)), dtype=float)
+    # Noise of a band's residual: its bootstrap sd, but never less than a Gaussian field would
+    # give with w = N_valid / lambda**d independent samples (sd of ln c = 1 / sqrt(2 w); 7/3
+    # of that variance for the fourth-moment statistic). Blocks one coarsest wavelength wide
+    # are correlated, and at the coarsest bands the bootstrap sd alone came out about half
+    # the true spread, which refused a true power law (first run of tests/test_gamma.py).
+    floor = np.sqrt((7.0 / 3.0 if statistic == "local" else 1.0) / (2.0 * w)) / np.log(2.0)
+    sd = np.maximum(_db(resid_b.std(axis=0)), _db(floor))
     with np.errstate(divide="ignore", invalid="ignore"):
         z = np.where(sd > 0, np.abs(resid_db) / sd, np.where(np.abs(resid_db) > 0, np.inf, 0.0))
     off = (np.abs(resid_db) > max_misfit_db) & (z > MISFIT_Z)
@@ -393,32 +479,45 @@ def _fit(statistic: str, x: np.ndarray, y: np.ndarray, w: np.ndarray, y_boot: np
         return refuse(f"not a power law: the band at {lam_um[k]:.1f} um is {resid_db[k]:+.2f} dB "
                       f"(z = {z[k]:.1f}) off the fitted line, tolerance {max_misfit_db:g} dB "
                       f"({int(off.sum())} of {lam_um.size} bands out of tolerance)",
-                      float(abs(resid_db[k])), float(z[k]), resid_db, n_ok)
+                      abs(resid_db[k]), z[k], resid_db, n_ok)
     gamma = float(2.0 ** (-slope))
+    if gamma < GAMMA_FLOOR:
+        return refuse(f"the field is smoother than a difference of order {ORDER} can measure: "
+                      f"the ratio is below {GAMMA_FLOOR:.3f} = 2**-{ORDER - 0.5:g}, where it is "
+                      "the difference's own and not the field's", abs(resid_db[worst]), z[worst],
+                      resid_db, n_ok)
     lo, hi = (float(v) for v in np.percentile(2.0 ** (-slope_b), [2.5, 97.5]))
     note = ""
     if abs(resid_db[worst]) > max_misfit_db:
-        note = (f"the band at {lam_um[worst]:.1f} um is {resid_db[worst]:+.2f} dB off the line, over "
-                f"the {max_misfit_db:g} dB tolerance but within {MISFIT_Z:g} sigma of its sampling "
-                f"noise (z = {z[worst]:.1f}): a power law is not rejected, nor well constrained")
+        note = (f"the band at {lam_um[worst]:.1f} um is {resid_db[worst]:+.2f} dB off the line, "
+                f"over the {max_misfit_db:g} dB tolerance but within {MISFIT_Z:g} sigma of its "
+                f"sampling noise (z = {z[worst]:.1f}): a power law is not rejected, nor well "
+                "constrained there")
     return ScalingFit(statistic, gamma, (lo, hi), False, note, float(abs(resid_db[worst])),
                       float(z[worst]), tuple(float(v) for v in resid_db), n_ok)
 
 
+def _um(value, name: str) -> float:
+    return float(require_quantity(value, "[length]", name).to("um").magnitude)
+
+
 @quantities(spacing="[length]")
 def estimate_gamma(field, spacing: Quantity, *, fit_range: tuple | None = None,
-                   statistic: str = "rms", min_wavelength: Quantity | None = None,
-                   block: Quantity | None = None, margin: float = MARGIN_WAVELENGTHS,
-                   max_misfit_db: float = MAX_MISFIT_DB, n_boot: int = 2000,
-                   seed: int = 0) -> GammaEstimate:
+                   resolution: Quantity | None = None, statistic: str = "rms",
+                   min_wavelength: Quantity | None = None, block: Quantity | None = None,
+                   margin: float = MARGIN_WAVELENGTHS, max_misfit_db: float = MAX_MISFIT_DB,
+                   n_boot: int = 2000, seed: int = 0) -> GammaEstimate:
     """Contrast per octave band of a 1-D profile or 2-D map, and gamma with a bootstrap interval.
 
     ``spacing`` is the pixel pitch (square pixels). ``fit_range`` = (shortest, longest)
     wavelength to fit, as [length] quantities; None fits every measurable band, from
-    ``min_wavelength`` (default 4 pixels) in octaves up to the shortest side over
-    2 * margin + 4. ``block`` overrides the bootstrap block edge (default: the largest fitted
-    wavelength). ``statistic`` picks which fit ``gamma`` / ``ci95`` / ``refused`` refer to;
-    both are always computed. Same field, same arguments, same seed -> the same numbers."""
+    ``min_wavelength`` (default 4 pixels; a multiple of 4) in octaves up to the shortest side
+    over 2 * margin + 4. ``resolution`` is the map's own resolution (PSF FWHM, or the diameter
+    of the window it was averaged over): bands shorter than RESOLUTION_WAVELENGTHS of it are
+    measured and reported but never fitted. ``block`` overrides the bootstrap block edge
+    (default: the largest fitted wavelength). ``statistic`` picks which fit ``gamma``,
+    ``ci95`` and ``refused`` refer to; both are always computed. Same field, same arguments,
+    same seed -> the same numbers."""
     if statistic not in STATISTICS:
         raise ValueError(f"statistic must be one of {STATISTICS}; got {statistic!r}")
     a = np.asarray(field)
@@ -431,23 +530,38 @@ def estimate_gamma(field, spacing: Quantity, *, fit_range: tuple | None = None,
         raise ValueError("spacing must be positive")
     lam0 = MIN_WAVELENGTH_PX
     if min_wavelength is not None:
-        lam0 = float(require_quantity(min_wavelength, "[length]", "min_wavelength").to("um").magnitude) / dx
-        if lam0 < MIN_WAVELENGTH_PX * (1 - 1e-9):
-            raise ValueError(f"min_wavelength is {lam0:.2f} pixels; a band centred below "
-                             f"{MIN_WAVELENGTH_PX:g} pixels is cut by the Nyquist frequency")
-    lam_top = min(a.shape) / (2.0 * margin + MIN_INTERIOR_WAVELENGTHS)
+        lam0 = _um(min_wavelength, "min_wavelength") / dx
+        if lam0 < MIN_WAVELENGTH_PX * (1 - 1e-9) or abs(lam0 / 4.0 - round(lam0 / 4.0)) > 1e-6:
+            raise ValueError(f"min_wavelength is {lam0:.3f} pixels; band centres are multiples "
+                             "of four pixels (the difference is taken at a quarter wavelength)")
+        lam0 = 4.0 * round(lam0 / 4.0)
+    lost = 2.0 * margin + 2.0 * (ORDER // 2) / 4.0          # wavelengths, both borders together
+    lam_top = min(a.shape) / (lost + MIN_INTERIOR_WAVELENGTHS)
     n_bands = int(np.floor(np.log2(lam_top / lam0) + 1e-9)) + 1 if lam_top >= lam0 else 0
     lam_px = lam0 * 2.0 ** np.arange(n_bands)
     lam_um = lam_px * dx
-    if fit_range is None:
-        fitted = np.ones(n_bands, dtype=bool)
-    else:
-        lo, hi = (float(require_quantity(v, "[length]", "fit_range").to("um").magnitude) for v in fit_range)
+    fitted = np.ones(n_bands, dtype=bool)
+    if fit_range is not None:
+        lo, hi = (_um(v, "fit_range") for v in fit_range)
         fitted = (lam_um >= lo * (1 - 1e-9)) & (lam_um <= hi * (1 + 1e-9))
+    below = np.zeros(n_bands, dtype=bool)
+    left_out = ""
+    if resolution is not None:
+        res_um = _um(resolution, "resolution")
+        below = lam_um < RESOLUTION_WAVELENGTHS * res_um * (1 - 1e-9)
+        if (fitted & below).any():
+            left_out = (f"; {int((fitted & below).sum())} band(s) shorter than "
+                        f"{RESOLUTION_WAVELENGTHS:g} x the map's resolution ({res_um:g} um) "
+                        "left out")
+        fitted = fitted & ~below
 
-    edge = lam_px[fitted].max() if fitted.any() else (lam_px.max() if n_bands else float(min(a.shape)))
+    edge = float(min(a.shape))
+    if fitted.any():
+        edge = lam_px[fitted].max()
+    elif n_bands:
+        edge = lam_px.max()
     if block is not None:
-        edge = float(require_quantity(block, "[length]", "block").to("um").magnitude) / dx
+        edge = _um(block, "block") / dx
     cap = int(MAX_BLOCKS ** (1.0 / a.ndim))
     per_axis = [min(cap, max(1, int(n // max(1, int(np.ceil(edge - 1e-9)))))) for n in a.shape]
     starts = [(np.arange(nb) * n) // nb for nb, n in zip(per_axis, a.shape)]
@@ -456,11 +570,11 @@ def estimate_gamma(field, spacing: Quantity, *, fit_range: tuple | None = None,
     s2 = np.zeros((n_blocks, n_bands))
     s4 = np.zeros((n_blocks, n_bands))
     cnt = np.zeros((n_blocks, n_bands))
-    for j, d in enumerate(band_details(a, lam_px)):
+    for j, (d, off) in enumerate(band_details(a, lam_px)):
         m = int(np.ceil(margin * lam_px[j]))
-        inner = tuple(slice(m, n - m) for n in a.shape)
+        inner = tuple(slice(off + m, n - off - m) for n in a.shape)       # on the field's grid
         e = np.zeros(a.shape)
-        e[inner] = np.abs(d[inner]) ** 2
+        e[inner] = np.abs(d[tuple(slice(m, n - m) for n in d.shape)]) ** 2
         one = np.zeros(a.shape)
         one[inner] = 1.0
         s2[:, j] = _block_sums(e, starts)
@@ -479,35 +593,37 @@ def estimate_gamma(field, spacing: Quantity, *, fit_range: tuple | None = None,
     with np.errstate(divide="ignore", invalid="ignore"):
         flat = np.where(t2 > 0, n * t4 / t2**2, np.nan)
     rng = np.random.default_rng(seed)
-    draws = rng.multinomial(n_blocks, np.full(n_blocks, 1.0 / n_blocks), size=int(n_boot)).astype(float)
+    draws = rng.multinomial(n_blocks, np.full(n_blocks, 1.0 / n_blocks), size=int(n_boot))
+    draws = draws.astype(float)
     b_rms, b_loc = stats(draws @ s2, draws @ s4, draws @ cnt)
 
     x = np.log2(lam_px[fitted])
     w = n[fitted] / lam_px[fitted] ** a.ndim
-    fits = {
-        "rms": _fit("rms", x, y_rms[fitted], w, b_rms[:, fitted], lam_um[fitted], n_blocks, max_misfit_db),
-        "local": _fit("local", x, y_loc[fitted], w, b_loc[:, fitted], lam_um[fitted], n_blocks, max_misfit_db),
-    }
+    common = (lam_um[fitted], n_blocks, max_misfit_db, left_out)
+    fits = {"rms": _fit("rms", x, y_rms[fitted], w, b_rms[:, fitted], *common),
+            "local": _fit("local", x, y_loc[fitted], w, b_loc[:, fitted], *common)}
     return GammaEstimate(
         statistic=statistic, ndim=a.ndim, shape=tuple(a.shape), spacing=Q_(dx, "um"),
-        wavelengths=Q_(lam_um, "um"), fitted=fitted,
+        wavelengths=Q_(lam_um, "um"), fitted=fitted, below_resolution=below,
         contrast=np.where(np.isfinite(y_rms), 2.0 ** y_rms, 0.0),
         local_amplitude=np.where(np.isfinite(y_loc), 2.0 ** y_loc, 0.0),
-        flatness=flat, n_valid=n.astype(int), fits=fits, n_blocks=n_blocks, n_boot=int(n_boot),
-        seed=int(seed), margin=float(margin), max_misfit_db=float(max_misfit_db),
+        flatness=flat, n_valid=n.astype(int), fits=fits, resolution=resolution,
+        n_blocks=n_blocks, n_boot=int(n_boot), seed=int(seed), margin=float(margin),
+        max_misfit_db=float(max_misfit_db),
     )
 
 
 @quantities(w="[length]")
 def ladder_coverage(estimate: GammaEstimate, w: Quantity, n_levels: int) -> tuple:
-    """(first level, last level, fraction) of the appendix ladder that the fitted range resolves.
+    """(first level, last level, fraction) of the appendix ladder that the fitted bands reach.
 
     Level l is a feature of size w / 2**l, l = 0 .. n_levels (1084 um and six levels reach
     17 um). A compact feature of FWHM s is strongest in the band at FEATURE_WAVELENGTH[d] * s,
-    and a band is one octave wide, so the fitted bands cover the sizes from half an octave
-    below the smallest to half an octave above the largest. The fraction is the overlap with
-    [0, n_levels] in octaves; a map whose finest fitted band is coarser than level l says
-    nothing about levels beyond l. (nan, nan, 0.0) when nothing is fitted."""
+    and a band is about one octave wide, so the fitted bands cover the sizes from half an
+    octave below the smallest to half an octave above the largest. The fraction is the
+    overlap with [0, n_levels] in octaves; a map whose finest fitted band is coarser than
+    level l says nothing about levels beyond l. Bands left out for the map's resolution do
+    not count. (nan, nan, 0.0) when nothing is fitted."""
     rng = estimate.fitted_range
     if rng is None:
         return float("nan"), float("nan"), 0.0
@@ -521,7 +637,8 @@ def ladder_coverage(estimate: GammaEstimate, w: Quantity, n_levels: int) -> tupl
 
 # --- command line ---------------------------------------------------------------------------
 
-DEFAULT_GAMMA_FILE = Path(__file__).resolve().parents[3] / "data" / "derived" / "gamma_estimate.json"
+DEFAULT_GAMMA_FILE = (Path(__file__).resolve().parents[3] / "data" / "derived"
+                      / "gamma_estimate.json")
 EXIT_OK, EXIT_ERROR, EXIT_REFUSED = 0, 1, 2
 
 
@@ -555,12 +672,13 @@ def _sha256(path: Path) -> str:
 
 
 def write_measured(gamma_file: Path, estimate: GammaEstimate, provenance: dict) -> None:
-    """Fill ``measured_from_spectrum`` and its provenance in the gamma file, leaving every other
-    key as it is. Refuses a refused estimate and a gamma outside (0, 1] (the ladder's domain)."""
+    """Fill ``measured_from_spectrum`` and its provenance in the gamma file, leaving every
+    other key as it is. Refuses a refused estimate and a gamma outside (0, 1] (the ladder's
+    domain)."""
     g = estimate.scalar()
     if not 0.0 < g <= 1.0:
-        raise ValueError(f"gamma = {g:.4f} is outside (0, 1]: contrast grows towards fine scales, "
-                         "which the level ladder cannot represent; not written")
+        raise ValueError(f"gamma = {g:.4f} is outside (0, 1]: contrast grows towards fine "
+                         "scales, which the level ladder cannot represent")
     gamma_file = Path(gamma_file)
     doc = json.loads(gamma_file.read_text(encoding="utf-8"))
     doc["measured_from_spectrum"] = g
@@ -572,18 +690,23 @@ def write_measured(gamma_file: Path, estimate: GammaEstimate, provenance: dict) 
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="python -m asterism.metrics.gamma",
-        description="Contrast decay per octave (gamma) of a 1-D profile or 2-D map, with a block-"
-                    "bootstrap interval; refuses a number when the scaling is not a power law. "
-                    "Exit codes: 0 estimate, 2 refused, 1 error.")
+        description="Contrast decay per octave (gamma) of a 1-D profile or 2-D map, with a "
+                    "block-bootstrap interval; refuses a number when the scaling is not a power "
+                    "law. Exit codes: 0 estimate, 2 refused, 1 error.")
     p.add_argument("map", type=Path, help=".npy, .npz or delimited text; 1-D or 2-D")
     p.add_argument("--spacing-um", type=float, required=True, help="pixel pitch, micrometres")
+    p.add_argument("--resolution-um", type=float,
+                   help="the map's own resolution (PSF FWHM or averaging-window diameter); bands "
+                        f"shorter than {RESOLUTION_WAVELENGTHS:g} of it are not fitted. "
+                        "Required by --write")
     p.add_argument("--key", help="array name inside an .npz")
     p.add_argument("--statistic", choices=STATISTICS, default="rms",
-                   help="rms: band RMS, what a power spectrum gives (default); local: "
-                        "energy-weighted amplitude, insensitive to how much of the map is empty")
+                   help="rms: band RMS, what a power spectrum gives (default); local: energy-"
+                        "weighted amplitude, insensitive to how much of the map is empty")
     p.add_argument("--lambda-min-um", type=float, help="shortest wavelength to fit")
     p.add_argument("--lambda-max-um", type=float, help="longest wavelength to fit")
-    p.add_argument("--finest-um", type=float, help="centre of the finest band (default 4 pixels)")
+    p.add_argument("--finest-um", type=float,
+                   help="centre of the finest band (default 4 pixels; a multiple of 4 pixels)")
     p.add_argument("--margin", type=float, default=MARGIN_WAVELENGTHS,
                    help="wavelengths dropped at each border, per band (default %(default)s)")
     p.add_argument("--max-misfit-db", type=float, default=MAX_MISFIT_DB,
@@ -593,10 +716,10 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--w-um", type=float, default=1084.0,
                    help="two-way width the ladder starts from (default: E1, patch point)")
     p.add_argument("--levels", type=int, default=6, help="ladder depth to compare the range with")
-    p.add_argument("--json", action="store_true", help="print the summary as JSON instead of text")
+    p.add_argument("--json", action="store_true", help="print the summary as JSON")
     p.add_argument("--write", action="store_true",
                    help="fill measured_from_spectrum (with provenance) in the gamma file")
-    p.add_argument("--source", help="where the map comes from (citation, DOI); required by --write")
+    p.add_argument("--source", help="where the map comes from (citation, DOI); needed by --write")
     p.add_argument("--partial-ok", action="store_true",
                    help="with --write: record a value whose fitted range does not span the ladder")
     p.add_argument("--gamma-file", type=Path, default=DEFAULT_GAMMA_FILE)
@@ -606,66 +729,75 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list | None = None) -> int:
     """``python -m asterism.metrics.gamma MAP --spacing-um S [...]``: print the per-scale table,
     the estimate with its interval and fitted range (or the refusal with its misfit), and how
-    much of the ladder w / 2**l the fitted range resolves. Only ``--write`` touches the gamma
-    file, and only with a ``--source``, an accepted estimate in (0, 1], and either full ladder
-    coverage or ``--partial-ok``."""
+    much of the ladder w / 2**l the fitted range reaches. Only ``--write`` touches the gamma
+    file, and only with a ``--source``, a ``--resolution-um``, an accepted estimate in (0, 1],
+    and either full ladder coverage or ``--partial-ok``."""
     args = _parser().parse_args(argv)
+    ranged = args.lambda_min_um is not None or args.lambda_max_um is not None
     try:
-        field = load_map(args.map, args.key)
-        lo = Q_(args.lambda_min_um, "um") if args.lambda_min_um else Q_(0.0, "um")
-        hi = Q_(args.lambda_max_um, "um") if args.lambda_max_um else Q_(np.inf, "um")
         est = estimate_gamma(
-            field, Q_(args.spacing_um, "um"),
-            fit_range=(lo, hi) if (args.lambda_min_um or args.lambda_max_um) else None,
+            load_map(args.map, args.key), Q_(args.spacing_um, "um"),
+            fit_range=((Q_(args.lambda_min_um or 0.0, "um"),
+                        Q_(args.lambda_max_um if args.lambda_max_um is not None else np.inf, "um"))
+                       if ranged else None),
+            resolution=None if args.resolution_um is None else Q_(args.resolution_um, "um"),
             statistic=args.statistic,
-            min_wavelength=Q_(args.finest_um, "um") if args.finest_um else None,
-            margin=args.margin, max_misfit_db=args.max_misfit_db, n_boot=args.n_boot, seed=args.seed)
+            min_wavelength=None if args.finest_um is None else Q_(args.finest_um, "um"),
+            margin=args.margin, max_misfit_db=args.max_misfit_db, n_boot=args.n_boot,
+            seed=args.seed)
     except (OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return EXIT_ERROR
     first, last, frac = ladder_coverage(est, Q_(args.w_um, "um"), args.levels)
-    finest = args.w_um / 2.0 ** args.levels
+    ladder = (f"ladder w / 2**l, w = {args.w_um:g} um, l = 0..{args.levels} (down to "
+              f"{args.w_um / 2.0 ** args.levels:.1f} um): the fitted bands ")
     if frac > 0:
-        cover = (f"ladder w / 2**l, w = {args.w_um:g} um, l = 0..{args.levels} (down to {finest:.1f} um): "
-                 f"the fitted range resolves levels {max(first, 0.0):.1f}-{min(last, args.levels):.1f}, "
-                 f"{100 * frac:.0f} % of it; it says nothing about the rest")
+        ladder += (f"reach levels {max(first, 0.0):.1f}-{min(last, float(args.levels)):.1f}, "
+                   f"{100 * frac:.0f} % of it, and say nothing about the rest")
     else:
-        cover = (f"ladder w / 2**l, w = {args.w_um:g} um, l = 0..{args.levels} (down to {finest:.1f} um): "
-                 "the fitted range resolves none of it")
+        ladder += "reach none of it"
+    if args.resolution_um is None:
+        ladder += " (no --resolution-um: bands the map does not resolve are counted)"
     summary = est.as_dict()
     summary["ladder"] = {"w_um": args.w_um, "levels": args.levels, "first_level": first,
-                         "last_level": last, "fraction_resolved": frac}
-    print(json.dumps(summary, indent=2) if args.json else est.report() + "\n" + cover)
+                         "last_level": last, "fraction_reached": frac}
+    print(json.dumps(summary, indent=2) if args.json else est.report() + "\n" + ladder)
     if est.refused:
         if args.write:
             print("not written: the estimate was refused", file=sys.stderr)
         return EXIT_REFUSED
-    if args.write:
-        if not args.source:
-            print("not written: --write needs --source (where the map comes from)", file=sys.stderr)
-            return EXIT_ERROR
-        if frac < 1.0 - 1e-9 and not args.partial_ok:
-            print(f"not written: the fitted range resolves {100 * frac:.0f} % of the ladder; a value "
-                  "in the gamma file unlocks claims at every level. Pass --partial-ok to record it "
-                  "anyway (the provenance carries the range).", file=sys.stderr)
-            return EXIT_ERROR
+    if not args.write:
+        return EXIT_OK
+    why = None
+    if not args.source:
+        why = "--write needs --source (where the map comes from)"
+    elif args.resolution_um is None:
+        why = ("--write needs --resolution-um (the map's own resolution): bands below it "
+               "measure the instrument that made the map")
+    elif frac < 1.0 - 1e-9 and not args.partial_ok:
+        why = (f"the fitted bands reach {100 * frac:.0f} % of the ladder, and a value in the "
+               "gamma file unlocks claims at every level. Pass --partial-ok to record it anyway "
+               "(the provenance carries the range)")
+    if why is None:
         from .. import __version__
+        keys = ("statistic", "ndim", "shape", "spacing_um", "resolution_um", "ci95",
+                "fitted_wavelength_um", "n_scales_fitted", "misfit_db", "hurst", "codimension",
+                "gamma_rms", "gamma_local", "n_blocks", "n_boot", "seed", "ladder")
         provenance = {
             "source": args.source, "file": args.map.name, "sha256": _sha256(args.map),
             "estimated_on": date.today().isoformat(), "asterism_version": __version__,
             "command": "python -m asterism.metrics.gamma " + " ".join(
                 str(v) for v in (argv if argv is not None else sys.argv[1:])),
-            **{k: summary[k] for k in ("statistic", "ndim", "shape", "spacing_um", "ci95",
-                                       "fitted_wavelength_um", "n_scales_fitted", "misfit_db",
-                                       "hurst", "codimension", "gamma_rms", "gamma_local",
-                                       "n_blocks", "n_boot", "seed", "ladder")},
+            **{k: summary[k] for k in keys},
         }
         try:
             write_measured(args.gamma_file, est, provenance)
         except (OSError, ValueError) as e:
-            print(f"not written: {e}", file=sys.stderr)
-            return EXIT_ERROR
-        print(f"wrote measured_from_spectrum = {est.gamma:.4f} to {args.gamma_file}")
+            why = str(e)
+    if why is not None:
+        print(f"not written: {why}", file=sys.stderr)
+        return EXIT_ERROR
+    print(f"wrote measured_from_spectrum = {est.gamma:.4f} to {args.gamma_file}")
     return EXIT_OK
 
 
