@@ -62,6 +62,8 @@ from .fullwave_seed import _interval
 BARS = (3.8e-2, 2.5e-3)       # nulled template residue at which false features start: 48.3 dB, 72 dB (the brief)
 RIDGE = 1e-12                 # of the mean diagonal: a knot interval that no ray crosses must not make a screen singular
 GN_TOL = 1e-7                 # the thin-screen fit stops when a step lowers the cost by less than this share
+RANK_MAX = 64                 # rank_needed looks no further
+RANKS_SHOWN = (1, 2, 4, 8, 16, 32, 64)
 
 
 @dataclass(frozen=True)
@@ -258,6 +260,37 @@ def two_way_errors(T: np.ndarray, table: np.ndarray, A: np.ndarray, x_um) -> tup
     return operator_error(a, b), registered_error(a, b, db)
 
 
+def rank_needed(T: np.ndarray, A: np.ndarray, x_um, reference=None, max_rank: int = RANK_MAX) -> dict:
+    """How many separable terms sum_k a_k(m) b_k(x) the table needs: the smallest rank r at which
+    its truncated singular-value expansion (of T, or of T / ``reference`` with the reference put
+    back) is under each bar in the ROI-mean registered error; None if none up to ``max_rank``.
+
+    Not a calibration model: nothing says how the terms would be found. It is the floor under
+    every model that is bilinear in element and position (a spline per element with K functions
+    has rank K at most), r (M + N - r) unknowns, and it says how many independent pilot positions
+    a field read off pilots would need at the very least. Not in the brief; added to E20 as a
+    diagnostic after its run showed no thin-screen model under either bar."""
+    T = np.asarray(T, dtype=complex)
+    ref = np.ones_like(T) if reference is None else np.asarray(reference, dtype=complex)
+    U, s, Vh = np.linalg.svd(T / ref, full_matrices=False)
+    need = {f"{bar:g}": None for bar in BARS}
+    curve = {}
+    table = np.zeros_like(T)
+    for r in range(1, min(int(max_rank), s.size) + 1):
+        table = table + s[r - 1] * np.outer(U[:, r - 1], Vh[r - 1])
+        err = float(two_way_errors(T, table * ref, A, x_um)[1].mean())
+        if r in RANKS_SHOWN:
+            curve[str(r)] = err
+        for bar in BARS:
+            if need[f"{bar:g}"] is None and err < bar:
+                need[f"{bar:g}"] = r
+        if all(v is not None for v in need.values()):
+            break
+    M, N = T.shape
+    return {"rank": need, "unknowns": {k: (None if v is None else int(v * (M + N - v))) for k, v in need.items()},
+            "registered_by_rank": curve}
+
+
 # ---- one skull -----------------------------------------------------------------------------------
 
 def _models_key(r, A: np.ndarray, spec: dict) -> str:
@@ -327,7 +360,8 @@ def run_seed(cfg: dict, seed: int) -> tuple:
     rec = {"seed": int(seed), "kind": str(sk["kind"]), "thickness_mm": float(sk["thickness_mm"]),
            "n_elements": int(T.shape[0]), "n_roi_points": int(T.shape[1]), "n_unknowns_solver": int(r.n_unknowns),
            "insertion_loss_db": -float(db_from_amplitude_ratio(np.linalg.norm(r.G_true[:, centre]) / np.linalg.norm(r.G_ref[:, centre]))),
-           "models": rows}
+           "models": rows,
+           "rank": {"bare": rank_needed(T, A, r.x_um), "on_plate": rank_needed(T, A, r.x_um, reference=r.T_plate)}}
     rec["seconds"] = float(time.perf_counter() - t0)                 # wall time: not reproducible
     raw = {"eps_plain": np.stack(plain_all), "eps_registered": np.stack(reg_all), "roi_x_um": r.x_um}
     return rec, raw
@@ -361,8 +395,16 @@ def summarise(records: list) -> dict:
     flat = [{"name": r["name"], "n_unknowns": r["n_unknowns"], "plain": r["eps_plain"]["mean"],
              "registered": r["eps_registered"]["mean"]} for r in rows]
     selected = {reading: {f"{bar:g}": select(flat, reading, bar) for bar in BARS} for reading in ("plain", "registered")}
+    rank = {}
+    for form in ("bare", "on_plate"):
+        rank[form] = {}
+        for bar in BARS:
+            found = [r["rank"][form]["rank"][f"{bar:g}"] for r in records]
+            got = sorted(v for v in found if v is not None)
+            rank[form][f"{bar:g}"] = {"per_seed": found, "median": float(np.median(got)) if got else None,
+                                      "range": [got[0], got[-1]] if got else None, "seeds_beyond": len(found) - len(got)}
     return {"kind": r0["kind"], "thickness_mm": r0["thickness_mm"], "n_seeds": len(records),
             "n_elements": r0["n_elements"], "n_roi_points": r0["n_roi_points"],
             "insertion_loss_db": _interval([r["insertion_loss_db"] for r in records]),
             "seconds_per_seed": float(np.mean([r["seconds"] for r in records])),
-            "models": rows, "selected": selected}
+            "models": rows, "selected": selected, "rank": rank}

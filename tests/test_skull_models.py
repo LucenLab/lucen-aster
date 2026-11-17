@@ -200,6 +200,7 @@ def test_a_seed_gives_every_model_its_two_errors_and_is_reproducible(tmp_path):
         assert m["eps_registered_mean"] <= m["eps_plain_mean"] * (1 + 1e-6) + 1e-7
         assert m["eps_plain_max"] >= m["eps_plain_mean"]
     assert raw["eps_plain"].shape == (9, 70) and raw["eps_registered"].shape == (9, 70)
+    assert set(rec["rank"]) == {"bare", "on_plate"} and all(1 <= rec["rank"][f]["rank"]["0.038"] <= 16 for f in ("bare", "on_plate"))
     again, _ = sm.run_seed(copy.deepcopy(cfg), 0)
     assert again["models"] == rec["models"]
     cached = {**cfg, "_fullwave_cache": str(tmp_path / "tables")}
@@ -218,6 +219,7 @@ def test_the_experiment_reports_error_against_unknowns_and_selects_a_model_per_b
     rows = {r["name"]: r for r in layered["models"]}
     assert rows["M5"]["n_unknowns"] == 16 * 70 and rows["M1"]["n_unknowns"] == 16
     assert rows["M1"]["eps_plain"]["mean"] > rows["M3_2mm"]["eps_plain"]["mean"]
+    assert len(layered["rank"]["bare"]["0.038"]["per_seed"]) == 2 and m["cells"][1]["rank"]["on_plate"]["0.0025"]["median"] == 1.0   # the slab is its plate
     for reading in ("plain", "registered"):
         for bar in ("0.038", "0.0025"):
             chosen = layered["selected"][reading][bar]
@@ -227,3 +229,21 @@ def test_the_experiment_reports_error_against_unknowns_and_selects_a_model_per_b
     assert checks["reference_as_steering"]["tolerance"] == 2e-2 and checks["midnode_spline"]["tolerance"] == 1e-3
     assert m["passed"] == all(c["passed"] for c in checks.values())
     assert not (tmp_path / "tables").exists()                       # the run's own cache does not stay in the result
+
+
+def test_the_rank_a_table_needs_is_read_off_its_singular_values():
+    """A diagnostic added to E20: three separable terms need rank three, under either bar; a
+    plate's phase is not separable, and dividing the plate out gives the three back."""
+    rng = np.random.default_rng(9)
+    left = rng.normal(size=(M, 3)) + 1j * rng.normal(size=(M, 3))
+    right = np.stack([np.ones(N), np.sin(X / 5000.0), np.cos(X / 3000.0)])
+    T = (left * np.array([1.0, 0.5, 0.3])) @ right
+    out = sm.rank_needed(T, steering(), X)
+    assert out["rank"] == {"0.038": 3, "0.0025": 3}
+    assert out["unknowns"] == {"0.038": 3 * (M + N - 3), "0.0025": 3 * (M + N - 3)}
+    assert out["registered_by_rank"]["1"] > out["registered_by_rank"]["2"] > 3.8e-2
+    plate = np.exp(1j * 3e-8 * (X[None, :] - EL[:, None]) ** 2)
+    assert sm.rank_needed(T * plate, steering(), X, reference=plate)["rank"] == out["rank"]
+    bare = sm.rank_needed(T * plate, steering(), X)["rank"]["0.038"]
+    assert bare is None or bare > 3
+    assert sm.rank_needed(T, steering(), X, max_rank=2)["rank"] == {"0.038": None, "0.0025": None}
