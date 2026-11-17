@@ -109,6 +109,9 @@ estimator:
                                   # (E5_schur: no benefit where the refit runs; not recommended)
   width_nuisance: none            # blob width / edge sigma in the fit. none: held at the scene value |
                                   # subspace: dK/dwidth a free nuisance (Algorithm 1 line 6). See fit.py.
+  kind_reselect: true             # with the refit: a feature changes kind (centroid | edge | blob) when the
+                                  # joint fit explains more that way. Off axis an edge template matches a
+                                  # blob to 99 %, so the first choice can be wrong. See refit.py.
 
 validate:                         # Algorithm 1 line 10 (E7)
   heldout_fraction: 0.1           # receive elements withheld from the fit and predicted

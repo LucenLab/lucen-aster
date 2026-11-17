@@ -77,3 +77,21 @@ def test_the_failing_e4_seed_now_completes():
     assert tr.ell >= 3
     assert all(not f.degenerate for f in tr.fits)
     assert tr.stop_reason.split(":")[0] in {"gate", "residue", "not isolated", "degenerate template"}
+
+
+def test_scorecard_seed_1004_names_its_blob_a_blob():
+    """The seed behind every false feature the mixed refit cases still had at 60 and 72 dB on
+    0.3.0: the peel takes a blob at -6.2 mm for an edge while a 64 dB edge 8 mm away is still
+    in the residual, and the residue of that wrong kind (47 dB) is then fitted with features
+    that are not there (7 of them at 72 dB). With kind re-selection in the refit (0.4.0) the
+    feature becomes a blob as soon as the interfering edge is in the model."""
+    from experiments import scorecard
+    from experiments.registry import resolve_config
+    from experiments.sweep import set_path
+
+    cfg = resolve_config(ROOT / "configs" / "experiments" / "S0_scorecard.yaml")
+    set_path(cfg, scorecard.CASE_AXIS, "mixed_refit_72")
+    rec, _ = scorecard.run_seed(cfg, 1004)
+    assert rec["ell_realised"] == 6 and rec["n_false_features"] == 0 and rec["n_wrong_kind"] == 0
+    assert [s[2:4] for s in rec["kind_swaps"]] == [["boundary", "blob"]]
+    assert rec["stop_reason"] == "gate"

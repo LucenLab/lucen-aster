@@ -30,6 +30,7 @@ def peel_config(cfg: dict) -> PeelConfig:
         on_reject=str(est.get("on_reject", "stop")),
         project_accepted_gains=bool(est.get("project_accepted_gains", False)),
         width_nuisance=str(est.get("width_nuisance", "none")),
+        kind_reselect=bool(est.get("kind_reselect", False)),
         kinds=tuple(str(k) for k in sc["kinds"]),
         widths={"boundary": Q_(float(sc.get("boundary_sigma_um", 50.0)), "um"),
                 "blob": Q_(float(sc.get("blob_width_um", 300.0)), "um")},
@@ -84,6 +85,12 @@ def run_seed(cfg: dict, seed: int) -> tuple:
     peeled_um = peeled.to("um").magnitude
     errors = [float(x - truth_um[np.argmin(np.abs(truth_um - x))]) if truth_um.size else float("nan")
               for x in peeled_um]
+    peel_kinds = [type(f.theta).__name__.lower() for f in tr.fits]
+    truth_kinds = fd.scene.kinds()
+    tol_um = float(fd.w.to("um").magnitude) / 10
+    # a feature in the right place (within w/10 of a truth) named as another kind
+    wrong_kind = [bool(truth_um.size and abs(e) <= tol_um and k != truth_kinds[int(np.argmin(np.abs(truth_um - x)))])
+                  for x, e, k in zip(peeled_um, errors, peel_kinds)]
 
     r_final = fd.whitener.apply(fd.Y)
     for f in tr.fits:
@@ -100,10 +107,12 @@ def run_seed(cfg: dict, seed: int) -> tuple:
         "stop_reason": tr.stop_reason,
         "truth_x_um": truth_um.tolist(),
         "truth_level": levels.tolist(),
-        "truth_kind": fd.scene.kinds(),
+        "truth_kind": truth_kinds,
         "truth_amplitude_nm": np.abs(fd.scene.amplitudes()).tolist(),
         "peel_x_um": peeled_um.tolist(),
-        "peel_kind": [type(f.theta).__name__.lower() for f in tr.fits],
+        "peel_kind": peel_kinds,
+        "n_wrong_kind": int(sum(wrong_kind)),
+        "kind_swaps": [[int(n), int(k), a, b, float(g)] for n, k, a, b, g in tr.kind_swaps],
         "peel_amplitude_nm": [float(abs(getattr(f.theta, "amplitude", getattr(f.theta, "A", 0)))) for f in tr.fits],
         "position_error_um": errors,
         "position_std_um": [float(f.position_std.to("um").magnitude) for f in tr.fits],
@@ -129,6 +138,7 @@ def run_seed(cfg: dict, seed: int) -> tuple:
         "on_reject": pc.on_reject,
         "refit": bool(pc.refit),
         "width_nuisance": pc.width_nuisance,
+        "kind_reselect": bool(pc.kind_reselect),
         "guard_verdicts": [{"accept": v.accept, "reason": v.reason, "llr": float(v.llr) if np.isfinite(v.llr) else None,
                             "penalty": float(v.penalty)} for v in tr.guard],
         "n_suppressed": len(tr.suppressed),

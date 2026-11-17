@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "asterism"
-version = "0.3.0"   # kept equal to asterism.__version__, which is what result hashes carry
+version = "0.4.0"   # kept equal to asterism.__version__, which is what result hashes carry
 description = "Falsification harness for the Asterism recursive p=1 estimator (Aster, Appendix C)"
 readme = "README.md"
 requires-python = ">=3.11"

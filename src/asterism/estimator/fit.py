@@ -82,6 +82,8 @@ class Fit:
     evidence: float = 0.0         # |<t, r>| / (||t|| sigma) at the solution
     degenerate: bool = False      # template (almost) entirely in the clutter span; not fitted
     width_coeff: complex = 0j     # subspace mode: coefficient on the nulled dK/dwidth of the unit primitive
+    energy: float = 0.0           # explained energy / sigma^2 at the solution (subspace: both directions);
+                                  # what two kinds fitted to the same residual are compared on (refit.py)
 
 
 def _make_theta(kind: str, x_um: float, width: Quantity | None, A: complex = 1.0 + 0j) -> Primitive:
@@ -182,14 +184,21 @@ def profile_likelihood(r: np.ndarray, candidate, operator, whitener, sigma: floa
     def neg_J(x):
         return -objective(model, rv, x)
 
+    # The search never leaves the ROI: past its end a blob or an edge is a truncated profile,
+    # not the model, and the null is defined on the ROI. A bracket wholly inside it is untouched.
+    roi_lo, roi_hi = float(operator.grid[0]), float(operator.grid[-1])
+
+    def bounds(h: float) -> tuple:
+        return max(x_c - h, roi_lo), min(x_c + h, roi_hi)
+
     half = BRACKET_NODES * operator.dx if bracket_um is None else float(bracket_um)
-    res = minimize_scalar(neg_J, bounds=(x_c - half, x_c + half), method="bounded",
-                          options={"xatol": XATOL_UM})
+    lo, hi = bounds(half)
+    res = minimize_scalar(neg_J, bounds=(lo, hi), method="bounded", options={"xatol": XATOL_UM})
     x = float(res.x)
-    if bracket_um is None and min(x - (x_c - half), (x_c + half) - x) < 10 * XATOL_UM:   # on a bound: widen once
+    if bracket_um is None and min(x - lo, hi - x) < 10 * XATOL_UM:   # on a bound: widen once
         half *= 2
-        res = minimize_scalar(neg_J, bounds=(x_c - half, x_c + half), method="bounded",
-                              options={"xatol": XATOL_UM})
+        lo, hi = bounds(half)
+        res = minimize_scalar(neg_J, bounds=(lo, hi), method="bounded", options={"xatol": XATOL_UM})
         x = float(res.x)
 
     # Newton polish. `none` (and every centroid): on the analytic score, with a central-
@@ -210,7 +219,7 @@ def profile_likelihood(r: np.ndarray, candidate, operator, whitener, sigma: floa
         if sp == 0 or not np.isfinite(sp):
             break
         x_new = x - s / sp
-        if abs(x_new - x_c) > half:            # the polish never leaves the search bracket
+        if abs(x_new - x_c) > half or not roi_lo <= x_new <= roi_hi:   # the polish never leaves the search bracket
             break
         state_new = _score(model, rv, x_new)
         s_new = _dJ(model, rv, x_new) if model.project else state_new[0]
@@ -246,6 +255,7 @@ def profile_likelihood(r: np.ndarray, candidate, operator, whitener, sigma: floa
         score=score,
         evidence=evidence,
         width_coeff=width_coeff,
+        energy=float((abs(np.vdot(t, rv)) ** 2 / n2 + (abs(np.vdot(q, rv)) ** 2 if q is not None else 0.0)) / sigma**2),
     )
 
 

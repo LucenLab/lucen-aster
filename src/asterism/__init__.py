@@ -7,7 +7,8 @@ Public APIs take and return pint quantities (invariant 8). Import ``ureg`` and
 ``Q_`` from :mod:`asterism.units`; never build a second registry.
 """
 
-__version__ = "0.3.0"   # 0.3.0: fit -- width held or a coherent free nuisance (edges and blobs were mis-located)
+__version__ = "0.4.0"   # 0.4.0: kind is a coordinate of the joint refit; the fit stays inside the ROI
+                        # 0.3.0: fit -- width held or a coherent free nuisance (edges and blobs were mis-located)
                         # 0.2.0: build step 5 -- validation (held-out, bootstrap, remount), decode basis, E6, E7
                         # 0.1.1: step-4 fixes -- E5 variant/refit, residue re-detection, listed claims only, sweep inheritance
                         # 0.1.0: build step 4 -- leak projection, refit, split guard, smooth screen, calibration

@@ -146,3 +146,17 @@ def test_the_committed_superseded_file_names_runs_that_exist():
     gone = claims.superseded(ROOT / "results")
     assert gone and all((ROOT / "results" / h / "metrics.json").exists() for h in gone)
     assert all(v.get("by") is None or (ROOT / "results" / v["by"] / "metrics.json").exists() for v in gone.values())
+
+
+def test_per_level_errors_count_located_peels_and_keep_false_features_apart():
+    """One seed: level 0 located 2 um off, level 1 missed, and a ghost 900 um from level 0.
+    The ghost is a false feature nearest level 0; it is not an error OF level 0."""
+    from experiments.library import _per_level_errors
+
+    rec = {"truth_x_um": [0.0, 10000.0], "truth_level": [0, 1], "w_um": 1000.0,
+           "peel_x_um": [2.0, 900.0], "position_std_um": [1.0, 5.0]}
+    out = _per_level_errors([rec])
+    assert out["located"] == {0: 1.0, 1: 0.0}
+    assert out["rms_error_um"] == {0: 2.0} and out["median_abs_error_um"] == {0: 2.0}
+    assert out["error_over_crb"] == {0: 2.0}
+    assert out["false_per_seed"] == {0: 1.0, 1: 0.0}

@@ -272,19 +272,39 @@ VARIANT_AXIS = "estimator.variant"
 
 
 def _per_level_errors(records: list) -> dict:
-    """Mean |error| and mean |error| / CRB per ground-truth level over a cell's records."""
-    err, ratio = {}, {}
+    """Per ground-truth level over a cell's records: how often the level is located (a peel
+    within w/10 of it, each truth claimed once), the error of the peel that located it (RMS,
+    median, and RMS in units of its CRB), and how many false features sit nearest to it.
+
+    Before 0.4.0 this averaged |error| over every peel by the level of the nearest truth, false
+    features included, so one ghost 20 mm from a level-0 source read as "level 0: 900 um"."""
+    hit, n, err, ratio, false = {}, {}, {}, {}, {}
     for r in records:
-        truth = np.asarray(r["truth_x_um"])
-        for x, e, s in zip(r["peel_x_um"], r["position_error_um"], r["position_std_um"]):
-            if not truth.size:
-                continue
-            lv = int(r["truth_level"][int(np.argmin(np.abs(truth - x)))])
-            err.setdefault(lv, []).append(abs(e))
-            if s and np.isfinite(s) and s > 0:
-                ratio.setdefault(lv, []).append(abs(e) / s)
-    return {"abs_error_um": {lv: float(np.mean(v)) for lv, v in sorted(err.items())},
-            "error_over_crb": {lv: float(np.mean(v)) for lv, v in sorted(ratio.items())}}
+        truth = np.asarray(r["truth_x_um"], dtype=float)
+        if not truth.size:
+            continue
+        levels = [int(v) for v in r["truth_level"]]
+        tol = float(r["w_um"]) / 10
+        claimed = set()
+        for lv in levels:
+            n[lv] = n.get(lv, 0) + 1
+        for x, s in zip(r["peel_x_um"], r["position_std_um"]):
+            j = int(np.argmin(np.abs(truth - x)))
+            lv, e = levels[j], float(x - truth[j])
+            if abs(e) <= tol and j not in claimed:
+                claimed.add(j)
+                hit[lv] = hit.get(lv, 0) + 1
+                err.setdefault(lv, []).append(e)
+                if s and np.isfinite(s) and s > 0:
+                    ratio.setdefault(lv, []).append(e / s)
+            else:
+                false[lv] = false.get(lv, 0) + 1
+    rms = lambda v: float(np.sqrt(np.mean(np.square(v))))          # noqa: E731
+    return {"located": {lv: hit.get(lv, 0) / n[lv] for lv in sorted(n)},
+            "rms_error_um": {lv: rms(v) for lv, v in sorted(err.items())},
+            "median_abs_error_um": {lv: float(np.median(np.abs(v))) for lv, v in sorted(err.items())},
+            "error_over_crb": {lv: rms(v) for lv, v in sorted(ratio.items())},
+            "false_per_seed": {lv: false.get(lv, 0) / len(records) for lv in sorted(n)}}
 
 
 RESIDUE_STOPS = ("residue", "split_guard: residue", "not isolated")
@@ -363,8 +383,8 @@ def e5_algorithm_variants(cfg, outdir: Path, rng) -> dict:
             g["named_cause"] = (
                 "no gap between greedy and oracle: noise / gate limited" if gap <= 0.05 else
                 f"bias ceiling: refit closes {100 * closed:.0f} % of the greedy-to-oracle gap ({gap:.2f} levels); "
-                + ("the remainder shows |error| > 3 CRB at the deepest levels: undiscovered-source ghosts"
-                   if np.isfinite(worst) and worst > 3 else "the remainder sits at the CRB: noise / gate limited"))
+                + ("located features sit more than 3 CRB (RMS) from the truth at some level: a bias remains"
+                   if np.isfinite(worst) and worst > 3 else "located features sit at their CRB: noise / gate limited"))
         out.append(g)
     # S4: "refit recovers most of the gap" judged at the cell nearest 72 dB, 128 elements, guard on
     cands = [g for g in out if abs(float(g["axes"].get("noise.rho_agg_db", 0)) - 72) < 3

@@ -38,6 +38,7 @@ class PeelConfig:
     on_reject: str = "stop"           # stop (Algorithm 1) | suppress (mask 1.5 w, continue) | absorb
     project_accepted_gains: bool = False   # after acceptance, null the source's own gain directions
     width_nuisance: str = "none"           # none: width held | subspace: dK/dwidth a free nuisance (fit.py)
+    kind_reselect: bool = False            # with refit: a feature changes kind when the joint fit says so (refit.py)
     kinds: tuple = ("centroid", "boundary", "blob")
     widths: dict = field(default_factory=lambda: {"boundary": Q_(50.0, "um"), "blob": Q_(300.0, "um")})
     residue_radius_w: float = 3.0     # with the split guard off: stop if a candidate lands this close to an accepted feature
@@ -53,6 +54,7 @@ class PeelTrace:
     refit_shifts_um: list = field(default_factory=list)   # max shift per pass, per refit
     suppressed: list = field(default_factory=list)        # (x_um, radius_um) masked after guard rejections
     null_dims: list = field(default_factory=list)         # whitener dimension after each accepted-gain projection
+    kind_swaps: list = field(default_factory=list)        # (peels so far, feature index, old kind, new kind, gain)
     stop_reason: str = ""
 
     @property
@@ -139,8 +141,10 @@ def peel(
         if cfg.refit:
             res = refit.joint_refit(Y, tr.fits, operator, whitener, sigma, w,
                                     max_passes=cfg.refit_max_passes, grid=grid,
-                                    width_nuisance=cfg.width_nuisance)
+                                    width_nuisance=cfg.width_nuisance,
+                                    kinds=cfg.kinds if cfg.kind_reselect else None, widths=cfg.widths)
             tr.fits, r = res.fits, res.residual
+            tr.kind_swaps += [(tr.ell, *s) for s in res.kind_swaps]
             tr.refit_passes.append(res.passes)
             tr.refit_shifts_um.append(res.shifts_um)
 
