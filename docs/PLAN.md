@@ -7,7 +7,7 @@ commit. The evidence section records what the harness has measured, whatever it 
 Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 [`ASTER_Appendix_C.pdf`](ASTER_Appendix_C.pdf) (claims under test).
 
-## State of evidence (updated 2026-11-17, second session; steps 1–6 built; E0–E14 run; estimator 0.4.0)
+## State of evidence (updated 2026-11-17, third session; E0–E26, E30–E35 run; estimator 0.5.1; the tissue reading in docs/ASSUMPTIONS.md)
 
 ### Corrections found by a design review (2026-11-17, third session)
 
@@ -644,6 +644,266 @@ that agree or disagree at the assumed γ named beside it.
   scatterers; an estimator on full-wave data; self-calibration of a screen that varies across
   the ROI; a real-amplitude (known-phase) fit; a physical amplitude convention for edges.
 - The two optimisations the profile points to, and the worker-scaling benchmark.
+
+### Measured at asterism 0.5.0 and 0.5.1 (2026-11-17, third session): toward tissue
+
+The second session ended with eight questions the appendix leaves open. This session adopts
+working answers to them ([`ASSUMPTIONS.md`](ASSUMPTIONS.md), "the tissue reading") and builds
+what they call for. Runs made under them carry `reading: tissue` and resolve in their own
+column of the ledger; nothing below changes a verdict as written. The scorecard on 0.5.0
+(`bd2ef847ce27`) equals `b6daabf621d4` in all fifteen cases, and `tests/test_run.py` now holds
+every key that a run from 0.4.0 on was made from.
+
+**Inputs (as written)**
+
+- **The displacement the ladder starts from.** The appendix's 48.3 dB is 12 nm against an 8 nm
+  per-block floor over 30,000 blocks. The paper it cites gives 8.03 nm (its table) and 6.7 nm
+  (its text): 44.8 and 43.2 dB at the patch, 59.3 and 57.7 dB at the helmets
+  (`data/derived/displacement_inputs.json`). The existing ladders there:
+
+  | point | depth at the appendix's SNR | at 8.03 nm | at 6.7 nm |
+  | --- | --- | --- | --- |
+  | patch, centroids (`24c83808b268`) | 5.92 of 6 | 5.54 | 5.21 |
+  | patch, mixed kinds | 5.12 of 6 | 4.71 | 4.46 |
+  | helmet 2 MHz (`e48763f5181a`) | 8.54 of 12 | 8.00 | 7.83 |
+  | helmet 3 MHz (`37d53501442f`) | 8.67 of 12 | 8.00 | 8.00 |
+  | helmet 1 MHz deep (`689edae98740`) | 8.62 of 12 | 8.04 | 7.92 |
+
+  The loss is what 6 dB per level predicts (0.58 and 0.84 of a level; measured 0.54-0.67 and
+  0.67-0.71).
+- **A paper noise budget ([`noise_budget.md`](noise_budget.md); nothing measured, several
+  inputs unsourced).** Every run takes its SNR as an input. From published skull loss,
+  attenuation, amplifier noise and the exposure limits, the electronic noise of a 128-element
+  array at 2 MHz, NA 0.30 and 40 mm comes out ABOVE the 8 nm per block the appendix assumes:
+  at the central estimate through 2.5 mm of skull, 62 nm per block with transmit coding at the
+  I_SPTA.3 limit (range 12-330 nm) and 1.05 um firing one element at a time at the MI limit
+  (0.19-5.8 um); 313 nm and 4.6 um with coding at 4 and 6.5 mm. 8 nm needs 83.7 dB of focused
+  echo SNR per frame and cell against an estimated 65.9 dB (coded) or 41.3 dB. For 12 nm over
+  30,000 blocks that is 30.5 dB of aggregate SNR at 2.5 mm (16-45) where the appendix has 48.3.
+  The skull's insertion loss dominates the range, then the receive efficiency (unsourced), then
+  brain backscatter. A bench measurement of the noise per block replaces all of it
+  ([`protocols/`](protocols/README.md)).
+
+**Calibration, corrected**
+
+- **E10 rerun (`cc707c1a5d7d`).** With the self-calibration now acting on a screen interpolated
+  from pilots, the five-pilot cells are the only ones that move, and not for the better: the
+  calibration error goes from 0.034 to 0.038 at 600 s (0.111 to 0.123 at 60 s), the depth stays
+  0.62 of 6 and 0.00, with 11 false features per seed. "Nothing recovers when the screen error
+  varies with position" now stands for all three recipes: one correction per element cannot
+  repair an error that differs from pilot to pilot.
+- **E4 rerun (`3acbc7b85b4d`).** The numbers of `62a902982caf` under the config as it resolves
+  today.
+
+**The feature in tissue (E17 `eb705fcc4f5d`, 48 seeds; reading: tissue)**
+
+A feature is now a patch of a speckle medium, `extent` across, displaced by a height
+(`asterism.tissue`). One patch, behind the clutter null built from the known scatterers, at a
+stated realised SNR, fitted with every template a receiver could form.
+
+- **Gate G2 failed, both classes.** The resting echo's reflectivity as carrier, with a real
+  amplitude, locates patches of half a cell and more in at least 92 % of seeds at 48.3 dB but
+  leaves a residue above the gate in every seed: it holds 0.87-0.92 of a patch one or two cells
+  across (0.82-0.85 at half a cell, 0.60-0.71 at four cells). The displaced point with a free
+  amplitude locates patches of a quarter cell and less at 20 dB in 71-100 % of seeds where the
+  gate asked for 80 %.
+- **Below a cell the displacement's sign is not recoverable.** The carrier's fitted height has
+  the right sign in 100 % of seeds for patches of a cell and more, 94-96 % at half a cell, 85 %
+  at a quarter, and 62-73 % below: chance. Assumption 4 (a known phase) holds for the coarsest
+  level only.
+- **A patch is not one point.** Its energy among the local modes at its centre (the point term
+  and the first three lateral derivatives of the kernel): 0.54-0.61 / 0.27-0.29 / 0.09-0.12 /
+  0.03-0.04 at one cell, 0.77-0.85 / 0.13-0.19 at half a cell, 0.91-0.95 / 0.05-0.09 at a
+  quarter, 0.99 at a sixteenth. With those modes fitted the residue is under the gate at
+  48.3 dB in at least 94 % of seeds for a quarter cell and less, 69-81 % at half a cell, 2-6 %
+  at one cell.
+- **What the null costs a patch**: 25.7 dB at four cells, 9.2 dB at two, 3.9-4.4 dB at one,
+  2.3 dB at a half, 1.8-1.9 dB below.
+- By the rule fixed beforehand the ladder therefore runs on the fallback: every feature is
+  peeled as displaced points with free complex amplitudes, and a cluster of them is one
+  feature (`metrics/tissue_depth.py`).
+
+**A clutter null learned from the recording (E16 `c0b78fa63e22`, 24 seeds; reading: tissue)**
+
+The tissue ladder (patches of speckle, the peel on the displacement kernel, a cluster of peels
+counted as one feature) behind four nulls, with an 8 nm clutter that is new every block or held
+for 30 blocks (0.6 s), and a share of it (0 or 10 %) locked to the stimulus.
+
+- **Gate G1 failed on one of its four conditions.** For clutter new every block the null learned
+  from 15,000 stimulus-off blocks leaves the clutter at least 6 dB under the noise in 24 of 24
+  seeds (worst -17 dB), costs a patch nothing more than the known-scatterer null (-0.02 dB), and
+  gives the same depth (3.17 of 6 levels, summed located fraction) with fewer false features
+  (1.08 against 1.29 per seed). For clutter held 30 blocks it leaves the clutter 6 dB under the
+  noise in only 11 of 24 seeds (worst -2.9 dB; 500 independent draws to learn 21 directions from)
+  while depth (3.25) and false features (1.21) still match the known null. By the rule fixed
+  beforehand the named fallback was run (below).
+- **The harness's modelled null fails on speckle**, as E12 predicted: 14-19 false features per
+  seed and 2.4-2.7 levels where the clutter is held or locked at 48.3 dB, 13.7-19.3 false features
+  at 62.8 dB. The resting echo as carrier is between the two: as good as the known null for
+  clutter new every block at 48.3 dB, 5.5-11.6 false features per seed at 62.8 dB.
+- **Clutter locked to the stimulus at 10 %** comes through the learned null at the level of the
+  noise (-0.1 to -3.2 dB), under the 14 dB gate: depth and false features do not move.
+- **The false features left are the template's, not the null's.** Behind the known-scatterer
+  null the ladder still gives 1.29 false features per seed at 48.3 dB and 4.46 at 62.8 dB: peels
+  more than 1.5 widths from any patch, around the coarse patches that a set of displaced points
+  explains only in part (E17).
+- **Depth on tissue.** Located in at least half the seeds: levels 0-2 at 48.3 dB (fractions
+  0.88 / 0.96 / 0.88 / 0.42 / 0.04 / 0) and all six at 62.8 dB (0.88 / 0.96 / 0.92 / 0.79 / 0.67 /
+  0.46). Level 0, a patch one width across, is missed in 12 % of seeds at every SNR: its cluster's
+  nearest peel lies more than half its extent from its centre.
+
+**The ladder on tissue (E18 `10aa589f2aac`, 24 seeds; reading: tissue)**
+
+Six patches of a speckle medium (and of the harness's uniform sheet, for contrast), level l
+w / 2^l across and displaced by 12 nm x 0.5^l, behind the known-scatterer and the learned null.
+
+- **Both costs of a level predicted beforehand hold.** On speckle the rms amplitude of a patch
+  falls 8.62 dB per level before the null (95 % interval 8.18-9.15; predicted 9.03 +- 0.75: a
+  halving of the height and the square root of a halving of the extent); on the sheet 11.68 dB
+  from the third level down (11.16-12.23; predicted 12.04 +- 0.75: the height and the whole
+  extent, once a patch is well under a cell). After the null, on speckle: 8.32 dB.
+- **Depth on speckle**, levels located in at least half the seeds: 3 of 6 at 43.2, 44.8 and
+  48.3 dB (summed located fraction 2.75 / 2.92 / 3.17), 5 at 62.8 dB (4.67), all 6 at 72 dB
+  (4.92). The learned null gives the same depth within 0.05 level in every cell.
+- **False features grow with the SNR**: 0.67 / 0.92 / 1.29 / 4.46 / 7.62 per seed from 43.2 to
+  72 dB, the residues of the coarse patches that displaced points explain only in part (E17).
+- **Judged under the tissue reading, both refuted at the assumed γ**: `C3-octave-rate` (8.32 dB
+  per level, interval 7.80-8.88, against 12.04) and `C4-discovery-floor` (1,084 um over 2^3.17
+  located levels at 48.3 dB: 121 um, interval 101-144, against 41). The appendix's 12.04 dB is
+  what a sheet gives; speckle gives 8.3-8.6, and the strength reading 6.02. The floor is coarser
+  than quoted because fewer levels clear the gate, not finer as under the strength reading.
+
+**What was built (0.5.0, 0.5.1)**
+
+- `report/claims.py`: a run whose metrics carry `reading: tissue` resolves in a second column
+  of the ledger; runs without it are `as_written` and their verdicts cannot move
+  (`tests/test_judges.py`). `experiments/run.py` copies a config's `reading` into its metrics.
+- `asterism.tissue`: a medium of scatterers with its steering cached (`scene.Tissue`), patches
+  displaced by a height over an extent (`scene.Patch`), the quadratic term of a displacement
+  (`Tissue.curvature`), frames over blocks as an exact interpolant in the bulk motion plus small
+  fields to first order (`frames`), the displacement kernel as the peel's template with the
+  point operator for detection (`operator.TissueOperator`), and the speckle nulls of E12 moved
+  out of experiment code (`nulls`, `medium`, `fields`).
+- `estimator/learn.py`: the range every template lives in (a randomised range finder, fixed
+  seed, never formed) and a clutter null learned from blocks inside it, its rank set by the
+  Marchenko-Pastur edge of the noise.
+- `acquisition/schedule.py` and `lockin.py`: jittered stimulus epochs with a first-order
+  response, rhythms whose rate wanders, the lock-in as a regression with nuisance courses and
+  the noise of its coefficient in closed form.
+- `metrics/tissue_depth.py`: a cluster of peels within 1.5 widths of a patch is one feature; a
+  patch is located when one of its peels is within max(w / 10, extent / 2) of its centre; depth
+  is the number of levels located in at least half the seeds. Fixed before any tissue ladder ran.
+- From the tracks: `forward/transfer.py` (the true hardware as a tabulated transfer over the
+  nominal steering) and `experiments/mismatch_data.py`; `fullwave/tabulate.py` (a skull as a
+  transfer table) and `calibration/fieldfit.py` (a gain field fitted to pilots, shrunk, not
+  interpolated); `forward/border2d.py`, `metrics/crb_real.py`, `estimator/fit_border.py` (one
+  side of a known region in two dimensions); `forward/operator_xz.py` (depth as the second axis
+  of the patch operator); `asterism.io` (raw channel recordings and the one matrix format the
+  analysis reads); `metrics/budget.py` (a link budget, each factor a tested function).
+- `calibration/selfcal.py` corrects a field interpolated from pilots through its samples
+  (0.5.0); `skull.GainField.d_dx` is zero where the field holds its value (0.5.1).
+- Experiments are registered from `experiments/bodies_<track>.py`; `library.py` no longer
+  changes for a new one. `tests/test_run.py` holds every key a 0.4.0+ run was made from.
+
+**Gate G1's fallback (E16_fallback `b38680d92ed4`, E16_fallback_empty `91ce88a45275`)**
+
+- The null learned from the stimulus-off blocks extended with the one built from the resting echo
+  (42 directions) meets all five conditions of G1: clutter left 6 dB under the noise in 24 of 24
+  seeds when it is new every block (worst -21.3 dB) and in 23 of 24 when it is held 30 blocks
+  (worst -5.5 dB; 23 needed); 0.6 dB more cost on a patch than the known-scatterer null; the same
+  depth and no more false features at 48.3 dB; no false feature in 48 empty scenes. Not gated: at
+  62.8 dB it reaches 0.4 level less than the known null (4.29 against 4.67). The tissue track
+  stands on it.
+
+**Plumbing of the tissue model (E15 `176733ce46ed`)**: the reduced frames against frames built from
+the scatterers (1.3e-13 with up to 25 um of bulk motion; 2.5e-8 with the nanometre fields, tolerance
+5e-8), through the time-domain synthesiser and gated front end (1e-13), and the lock-in on courses
+against an explicit regression (1.4e-12; the coefficient's noise within 0.4 % of its closed form).
+A level-0 patch is 2.81e-5 of the resting matrix (the design pass said 3.07e-5): 48.3 dB of aggregate
+SNR needs 58.4 dB of echo SNR per matrix entry and block.
+
+**Time: heartbeat and breathing (E19 `072107eabc9d`, 24 seeds; motion sizes assumed: 5 um rms
+cardiac at 1.1 Hz and 10 um rms respiratory at 0.25 Hz, rates wandering 5 %)**
+
+| case | levels located (summed) | false features per seed |
+| --- | --- | --- |
+| no motion (reference) | 3.00 | 1.12 |
+| regression lock-in, null learned from stimulus-off blocks (baseline) | 3.00 | 1.12 |
+| plain on/off difference, learned null | 2.96 | 1.00 |
+| regression lock-in, null of the medium at rest | 2.79 | 3.42 |
+| plain on/off difference, null of the medium at rest | 2.29 | 14.96 |
+| 3 times the motion (33 um rms) | 2.96 | 1.58 |
+| 1 % of the heartbeat locked to the stimulus; a pulsing vessel; periodic stimulus | 2.92-3.00 | 1.00-1.29 |
+
+- It is the null learned from the stimulus-off blocks that removes the motion: it learns the
+  motion's own directions. The regression on the frames' bulk course adds little on top of it.
+- The height of the level-0 patch is read 0.5-0.8 nm off its 12 nm (its noise: 0.13 nm), with or
+  without motion: a bias of about 5 %, from the template, not the motion.
+
+**A border in two dimensions (E26 `626afbd1cf5e`): `C4-boundary-precision` refuted.** One side of a
+known rectangular region, phase unknown, through the 2-D modelled null, at 48.3 dB per resolution
+cell (w = 1,323 um): 1.03 um at L = 10 mm (95 % interval 0.98-1.09) against the quoted 0.32 um, and
+an exponent in L of -0.389 (-0.424 to -0.356; the bound's -0.388) against -0.5 +- 0.05. The design
+pass had predicted about -0.37: a uniformly displaced border is a coherent line, each element pair
+sees it near the pair's midpoint, and the midpoints thin out toward the aperture's edge. The fits
+attain the bound in all 168 cells (0.97-1.02).
+
+**Depth (E25 `5b9e84762b3a`; marked as not passed)**
+
+- A source off the focal plane, peeled by the focal-plane estimator: its residue crosses the 14 dB
+  gate 0.24 mm off the plane on axis at 48.3 dB (the design pass's 0.22), 0.62 mm at 10 mm off axis,
+  0.04 and 0.12 mm at 62.8 dB. At 10 mm off axis every millimetre off the plane moves the reported
+  lateral position by 251 um (3.8 um per mm on axis).
+- A fit with depth as a coordinate attains its bound (rms / CRB <= 1.10) in 44 of 48 ratios; the four
+  that do not are the two cells of a 10 mm source behind the focal-sheet null, where the 2-D fit's
+  bracket leaves the truth outside and the fit ends unconverged (a defect recorded as a strict
+  xfail, `tests/test_depth_experiment.py`). Over converged fits all 48 are within 1.09. The
+  axial width is 11.5 lateral widths. The time-domain path matches the x-z operator to 1e-13.
+
+**The skull, wave-simulated (E20 `1ce79de810a0`, E22 `48e98b9df8b8`, E23 `3e8dfbdc960a`)**
+
+- How many unknowns a calibration model needs (oracle fits, two-way error after registration
+  under 3.8e-2 / under 2.5e-3): a rough skull, a cubic spline in x per element with knots every
+  1 mm (3,968 unknowns) / 0.5 mm (7,552); a smooth one, 2 mm (2,176) / 1 mm; the flat slab, one thin
+  screen on the nominal plate (104) for both. One screen per element never holds a random skull,
+  nor do one to three thin screens.
+- The estimator on data generated through the skull, given those models, behind a data-given null:
+  on the rough 4 mm skull the 1 mm and 0.5 mm splines give the whole 4-level ladder with no false
+  feature from 48 to 72 dB, the 2 mm spline at 48.3 dB only (1.4 and 4.0 false features per seed at
+  60 and 72 dB), every coarser or thin-screen model 0.25-3.9 levels with 4-6.6 false features per
+  seed: E20's bars hold. Behind the modelled null 104 of the 117 cells below the true table fail;
+  the 13 that hold are the flat slab's. The fixed mark on a lone source with the true table missed:
+  rms error over CRB 1.15 (288 draws; worst cell 1.23) against 1.10, every source located, no false
+  feature.
+- A field fitted to five pilots (E23; pass mark missed): on E10's flat screen behind a data-given
+  null every route reaches the true field's depth (5.75 of 6, 0.19 false per seed); behind the
+  modelled null the five-pilot fits fail as in E10 (0.6-2.4 levels, 9-11 false). On the rough 4 mm
+  skull no route from five pilots reaches the true field's 4.0 levels and 0 false features: one
+  thin screen on the plate 3.06 / 4.3, a spline per element 1.56 / 5.3, interpolation 2.19 / 5.4, one
+  pilot 0.06 / 7.6. Five pilots are three orders of magnitude short of the unknowns E20 asks for.
+  The named fallback (a field from the resting echo) is not built.
+
+**Public recordings (E31-E35; development runs, `docs/public_recordings.md`)** Stanford phantoms and
+rat liver (Figshare+, Apache 2.0) and the ESPCI pork and head-phantom set (Zenodo, CC BY 4.0), read
+through `asterism.io`. A point target's matrix is rank one on all three probes; the real two-way
+width is 10-42 % wider than the model of the same array; frame-to-frame noise is white and Gaussian
+and gives no feature in 200 matrices at the gate; real speckle fills fewer directions than a volume
+of point scatterers but 4-6 times more than the harness's line; a null learned from repeated
+frames of a breathing rat removes nothing (0.17 dB), because its frames are nearly uncorrelated.
+None of these recordings holds a displacement, bone at 2 MHz, or the instrument's geometry.
+
+**The blind rehearsal (P08)**
+
+- The generator (`asterism.rehearsal`) was written from a physics brief by an author who did not
+  see the estimator; the analysis (`experiments/recording_analysis.py`) by another who did not see
+  the generator. Both kept their rule.
+- The open set (E30 `274c3e81863e`, six scenarios, public seed): mark 1 fails (18 false validated
+  features, 2 of them in empty or artefact scenarios), mark 4 fails (the noise read 27.7 times the
+  truth in one scenario), mark 3 holds (1 miss in 8), mark 2's reference share is 4 of 7. The
+  failing scenarios carry the largest element-position errors the brief allows (96 um rms
+  axially), which the analysis does not solve; it was frozen unchanged (`docs/protocols/P08_seal.md`,
+  commit `0618921`). The sealed set's hashes are committed (`dacae12`); its analysis (E36) ran on the
+  instance and is reported with the reveal.
 
 ### Derived, not yet measured
 
