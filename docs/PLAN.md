@@ -7,7 +7,34 @@ commit. The evidence section records what the harness has measured, whatever it 
 Companion documents: [`asterism_sim_spec.md`](asterism_sim_spec.md) (design),
 [`ASTER_Appendix_C.pdf`](ASTER_Appendix_C.pdf) (claims under test).
 
-## State of evidence (updated 2026-11-17; steps 1–6 built, every experiment E0–E8 run)
+## State of evidence (updated 2026-11-17; steps 1–6 built; E1–E8 run, E0 not yet)
+
+### Corrections found on re-reading the results (2026-11-17, second session)
+
+Statements further down that are known to be wrong, pending the reruns that replace them:
+
+- **The mixed-kind plateau (ℓ ≈ 2.2–2.5; E3 mixed axis, E5_mixed, E7) is a defect in the
+  position fit, not a property of the null or of the kinds.** For an edge or a blob
+  `fit._Model.at` projects ∂K/∂width out of the template; the bounded search then maximises
+  |⟨t, r⟩|²/‖t‖² with t = K ⊥ ∂K/∂width, whose maximum sits 200–300 µm from the truth (lone
+  blob +200, lone edge +300 µm at 72 dB), while the Newton score that follows belongs to a
+  different objective (the energy in span{K, ∂K/∂width}) and rescues the fit only when its
+  guards let it. In a ladder the fit often stays at the edge of its ±200 µm bracket: every
+  false feature that passed validation in E7 is a blob or an edge 140–430 µm from a truth,
+  none is a centroid, and the oracle shows the same offset at a CRB of 1.5 µm. The E5_mixed
+  oracle goes through the same fit, so "the oracle does no better" was not evidence of a
+  physical ceiling. Re-running the committed seeds in memory with the width held at its scene
+  value (same data, same null, 24 seeds per cell): refit 4.83 / 5.67 / 5.92 of 6 at 48 / 60 /
+  72 dB with 0.42 / 0.42 / 0.29 false features per seed (committed: 2.17 / 2.46 / 2.33 with
+  4.6 / 6.3 / 6.5); oracle 4.67 / 5.83 / 6.00; E7 maps 4.96 true features per seed (2.75) and
+  passes no false one through validation (0.54). Centroid-only runs are bitwise unaffected.
+- **`C1-w-patch` and `D2-helmet-2mhz-w` were never judged.** `e1_psf_metrology` lists its
+  config's `supports` whenever the measured widths are finite; run `48280b233328` measured
+  1,084 and 437 µm against the quoted 654 and 231.
+- **E0 has not been run**, and its body cannot list a claim.
+- **Helmet width**: the "helmet arc … w = 360 µm" below was measured on an arc geometry that
+  no config reaches (`build_aperture` refuses `helmet_shell`); the helmet configs run a planar
+  129–330 mm line and E1 measures 437 µm on it.
 
 ### Measured by the harness
 
