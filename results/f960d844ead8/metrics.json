@@ -1,0 +1,179 @@
+{
+  "passed": true,
+  "cell": "f960d844ead8",
+  "amplitudes": [
+    {
+      "deformation_um": 0.0,
+      "n_mapped_mean": 3.8333333333333335,
+      "n_true_mapped_mean": 2.75,
+      "features_surviving_all_three_mean": 3.0416666666666665,
+      "true_surviving_mean": 2.5,
+      "false_surviving_mean": 0.5416666666666666,
+      "pass_rate": {
+        "heldout": 1.0,
+        "bootstrap": 0.967391304347826,
+        "remount": 0.8043478260869565
+      },
+      "heldout_error_mean": 0.13612407623626605,
+      "decoder_accuracy_heldout_remount": 0.8753442028985507,
+      "decoder_accuracy_ci95": [
+        0.8329639100259494,
+        0.9177244957711521
+      ],
+      "decoder_accuracy_by_level": {
+        "0": 0.9977058823529413,
+        "1": 0.8984285714285714,
+        "2": 0.8889166666666667,
+        "3": 0.6728750000000001,
+        "4": 0.6654285714285715,
+        "5": 0.5505
+      },
+      "n_seeds_decoded": 23
+    },
+    {
+      "deformation_um": 0.7,
+      "n_mapped_mean": 3.8333333333333335,
+      "n_true_mapped_mean": 2.75,
+      "features_surviving_all_three_mean": 3.0416666666666665,
+      "true_surviving_mean": 2.5,
+      "false_surviving_mean": 0.5416666666666666,
+      "pass_rate": {
+        "heldout": 1.0,
+        "bootstrap": 0.967391304347826,
+        "remount": 0.8043478260869565
+      },
+      "heldout_error_mean": 0.1361253422122796,
+      "decoder_accuracy_heldout_remount": 0.8753550724637682,
+      "decoder_accuracy_ci95": [
+        0.8329774656719946,
+        0.9177326792555418
+      ],
+      "decoder_accuracy_by_level": {
+        "0": 0.9977058823529413,
+        "1": 0.8984285714285714,
+        "2": 0.8889166666666667,
+        "3": 0.673,
+        "4": 0.6654285714285715,
+        "5": 0.5505
+      },
+      "n_seeds_decoded": 23
+    },
+    {
+      "deformation_um": 7.0,
+      "n_mapped_mean": 3.875,
+      "n_true_mapped_mean": 2.7916666666666665,
+      "features_surviving_all_three_mean": 3.0,
+      "true_surviving_mean": 2.5,
+      "false_surviving_mean": 0.5,
+      "pass_rate": {
+        "heldout": 1.0,
+        "bootstrap": 0.956989247311828,
+        "remount": 0.7849462365591398
+      },
+      "heldout_error_mean": 0.13622863226601142,
+      "decoder_accuracy_heldout_remount": 0.8753623188405797,
+      "decoder_accuracy_ci95": [
+        0.8329613148561463,
+        0.917763322825013
+      ],
+      "decoder_accuracy_by_level": {
+        "0": 0.9977647058823529,
+        "1": 0.8982857142857144,
+        "2": 0.8889999999999999,
+        "3": 0.6725,
+        "4": 0.665,
+        "5": 0.551
+      },
+      "n_seeds_decoded": 23
+    }
+  ],
+  "floors": [
+    {
+      "deformation_um": 0.0,
+      "within_acquisition_rms_um": 29.666120730971542,
+      "between_mounts_rms_um": 24.30978625488035,
+      "within_acquisition_excess_um": 0.0,
+      "within_acquisition_excess_ci95": [
+        0.0,
+        0.0
+      ],
+      "deformation_floor_um": 0.0,
+      "deformation_floor_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "deformation_um": 0.7,
+      "within_acquisition_rms_um": 29.66622059471292,
+      "between_mounts_rms_um": 24.31644254846003,
+      "within_acquisition_excess_um": 0.0769749932747207,
+      "within_acquisition_excess_ci95": [
+        0.0,
+        0.13790624379364
+      ],
+      "deformation_floor_um": 0.5689204290476194,
+      "deformation_floor_ci95": [
+        0.0,
+        1.8676739729307872
+      ]
+    },
+    {
+      "deformation_um": 7.0,
+      "within_acquisition_rms_um": 29.676311658005663,
+      "between_mounts_rms_um": 25.691655365230154,
+      "within_acquisition_excess_um": 0.7776595646575434,
+      "within_acquisition_excess_ci95": [
+        0.0,
+        1.39034434636536
+      ],
+      "deformation_floor_um": 8.312367150685157,
+      "deformation_floor_ci95": [
+        1.7528765517015978,
+        12.923348457423243
+      ]
+    }
+  ],
+  "features_surviving_all_three": [
+    3.0416666666666665,
+    3.0416666666666665,
+    3.0
+  ],
+  "decoder_accuracy_heldout_remount": [
+    0.8753442028985507,
+    0.8753550724637682,
+    0.8753623188405797
+  ],
+  "deformation_floor_um": [
+    0.0,
+    0.5689204290476194,
+    8.312367150685157
+  ],
+  "claims": {
+    "E8-floor3-deformation": {
+      "quoted": 7.0,
+      "measured": 8.312367150685157,
+      "ci95": [
+        1.7528765517015978,
+        12.923348457423243
+      ],
+      "agrees": true,
+      "note": "measured = excess RMS shift of validated true features between mounts under a 7 um static non-rigid deformation, over the 0 um baseline (interval: seeds resampled); within one acquisition the excess is 0.78 um (zero-mean motion broadens a primitive without moving it)"
+    }
+  },
+  "supports": [
+    "E8-floor3-deformation"
+  ],
+  "refutes": [],
+  "violation_allowed": false,
+  "sweep": {
+    "swept": [],
+    "n_cells": 1,
+    "n_resumed": 0,
+    "n_workers": 32,
+    "blas_threads": 1
+  },
+  "experiment": "E7",
+  "name": "E7_end_to_end",
+  "hash": "f960d844ead8"
+}

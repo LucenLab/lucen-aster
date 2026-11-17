@@ -1,0 +1,9120 @@
+{
+ "cell": {},
+ "summary": {
+  "n_seeds": 24,
+  "amplitudes": [
+   {
+    "deformation_um": 0.0,
+    "n_mapped_mean": 3.8333333333333335,
+    "n_true_mapped_mean": 2.75,
+    "features_surviving_all_three_mean": 3.0416666666666665,
+    "true_surviving_mean": 2.5,
+    "false_surviving_mean": 0.5416666666666666,
+    "pass_rate": {
+     "heldout": 1.0,
+     "bootstrap": 0.967391304347826,
+     "remount": 0.8043478260869565
+    },
+    "heldout_error_mean": 0.13612407623626605,
+    "decoder_accuracy_heldout_remount": 0.8753442028985507,
+    "decoder_accuracy_ci95": [
+     0.8329639100259494,
+     0.9177244957711521
+    ],
+    "decoder_accuracy_by_level": {
+     "0": 0.9977058823529413,
+     "1": 0.8984285714285714,
+     "2": 0.8889166666666667,
+     "3": 0.6728750000000001,
+     "4": 0.6654285714285715,
+     "5": 0.5505
+    },
+    "n_seeds_decoded": 23
+   },
+   {
+    "deformation_um": 0.7,
+    "n_mapped_mean": 3.8333333333333335,
+    "n_true_mapped_mean": 2.75,
+    "features_surviving_all_three_mean": 3.0416666666666665,
+    "true_surviving_mean": 2.5,
+    "false_surviving_mean": 0.5416666666666666,
+    "pass_rate": {
+     "heldout": 1.0,
+     "bootstrap": 0.967391304347826,
+     "remount": 0.8043478260869565
+    },
+    "heldout_error_mean": 0.1361253422122796,
+    "decoder_accuracy_heldout_remount": 0.8753550724637682,
+    "decoder_accuracy_ci95": [
+     0.8329774656719946,
+     0.9177326792555418
+    ],
+    "decoder_accuracy_by_level": {
+     "0": 0.9977058823529413,
+     "1": 0.8984285714285714,
+     "2": 0.8889166666666667,
+     "3": 0.673,
+     "4": 0.6654285714285715,
+     "5": 0.5505
+    },
+    "n_seeds_decoded": 23
+   },
+   {
+    "deformation_um": 7.0,
+    "n_mapped_mean": 3.875,
+    "n_true_mapped_mean": 2.7916666666666665,
+    "features_surviving_all_three_mean": 3.0,
+    "true_surviving_mean": 2.5,
+    "false_surviving_mean": 0.5,
+    "pass_rate": {
+     "heldout": 1.0,
+     "bootstrap": 0.956989247311828,
+     "remount": 0.7849462365591398
+    },
+    "heldout_error_mean": 0.13622863226601142,
+    "decoder_accuracy_heldout_remount": 0.8753623188405797,
+    "decoder_accuracy_ci95": [
+     0.8329613148561463,
+     0.917763322825013
+    ],
+    "decoder_accuracy_by_level": {
+     "0": 0.9977647058823529,
+     "1": 0.8982857142857144,
+     "2": 0.8889999999999999,
+     "3": 0.6725,
+     "4": 0.665,
+     "5": 0.551
+    },
+    "n_seeds_decoded": 23
+   }
+  ],
+  "floors": [
+   {
+    "deformation_um": 0.0,
+    "within_acquisition_rms_um": 29.666120730971542,
+    "between_mounts_rms_um": 24.30978625488035,
+    "within_acquisition_excess_um": 0.0,
+    "within_acquisition_excess_ci95": [
+     0.0,
+     0.0
+    ],
+    "deformation_floor_um": 0.0,
+    "deformation_floor_ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "deformation_um": 0.7,
+    "within_acquisition_rms_um": 29.66622059471292,
+    "between_mounts_rms_um": 24.31644254846003,
+    "within_acquisition_excess_um": 0.0769749932747207,
+    "within_acquisition_excess_ci95": [
+     0.0,
+     0.13790624379364
+    ],
+    "deformation_floor_um": 0.5689204290476194,
+    "deformation_floor_ci95": [
+     0.0,
+     1.8676739729307872
+    ]
+   },
+   {
+    "deformation_um": 7.0,
+    "within_acquisition_rms_um": 29.676311658005663,
+    "between_mounts_rms_um": 25.691655365230154,
+    "within_acquisition_excess_um": 0.7776595646575434,
+    "within_acquisition_excess_ci95": [
+     0.0,
+     1.39034434636536
+    ],
+    "deformation_floor_um": 8.312367150685157,
+    "deformation_floor_ci95": [
+     1.7528765517015978,
+     12.923348457423243
+    ]
+   }
+  ]
+ },
+ "records": [
+  {
+   "seed": 1000,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 6,
+     "n_true_mapped": 5,
+     "position_um": [
+      25239.028966106343,
+      3704.526085420735,
+      -4074.9998787791483,
+      14555.221533072106,
+      -25825.00049435852,
+      -12134.524938135708
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "blob",
+      "centroid",
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      0,
+      2,
+      -1,
+      4,
+      1,
+      5
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      -4.26095789885585,
+      13.625687010033744,
+      -164.8734795600485,
+      13.717917901283727,
+      105.96069066899145,
+      3.0705962072115653
+     ],
+     "heldout_error": 0.19655205387681468,
+     "heldout_support": [
+      0.7348204355788078,
+      0.04146241119599737,
+      0.009501591620772049,
+      0.00480112659423739,
+      0.0004915070919538873,
+      0.0016013876713408721
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      3,
+      5,
+      2,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "features_surviving_all_three": 5,
+     "true_surviving": 4,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -2.573258705837361,
+       0.5688583426745026,
+       -3.336370644530689,
+       -0.25466710130422143,
+       -3.099344060981821
+      ],
+      [
+       2.3246005840192083,
+       10.502350933586058,
+       15.626525915201455,
+       6.026694818107444,
+       3.7980190351427154
+      ],
+      [
+       -23.40916003896473,
+       -50.00000074161926,
+       -45.357801525690775
+      ],
+      [
+       -55.62177603139753,
+       -13.134184341284708,
+       -28.73719736388921,
+       -20.07313920587694,
+       -52.121809845401
+      ],
+      [
+       99.99999851675966,
+       99.99999851675966
+      ],
+      [
+       6.228059487591963,
+       -20.959507217014107,
+       -31.641793728653283,
+       36.340574814528736,
+       48.348606929024754
+      ]
+     ],
+     "decode_level": [
+      0,
+      2,
+      4,
+      5
+     ],
+     "decode_accuracy": [
+      0.9969999999999999,
+      0.781,
+      0.616,
+      0.549
+     ],
+     "sha256_Y": "09c3f1705108022ede3cd45f06b9042b41a8f11dd453a412edb2729488e051b0"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 6,
+     "n_true_mapped": 5,
+     "position_um": [
+      25239.028864846347,
+      3704.5262788577575,
+      -4074.9998787791483,
+      14555.223509241463,
+      -25825.00049435852,
+      -12134.526874132001
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "blob",
+      "centroid",
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      0,
+      2,
+      -1,
+      4,
+      1,
+      5
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      -4.261059158852731,
+      13.625880447056261,
+      -164.8734795600485,
+      13.719894070640294,
+      105.96069066899145,
+      3.0686602109180967
+     ],
+     "heldout_error": 0.19655656982197195,
+     "heldout_support": [
+      0.7348148078299401,
+      0.041463215391253326,
+      0.009501767760506956,
+      0.004801188600001465,
+      0.0004914929636590503,
+      0.001601411557116298
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      4,
+      5,
+      2,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "features_surviving_all_three": 5,
+     "true_surviving": 4,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -3.3765623823383066,
+       0.7486377076638746,
+       -2.2940360230277292,
+       -0.6619180854941078,
+       -2.3495852833948447
+      ],
+      [
+       1.050974411064999,
+       8.31917302790498,
+       15.986443762502404,
+       5.7058775532827894,
+       3.9439512029030084
+      ],
+      [
+       -23.189237254446198,
+       -0.00023891916771390243,
+       -50.00000074161926,
+       -45.900124048260295
+      ],
+      [
+       -54.71754397793666,
+       -13.776027884439827,
+       -34.13229998116003,
+       -18.956825045363075,
+       -51.12418290700589
+      ],
+      [
+       99.99999851675966,
+       99.99999851675966
+      ],
+      [
+       6.312639778143421,
+       -20.18149637992792,
+       -29.73258133994932,
+       35.394617360561824,
+       47.9113913304318
+      ]
+     ],
+     "decode_level": [
+      0,
+      2,
+      4,
+      5
+     ],
+     "decode_accuracy": [
+      0.9969999999999999,
+      0.781,
+      0.616,
+      0.549
+     ],
+     "sha256_Y": "c9129fac7262fde0f276ad310162f856d99881d3d61d5c491b43ebb9f048f16d"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 6,
+     "n_true_mapped": 5,
+     "position_um": [
+      25239.017835273775,
+      3704.54537985692,
+      -4074.9998787791483,
+      14555.419815660414,
+      -25825.00049435852,
+      -12134.717821619115
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "blob",
+      "centroid",
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      0,
+      2,
+      -1,
+      4,
+      1,
+      5
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      -4.2720887314244465,
+      13.644981446218935,
+      -164.8734795600485,
+      13.916200489591574,
+      105.96069066899145,
+      2.877712723804507
+     ],
+     "heldout_error": 0.19700421247044295,
+     "heldout_support": [
+      0.7342570352139818,
+      0.0415428746903142,
+      0.009519210852087753,
+      0.0048073300088415085,
+      0.000490094746206749,
+      0.0016037772307122171
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      3,
+      5,
+      2,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "features_surviving_all_three": 5,
+     "true_surviving": 4,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -10.613470173426322,
+       2.3769030461662624,
+       7.09286786188386,
+       -4.320045907494205,
+       4.404612031259603
+      ],
+      [
+       -10.43373051750632,
+       -11.49169017576969,
+       19.225401780065567,
+       2.806772492199343,
+       5.258336844551195
+      ],
+      [
+       -21.078540968332163,
+       -50.00000074161926,
+       -49.99994404001245
+      ],
+      [
+       -46.49890719635732,
+       -19.565168353994522,
+       -30.648574536156957,
+       -8.948636122384414,
+       -42.17828090016155
+      ],
+      [
+       99.99999851675966,
+       99.99999851675966
+      ],
+      [
+       7.169984218862737,
+       -13.056926958224722,
+       -31.38155843172899,
+       26.961313465970306,
+       44.06621792965052
+      ]
+     ],
+     "decode_level": [
+      0,
+      2,
+      4,
+      5
+     ],
+     "decode_accuracy": [
+      0.9969999999999999,
+      0.781,
+      0.615,
+      0.549
+     ],
+     "sha256_Y": "9574584bc32f1b1bd0aa2365e36074c40d7de5b5e24a8280c15ac8f5754ba5a6"
+    }
+   ]
+  },
+  {
+   "seed": 1001,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 5,
+     "n_true_mapped": 5,
+     "position_um": [
+      -5564.330671332015,
+      13417.050336189139,
+      -25924.49802132056,
+      1443.2984145985224,
+      -14731.612802363938
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "centroid",
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      0,
+      1,
+      2,
+      3,
+      5
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      6.886309468643049,
+      -2.361694395520317,
+      29.04577258947029,
+      -3.390429056524681,
+      82.22655405209844
+     ],
+     "heldout_error": 0.1650199572845017,
+     "heldout_support": [
+      0.5815219063362245,
+      0.20030772698016094,
+      0.024934116504979877,
+      0.004098922963863176,
+      0.0008539993057325087
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.38
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5,
+      4
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -3.008311852764564,
+       -1.5009457442520215,
+       -7.519058036335082,
+       -2.707303029264949,
+       -4.769702593994225
+      ],
+      [
+       7.303981897013728,
+       5.067889842332079,
+       2.7874375067804067,
+       -2.6020383868126373,
+       5.080644098443372
+      ],
+      [
+       -28.908392320590792,
+       -19.669842243958556,
+       -7.963546229322674,
+       -27.574870076838124,
+       -26.600561649629526
+      ],
+      [
+       2.989052603071741,
+       -4.8559152106190595,
+       -6.194570296803931,
+       8.885748795113386,
+       12.254239028129632
+      ],
+      [
+       -58.5028481125737,
+       29.804446911208288,
+       -72.99191293755212,
+       -93.52523676816963
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "decode_accuracy": [
+      0.9960000000000001,
+      0.9350000000000002,
+      0.7,
+      0.63
+     ],
+     "sha256_Y": "a294f66ec51ca290c6c029fd1772043f90df8ab114313c0b477c954373c8d6ae"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 5,
+     "n_true_mapped": 5,
+     "position_um": [
+      -5564.330677695146,
+      13417.050368798513,
+      -25924.49761189884,
+      1443.2989859198744,
+      -14731.612898833324
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "centroid",
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      0,
+      1,
+      2,
+      3,
+      5
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      6.886303105512525,
+      -2.3616617861462146,
+      29.046182011188648,
+      -3.3898577351726544,
+      82.2264575827121
+     ],
+     "heldout_error": 0.16502108904669324,
+     "heldout_support": [
+      0.5815227895350487,
+      0.20030622358871164,
+      0.024933573341984868,
+      0.004098943156367311,
+      0.0008539979552035046
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.38
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5,
+      4
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -3.1966533600461844,
+       -0.8017305796056462,
+       -8.333098735315616,
+       -4.029488120639144,
+       -4.436188944661808
+      ],
+      [
+       7.775793999360758,
+       6.10338738500468,
+       3.287355519736593,
+       -2.605355043177042,
+       3.5521586558334093
+      ],
+      [
+       -29.0070691607325,
+       -19.56346108046273,
+       -9.625602758384048,
+       -27.903774757254723,
+       -27.43338226850392
+      ],
+      [
+       3.5997164634623005,
+       -5.442025188696107,
+       -4.232590751718135,
+       9.235969208304368,
+       13.008611588294116
+      ],
+      [
+       -58.92160091883852,
+       29.59277180834215,
+       -73.65284864368914,
+       -91.73472804523954
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "decode_accuracy": [
+      0.9960000000000001,
+      0.9350000000000002,
+      0.7,
+      0.631
+     ],
+     "sha256_Y": "986151136b2cfe6cc714fdc1dcc75eeeb1450392c61c5dc8405df89e7c660abd"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 5,
+     "n_true_mapped": 5,
+     "position_um": [
+      -5564.330431748216,
+      13417.054899111563,
+      -25924.457126052483,
+      1443.3557659781754,
+      -14731.619416757669
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "centroid",
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      0,
+      1,
+      2,
+      3,
+      5
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      6.886549052442206,
+      -2.3571314730961603,
+      29.08666785754758,
+      -3.3330776768716532,
+      82.21993965836737
+     ],
+     "heldout_error": 0.16513320287336905,
+     "heldout_support": [
+      0.5816100626259951,
+      0.20015738076716616,
+      0.0248798563194827,
+      0.004100945023474279,
+      0.0008538632157497572
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.38
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5,
+      4
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -4.8978473039269375,
+       5.4829068290509895,
+       -15.669809554821768,
+       -15.940424529271695,
+       -1.4463208364713864
+      ],
+      [
+       12.018332457777433,
+       15.421429425741735,
+       7.792285813704439,
+       -2.633523674809112,
+       -10.2131992315135
+      ],
+      [
+       -29.937335523045476,
+       -18.626837416468334,
+       -24.768076871230733,
+       -30.919448232514696,
+       -34.96234392994302
+      ],
+      [
+       9.090874449106195,
+       -10.696417415602355,
+       13.433933665076438,
+       12.394088242429007,
+       19.801895248081564
+      ],
+      [
+       -62.75488739256252,
+       27.455227979882693,
+       -79.66332004083779,
+       -75.33894524446623
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "decode_accuracy": [
+      0.9960000000000001,
+      0.9340000000000002,
+      0.7,
+      0.631
+     ],
+     "sha256_Y": "7d589af0d31fb00758c9167d578292cf6901c661d92828f953d4b263191d4183"
+    }
+   ]
+  },
+  {
+   "seed": 1002,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 1,
+     "position_um": [
+      12924.999662174696,
+      22815.742739596422
+     ],
+     "kind": [
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      -1,
+      2
+     ],
+     "is_true": [
+      false,
+      true
+     ],
+     "map_error_um": [
+      224.4025861551545,
+      0.8639066255927901
+     ],
+     "heldout_error": 0.25903570158942324,
+     "heldout_support": [
+      0.6671831092847808,
+      0.0716403111448453
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 1,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -0.9424964794743573,
+       2.8301827774012054,
+       3.203732791924267,
+       -8.5052850621978,
+       0.6628215313103283
+      ]
+     ],
+     "decode_level": [
+      2
+     ],
+     "decode_accuracy": [
+      0.8320000000000001
+     ],
+     "sha256_Y": "b1277bb01df3c874c6435c8121b74d4fcb635c1fc63ee70960a6f15155edb94f"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 1,
+     "position_um": [
+      12924.999662174696,
+      22815.742622133752
+     ],
+     "kind": [
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      -1,
+      2
+     ],
+     "is_true": [
+      false,
+      true
+     ],
+     "map_error_um": [
+      224.4025861551545,
+      0.8637891629223304
+     ],
+     "heldout_error": 0.25903661157545044,
+     "heldout_support": [
+      0.6671825346869548,
+      0.07163998435171237
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 1,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -1.2110836874962843,
+       3.2696689446092932,
+       3.8399619961746794,
+       -8.633915840957343,
+       0.06167412709692144
+      ]
+     ],
+     "decode_level": [
+      2
+     ],
+     "decode_accuracy": [
+      0.8320000000000001
+     ],
+     "sha256_Y": "215645dfce56ee5ce9b431dbcff59c06e2e1b80ee080fa7a2e08f95cbc0a8782"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 1,
+     "position_um": [
+      12924.999662174696,
+      22815.730723879886
+     ],
+     "kind": [
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      -1,
+      2
+     ],
+     "is_true": [
+      false,
+      true
+     ],
+     "map_error_um": [
+      224.4025861551545,
+      0.8518909090562374
+     ],
+     "heldout_error": 0.2591265415532869,
+     "heldout_support": [
+      0.6671258186384988,
+      0.0716076401100345
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      1,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      false,
+      true
+     ],
+     "valid": [
+      false,
+      true
+     ],
+     "features_surviving_all_three": 1,
+     "true_surviving": 1,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       0.0
+      ],
+      [
+       -3.624484074953216,
+       12.17685001368227,
+       4.744920429686317,
+       -4.242560276190488,
+       -3.1186920108957565
+      ]
+     ],
+     "decode_level": [
+      2
+     ],
+     "decode_accuracy": [
+      0.834
+     ],
+     "sha256_Y": "4d810376fc3634c4b1c82b717dac051346c1e0365cd311a535a5f39119315d28"
+    }
+   ]
+  },
+  {
+   "seed": 1003,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      -13059.859195391817,
+      6568.425688766679,
+      -3751.175953314267,
+      26024.999508607933
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      -1,
+      5,
+      -1
+     ],
+     "is_true": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "map_error_um": [
+      -0.5154294293788553,
+      182.87262948601347,
+      -82.84486656666604,
+      432.4894638563892
+     ],
+     "heldout_error": 0.2110555964450778,
+     "heldout_support": [
+      0.7807620276914247,
+      0.005746718003423585,
+      0.00019617882471397875,
+      0.0012041634295600824
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      0.57,
+      0.485
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      1,
+      3,
+      1
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "passes_remount": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 2,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       0.05873990789223171,
+       -0.2870454898911703,
+       0.75032951238245,
+       0.9502776019508019,
+       -1.5454670854905999
+      ],
+      [
+       6.574096237121012
+      ],
+      [
+       81.20471722352613,
+       -92.20337191730778,
+       81.19639105521628
+      ],
+      [
+       -50.00000074162017
+      ]
+     ],
+     "decode_level": [
+      0,
+      5
+     ],
+     "decode_accuracy": [
+      0.998,
+      0.552
+     ],
+     "sha256_Y": "5bb8b68ebdd41f2835d38797c65bd1137951ad8e186f4637b5756d3c877816dc"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      -13059.859184437275,
+      6568.420783201416,
+      -3751.1769174172637,
+      26024.999508607933
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      -1,
+      5,
+      -1
+     ],
+     "is_true": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "map_error_um": [
+      -0.5154184748371335,
+      182.8677239207509,
+      -82.84583066966252,
+      432.4894638563892
+     ],
+     "heldout_error": 0.21105705047310044,
+     "heldout_support": [
+      0.7807605898443417,
+      0.0057467259250604434,
+      0.0001961802522501474,
+      0.0012041523435723494
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      0.57,
+      0.485
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      1,
+      3,
+      1
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "passes_remount": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 2,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       0.2734898564795003,
+       -0.44703850914265786,
+       -0.2745390683394362,
+       2.2193097252547886,
+       -1.262231063510626
+      ],
+      [
+       6.579001802383573
+      ],
+      [
+       81.12657149429106,
+       -92.44104648648408,
+       81.06194251627903
+      ],
+      [
+       -50.00000074162017
+      ]
+     ],
+     "decode_level": [
+      0,
+      5
+     ],
+     "decode_accuracy": [
+      0.998,
+      0.552
+     ],
+     "sha256_Y": "8fbf87b6ab4de680b2de01d242a38109a2fdce5f0036b5989c503b185719f10b"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      -13059.857838707901,
+      6567.935681089086,
+      -3751.2719671574146,
+      26024.999508607933
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      -1,
+      5,
+      -1
+     ],
+     "is_true": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "map_error_um": [
+      -0.5140727454636362,
+      182.38262180842048,
+      -82.94088040981342,
+      432.4894638563892
+     ],
+     "heldout_error": 0.21120107645952746,
+     "heldout_support": [
+      0.7806181678319988,
+      0.005747507038400092,
+      0.0001963213526951218,
+      0.0012030553974238967
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      0.57,
+      0.475
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      1,
+      3,
+      1
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "passes_remount": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 2,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       2.2062079592597,
+       -1.8876961176920304,
+       -9.498301295501733,
+       13.630936775996815,
+       1.2878641300867457
+      ],
+      [
+       7.064103914713996
+      ],
+      [
+       80.31727211164207,
+       -94.71422723301384,
+       79.58802975242679
+      ],
+      [
+       -50.00000074162017
+      ]
+     ],
+     "decode_level": [
+      0,
+      5
+     ],
+     "decode_accuracy": [
+      0.998,
+      0.553
+     ],
+     "sha256_Y": "0e4e40382fb3228936e857f4825ab60534eee16d701b61f97e6713fd570b06bd"
+    }
+   ]
+  },
+  {
+   "seed": 1004,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 4,
+     "position_um": [
+      -26115.707360087774,
+      13501.648827659586,
+      -6275.943007575252,
+      -14145.243361906128
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      2,
+      0,
+      3,
+      1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      22.459913785776735,
+      -18.407517150068088,
+      -91.65446710300512,
+      -3.5309288648531947
+     ],
+     "heldout_error": 0.08382467803984421,
+     "heldout_support": [
+      0.47425459100519435,
+      0.25779883690562655,
+      0.12254454924989543,
+      0.054137363617472456
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      1,
+      4
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -4.668628399860609,
+       -6.788262866244622,
+       -7.319632725855627,
+       3.494032668437285,
+       -3.9745317596134555
+      ],
+      [
+       1.0688088023089222,
+       34.346222112748364,
+       3.9963101471821574,
+       -35.55062297900804,
+       -30.83675816896175
+      ],
+      [
+       -29.284896949476206
+      ],
+      [
+       51.50965919019109,
+       80.52436510728876,
+       101.33683336732793,
+       42.12995213856448
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.9949999999999999,
+      0.9,
+      1.0
+     ],
+     "sha256_Y": "76a7c847782edff337b9423bbd38bdf274e691543a241d9731275cfeb26a68c2"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 4,
+     "position_um": [
+      -26115.707071354747,
+      13501.649531750718,
+      -6275.941813047553,
+      -14145.244008709537
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      2,
+      0,
+      3,
+      1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      22.46020251880327,
+      -18.406813058936677,
+      -91.6532725753068,
+      -3.531575668261212
+     ],
+     "heldout_error": 0.08382595741571636,
+     "heldout_support": [
+      0.47424974754489196,
+      0.2578005195099453,
+      0.12254599286184657,
+      0.0541376873170504
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      1,
+      4
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -4.175468985231419,
+       -6.788524756066181,
+       -7.498050852955203,
+       3.7047093917972234,
+       -3.9956660632051353
+      ],
+      [
+       -0.21982832418871112,
+       34.89656377760184,
+       4.347167545933189,
+       -35.00916833608244,
+       -30.818914053732442
+      ],
+      [
+       -28.99009920610024
+      ],
+      [
+       51.49615879256089,
+       81.03822726195358,
+       101.88072731888315,
+       42.685180455693626
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.9949999999999999,
+      0.9,
+      1.0
+     ],
+     "sha256_Y": "5cb19dacd305b347eb0168cc5e8374908857a229505f072f03b7722ec857c295"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 4,
+     "position_um": [
+      -26115.683713794926,
+      13501.719884749446,
+      -6275.824152162248,
+      -14145.307504621132
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      2,
+      0,
+      3,
+      1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      22.483560078624578,
+      -18.336460060208992,
+      -91.53561169000113,
+      -3.5950715798571764
+     ],
+     "heldout_error": 0.08395277553377604,
+     "heldout_support": [
+      0.47377008669233195,
+      0.2579669908015364,
+      0.12268887200036016,
+      0.054169719148980285
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      1,
+      4
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       0.2631863788519695,
+       -6.785718838142202,
+       -9.109869473461004,
+       5.60424968618463,
+       -4.175220295845065
+      ],
+      [
+       -11.757126251497539,
+       39.76813191297151,
+       7.483274981905197,
+       -30.058387290077007,
+       -30.63419997989513
+      ],
+      [
+       -26.2475841091009
+      ],
+      [
+       51.18821740124258,
+       85.41497128935225,
+       106.62718172539462,
+       47.53039337233895
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.9949999999999999,
+      0.9,
+      0.999
+     ],
+     "sha256_Y": "834c1b7cb1c15ea8f6b946e6714297101987d4e9fbb08bcf32f3af8a906513f4"
+    }
+   ]
+  },
+  {
+   "seed": 1005,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 1,
+     "position_um": [
+      -25664.40712462992,
+      4924.999891386685
+     ],
+     "kind": [
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      -1
+     ],
+     "is_true": [
+      true,
+      false
+     ],
+     "map_error_um": [
+      4.418592479800282,
+      206.7016656206588
+     ],
+     "heldout_error": 0.15780300758812715,
+     "heldout_support": [
+      0.714649549575173,
+      0.14259468921066557
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 1,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -0.9034106824547052,
+       -3.4199632237687183,
+       -2.409563334167615,
+       -3.4437037758980296,
+       -2.1866360209569393
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [
+      0
+     ],
+     "decode_accuracy": [
+      0.998
+     ],
+     "sha256_Y": "060f342a64009785751b5952869ce73ce626cd4cd6c1fa361f2808f822693040"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 1,
+     "position_um": [
+      -25664.40703935589,
+      4924.999891386685
+     ],
+     "kind": [
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      -1
+     ],
+     "is_true": [
+      true,
+      false
+     ],
+     "map_error_um": [
+      4.418677753830707,
+      206.7016656206588
+     ],
+     "heldout_error": 0.15780772775039492,
+     "heldout_support": [
+      0.7146410794667692,
+      0.14259853340251766
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 1,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -0.4619015059361118,
+       -2.769737944119697,
+       -2.9545191054021416,
+       -2.8009450532263145,
+       -2.704694286414451
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [
+      0
+     ],
+     "decode_accuracy": [
+      0.998
+     ],
+     "sha256_Y": "97ef7d953c5160666a3815d45cbec2e62c4bb3c441336f3e2b0ac55789f17a7e"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 1,
+     "position_um": [
+      -25664.390302521104,
+      4924.999891386685
+     ],
+     "kind": [
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      -1
+     ],
+     "is_true": [
+      true,
+      false
+     ],
+     "map_error_um": [
+      4.435414588617277,
+      206.7016656206588
+     ],
+     "heldout_error": 0.15827569811640316,
+     "heldout_support": [
+      0.7138020182115082,
+      0.1429791933901378
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 1,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       3.4980303807788005,
+       3.070017614551034,
+       -7.8705928382478305,
+       2.9774932155451097,
+       -7.379328064453148
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [
+      0
+     ],
+     "decode_accuracy": [
+      0.998
+     ],
+     "sha256_Y": "7868026ea34ff5b1d08697487f53cbf0296b4ea3080d44e9b7bc7b552ecbe8b2"
+    }
+   ]
+  },
+  {
+   "seed": 1006,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 2,
+     "position_um": [
+      -12126.833506590367,
+      3087.757493273221
+     ],
+     "kind": [
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      0,
+      1
+     ],
+     "is_true": [
+      true,
+      true
+     ],
+     "map_error_um": [
+      -74.03006627586728,
+      -51.07718758650435
+     ],
+     "heldout_error": 0.1877832993333193,
+     "heldout_support": [
+      0.8106500926106568,
+      0.011387790416626244
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 2,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       23.10784761654213,
+       4.2801907681005105,
+       21.701696423069734,
+       29.212035341688534,
+       4.914900770781969
+      ],
+      [
+       21.24785465570767,
+       35.29045452472519,
+       44.82898198830708,
+       38.9332883249067,
+       33.4948943575323
+      ]
+     ],
+     "decode_level": [
+      0,
+      1
+     ],
+     "decode_accuracy": [
+      0.9969999999999999,
+      0.6779999999999999
+     ],
+     "sha256_Y": "f63b55d9e8f8ec8e8256e316e8052601b2133afd6a2a51c51ee34b0871bc4577"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 2,
+     "position_um": [
+      -12126.832446450513,
+      3087.757416787247
+     ],
+     "kind": [
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      0,
+      1
+     ],
+     "is_true": [
+      true,
+      true
+     ],
+     "map_error_um": [
+      -74.02900613601378,
+      -51.0772640724781
+     ],
+     "heldout_error": 0.18778413155157683,
+     "heldout_support": [
+      0.8106492442333357,
+      0.011387843746029403
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 2,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       22.801173795869545,
+       3.878789555403273,
+       20.497664980952322,
+       28.877184618391766,
+       5.029177679287386
+      ],
+      [
+       21.557988680174276,
+       35.97878386234697,
+       44.6613519557759,
+       37.1978894017293,
+       34.198019318967454
+      ]
+     ],
+     "decode_level": [
+      0,
+      1
+     ],
+     "decode_accuracy": [
+      0.9969999999999999,
+      0.6779999999999999
+     ],
+     "sha256_Y": "0dddcebef9ec59f54ec8c8c4bfbc3751b0aa763f8cef8fc132bfef3cf546ce2d"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 2,
+     "position_um": [
+      -12126.729120393644,
+      3087.7498721090797
+     ],
+     "kind": [
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      0,
+      1
+     ],
+     "is_true": [
+      true,
+      true
+     ],
+     "map_error_um": [
+      -73.92568007914451,
+      -51.08480875064561
+     ],
+     "heldout_error": 0.18786708491086251,
+     "heldout_support": [
+      0.8105646775447994,
+      0.011393080179524067
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 2,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       19.98326892186924,
+       0.2622760726717388,
+       9.58929827373322,
+       25.86628766288959,
+       6.052640915799202
+      ],
+      [
+       24.35433382416022,
+       42.17968068119171,
+       43.160757718490004,
+       21.615610492276573,
+       40.511241997215166
+      ]
+     ],
+     "decode_level": [
+      0,
+      1
+     ],
+     "decode_accuracy": [
+      0.9969999999999999,
+      0.6779999999999999
+     ],
+     "sha256_Y": "9e17269e7764be5522556a4a3f650ee34258d4904481586b06badc60ab2543e0"
+    }
+   ]
+  },
+  {
+   "seed": 1007,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "not isolated: comparable same-kind peak within 3w (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 3,
+     "position_um": [
+      13490.81039349042,
+      25023.23894792469,
+      4474.999884712106,
+      -2797.6916295970273,
+      -11367.233481801419
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "boundary",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      0,
+      3,
+      -1,
+      4,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      true,
+      false
+     ],
+     "map_error_um": [
+      1.216496550163356,
+      42.17566144882221,
+      284.02165409799636,
+      22.065150499667197,
+      179.98885557935682
+     ],
+     "heldout_error": 0.1532830608130797,
+     "heldout_support": [
+      0.8363051050427839,
+      0.008470658615628646,
+      0.004113304327306273,
+      0.0013232678915677954,
+      8.15328595586192e-05
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      4,
+      0,
+      4,
+      0
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "passes_remount": [
+      true,
+      true,
+      false,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      false,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -3.5326529896465217,
+       1.3627574783822638,
+       2.5414723938465613,
+       2.249176633380557,
+       1.7971478436484176
+      ],
+      [
+       -46.033852181550174,
+       -32.17998741694828,
+       -26.310478892752144,
+       -68.2455888506338
+      ],
+      [],
+      [
+       -38.962024181724246,
+       -1.8627937008736808,
+       44.010029047563876,
+       -3.253845814786473
+      ],
+      []
+     ],
+     "decode_level": [
+      0,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      1.0,
+      0.627,
+      0.558
+     ],
+     "sha256_Y": "3be45c7d684a33ab7505ec44a12226dfcc4f8b8d559c4c73d3ba851b11ab15de"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "not isolated: comparable same-kind peak within 3w (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 3,
+     "position_um": [
+      13490.810382873136,
+      25023.24052012309,
+      4474.999884712106,
+      -2797.6902582328757,
+      -11367.230102208357
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "boundary",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      0,
+      3,
+      -1,
+      4,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      true,
+      false
+     ],
+     "map_error_um": [
+      1.2164859328804596,
+      42.17723364722406,
+      284.02165409799636,
+      22.066521863818707,
+      179.99223517241808
+     ],
+     "heldout_error": 0.15328434300873744,
+     "heldout_support": [
+      0.8363038776698483,
+      0.008470552002645437,
+      0.0041133104209386175,
+      0.0013232762210342078,
+      8.153106261910244e-05
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      4,
+      0,
+      4,
+      0
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "passes_remount": [
+      true,
+      true,
+      false,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      false,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -3.988151355568334,
+       1.7302671762063255,
+       2.851726100605447,
+       2.0412496674234717,
+       3.217966845018964
+      ],
+      [
+       -44.69419505790938,
+       -32.127766587931546,
+       -26.88594151215875,
+       -68.81695325631881
+      ],
+      [],
+      [
+       -38.884233618265625,
+       -1.969362590140463,
+       43.35707777061589,
+       -3.1626646191916734
+      ],
+      []
+     ],
+     "decode_level": [
+      0,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      1.0,
+      0.627,
+      0.558
+     ],
+     "sha256_Y": "14618024e414ccabbdad0eccc1cf8c1d7c00f8bd787d8349765fed3379f1511d"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "not isolated: comparable same-kind peak within 3w (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 3,
+     "position_um": [
+      13490.806189367797,
+      25023.395640705985,
+      4474.999884712106,
+      -2797.5543397669894,
+      -11366.893833620285
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "boundary",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      0,
+      3,
+      -1,
+      4,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      true,
+      false
+     ],
+     "map_error_um": [
+      1.2122924275408877,
+      42.33235423011865,
+      284.02165409799636,
+      22.20244032970504,
+      180.328503760491
+     ],
+     "heldout_error": 0.15341140594360544,
+     "heldout_support": [
+      0.8361822612949366,
+      0.008459976659979631,
+      0.004113915528007114,
+      0.0013241040954870904,
+      8.135293703431322e-05
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      4,
+      0,
+      4,
+      0
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "passes_remount": [
+      true,
+      true,
+      false,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      false,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -8.091507881670623,
+       5.043518272877918,
+       5.647143990221593,
+       0.1765546766400803,
+       16.00440717584752
+      ],
+      [
+       -32.68883447230837,
+       -31.74198819560479,
+       -32.165042356355116,
+       -74.05788343131644
+      ],
+      [],
+      [
+       -38.29952091774612,
+       -2.969765416086375,
+       37.41462248480457,
+       -2.4542026073336274
+      ],
+      []
+     ],
+     "decode_level": [
+      0,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      1.0,
+      0.627,
+      0.558
+     ],
+     "sha256_Y": "5d92b841e1f8d15c8bf6e7f468ec5c394df6cef26ab8f8ba91e1bd76be503132"
+    }
+   ]
+  },
+  {
+   "seed": 1008,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 3,
+     "n_true_mapped": 2,
+     "position_um": [
+      -5325.0002149962,
+      -13460.145950153868,
+      1520.2513560130908
+     ],
+     "kind": [
+      "blob",
+      "centroid",
+      "centroid"
+     ],
+     "level": [
+      -1,
+      1,
+      2
+     ],
+     "is_true": [
+      false,
+      true,
+      true
+     ],
+     "map_error_um": [
+      217.58582259176,
+      -1.1039077865734725,
+      5.4122522614927675
+     ],
+     "heldout_error": 0.19536876952068305,
+     "heldout_support": [
+      0.5127458786494301,
+      0.2683100863683048,
+      0.0346835992122573
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      3,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 2,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -2.62517562557332,
+       -1.06373309560513,
+       -6.750463873564513,
+       7.109694738957842,
+       -5.9695459975082485
+      ],
+      [
+       -1.3247567212631566,
+       2.636713214133806,
+       -9.031565166404562,
+       -8.221341891165366,
+       1.3329059663476528
+      ]
+     ],
+     "decode_level": [
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.985,
+      0.8099999999999999
+     ],
+     "sha256_Y": "5847854099f464f178a547d3b3e59139e5081279aa599c01cc1802f116620785"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 3,
+     "n_true_mapped": 2,
+     "position_um": [
+      -5325.0002149962,
+      -13460.14600606161,
+      1520.2513610816063
+     ],
+     "kind": [
+      "blob",
+      "centroid",
+      "centroid"
+     ],
+     "level": [
+      -1,
+      1,
+      2
+     ],
+     "is_true": [
+      false,
+      true,
+      true
+     ],
+     "map_error_um": [
+      217.58582259176,
+      -1.103963694315098,
+      5.412257330008288
+     ],
+     "heldout_error": 0.19536976180326476,
+     "heldout_support": [
+      0.5127458257803561,
+      0.26830916096930135,
+      0.03468359473578016
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      3,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 2,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -2.5180747762951796,
+       -1.3491195094211434,
+       -6.324186034209561,
+       7.42570339228223,
+       -5.371145985622206
+      ],
+      [
+       -1.4521711726222293,
+       2.3520751480575655,
+       -8.24927726194801,
+       -7.732450885715025,
+       0.8159025573484087
+      ]
+     ],
+     "decode_level": [
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.985,
+      0.8099999999999999
+     ],
+     "sha256_Y": "bc2e2d53547b248d969612ee0465d9b8fa82314de9e714864c93197afd6859cc"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 3,
+     "n_true_mapped": 2,
+     "position_um": [
+      -5325.0002149962,
+      -13460.152502053057,
+      1520.2514171830642
+     ],
+     "kind": [
+      "blob",
+      "centroid",
+      "centroid"
+     ],
+     "level": [
+      -1,
+      1,
+      2
+     ],
+     "is_true": [
+      false,
+      true,
+      true
+     ],
+     "map_error_um": [
+      217.58582259176,
+      -1.11045968576218,
+      5.412313431466146
+     ],
+     "heldout_error": 0.1954678993497351,
+     "heldout_support": [
+      0.5127406855619061,
+      0.2682175398155009,
+      0.03468313384569404
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      3,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 2,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -1.5507732786390989,
+       -3.919273929004703,
+       -2.489949636556048,
+       10.263051855612503,
+       0.014626883435994387
+      ],
+      [
+       -2.6003373992657544,
+       -0.21138443570748677,
+       -1.2097774923336146,
+       -3.343716186866459,
+       -3.8455929157594255
+      ]
+     ],
+     "decode_level": [
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.985,
+      0.8109999999999999
+     ],
+     "sha256_Y": "a11051e841363bcaeb2f46f6b3d7702d8c290509f55fc0269833c8a69c162927"
+    }
+   ]
+  },
+  {
+   "seed": 1009,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 3,
+     "position_um": [
+      -4403.5648345196105,
+      3017.5572333815476,
+      -25508.567909156838,
+      -15324.999697772448
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      1,
+      2,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      1.151340050665567,
+      3.3724992395300433,
+      19.532633224356687,
+      -265.7661846297706
+     ],
+     "heldout_error": 0.15853871763098357,
+     "heldout_support": [
+      0.7406173994148624,
+      0.06370152891734868,
+      0.019231791390827462,
+      0.0012512242821981938
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      2
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -0.8514439019118072,
+       0.10311280555924895,
+       2.345487619938467,
+       2.21047269716928,
+       3.068645905015728
+      ],
+      [
+       3.110187707613022,
+       -5.35188209177295,
+       -2.2269397843338083,
+       1.9895851753076386,
+       -1.5618646538950998
+      ],
+      [
+       -20.393094191083946,
+       -6.424558249043912,
+       -7.418885853527172,
+       -6.862027777748153,
+       -31.347598348522297
+      ],
+      [
+       -50.00000074162017,
+       50.00000074162017
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.9970000000000001,
+      0.859,
+      0.6769999999999999
+     ],
+     "sha256_Y": "29c10e561198a7117547d8803d86cae811153a263c6a5c6ae3756d1cf0542d82"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 3,
+     "position_um": [
+      -4403.564852942512,
+      3017.557190954368,
+      -25508.567600431932,
+      -15324.999697772448
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      1,
+      2,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      1.151321627764446,
+      3.372456812350265,
+      19.53294194926275,
+      -265.7661846297706
+     ],
+     "heldout_error": 0.1585395963244437,
+     "heldout_support": [
+      0.7406167932190867,
+      0.063701738059227,
+      0.01923127860662106,
+      0.0012512236838454584
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      2
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -0.5054728758686906,
+       0.15408995335019426,
+       2.3732867827848168,
+       1.7953995303550982,
+       3.149870455522432
+      ],
+      [
+       2.381786468462451,
+       -5.175456546413898,
+       -2.6546275562241135,
+       2.171756883660237,
+       -2.8290675879825358
+      ],
+      [
+       -20.023428579890606,
+       -6.817377213563304,
+       -6.6779308575096366,
+       -7.297507461902569,
+       -31.490812261010433
+      ],
+      [
+       -50.00000074162017,
+       50.00000074162017
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.9970000000000001,
+      0.859,
+      0.6769999999999999
+     ],
+     "sha256_Y": "eb3458c5fbf3ec2d48e7f09b66896c3a760e52860892cab8e02c25238151d5ba"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 3,
+     "position_um": [
+      -4403.567320850563,
+      3017.5530975787356,
+      -25508.538227019104,
+      -15324.999697772448
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      1,
+      2,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      1.1488537197128608,
+      3.3683634367180275,
+      19.562315362090885,
+      -265.7661846297706
+     ],
+     "heldout_error": 0.15862658918174086,
+     "heldout_support": [
+      0.7405566623230719,
+      0.0637224510516263,
+      0.019180583450216872,
+      0.001251164906874509
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      2
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       2.6137963533947186,
+       0.6136828738226541,
+       2.621608088060384,
+       -1.9364376465755413,
+       3.884341201166535
+      ],
+      [
+       -4.183950506041583,
+       -3.587669114010623,
+       -6.493818048513731,
+       3.807535338426078,
+       -14.23560081352798
+      ],
+      [
+       -16.72524732256352,
+       -10.36707531376669,
+       -0.0272093517560279,
+       -11.232543069902022,
+       -32.81958401678639
+      ],
+      [
+       -50.00000074162017,
+       0.0
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.9970000000000001,
+      0.859,
+      0.6759999999999999
+     ],
+     "sha256_Y": "e1ba6eb132f73fe958e25587f9461483fa3a720e0bc102e2ff10dd213a7648db"
+    }
+   ]
+  },
+  {
+   "seed": 1010,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 4,
+     "position_um": [
+      -2810.134729629842,
+      -12417.652908768292,
+      13894.559132224615,
+      5873.3629025443815,
+      24185.488915661062
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "boundary",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      0,
+      3,
+      1,
+      4,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      -1.192040163290585,
+      92.2344027320596,
+      47.82809676393663,
+      -105.74912518079782,
+      -198.07525525541496
+     ],
+     "heldout_error": 0.2380703734388366,
+     "heldout_support": [
+      0.7522234774455784,
+      0.0069963190785650815,
+      0.0019389230854393391,
+      0.002365495562816898,
+      0.0008012048444528418
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.96
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      3,
+      3,
+      1,
+      0
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       1.0260628464843649,
+       0.025887937168590724,
+       0.2589333383957637,
+       -1.0371863420409682,
+       0.9417800861274372
+      ],
+      [
+       -90.27091683065191,
+       92.65256204356592,
+       92.65256204356592
+      ],
+      [
+       18.618421968012626,
+       38.18591088579524,
+       -88.67352663606653
+      ],
+      [
+       -48.362687548181384
+      ],
+      []
+     ],
+     "decode_level": [
+      0,
+      1,
+      3
+     ],
+     "decode_accuracy": [
+      0.9970000000000001,
+      0.563,
+      0.602
+     ],
+     "sha256_Y": "940ed6f082ec3bf2bcbf15b37159e881334714b0f88abe78037b12c59a120c34"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 4,
+     "position_um": [
+      -2810.1347089665883,
+      -12417.651347139334,
+      13894.55789080832,
+      5873.366535237942,
+      24185.495421608255
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "boundary",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      0,
+      3,
+      1,
+      4,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      -1.1920195000370768,
+      92.23596436101798,
+      47.82685534764278,
+      -105.74549248723724,
+      -198.06874930822232
+     ],
+     "heldout_error": 0.23807077644016691,
+     "heldout_support": [
+      0.7522231138348642,
+      0.006996294149476182,
+      0.001938898903653517,
+      0.002365493454530494,
+      0.0008011816476020285
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.96
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      3,
+      3,
+      1,
+      0
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       1.1030073732454184,
+       1.4009568767219207,
+       -0.05368714855194412,
+       -1.134474329589466,
+       0.5497454256151286
+      ],
+      [
+       -89.96225443098047,
+       92.65100041460755,
+       92.65100041460755
+      ],
+      [
+       18.55121543554378,
+       38.67292691888906,
+       -88.87242250011877
+      ],
+      [
+       -48.36632024174196
+      ],
+      []
+     ],
+     "decode_level": [
+      0,
+      1,
+      3
+     ],
+     "decode_accuracy": [
+      0.9970000000000001,
+      0.563,
+      0.602
+     ],
+     "sha256_Y": "075f90f41bf36b97bfde614674b1ee9cf910378f9174d5b2cbfb05c85220b512"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 6,
+     "n_true_mapped": 5,
+     "position_um": [
+      -2810.1326468212005,
+      -12417.496811814359,
+      13894.439686700816,
+      6026.597813137306,
+      24234.961838292373,
+      -25028.324115415846
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "boundary",
+      "blob",
+      "boundary",
+      "centroid"
+     ],
+     "level": [
+      0,
+      3,
+      1,
+      4,
+      -1,
+      2
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "map_error_um": [
+      -1.189957354649323,
+      92.39049968599284,
+      47.70865124013835,
+      47.48578541212646,
+      -148.60233262410475,
+      75.52349546329788
+     ],
+     "heldout_error": 0.2375771414907099,
+     "heldout_support": [
+      0.7522240845288783,
+      0.007065370595153951,
+      0.0019274849883153756,
+      0.0024863480874243262,
+      0.0007914996304171821,
+      0.0005632502673325166
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.965,
+      0.005
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      3,
+      3,
+      1,
+      0,
+      0
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       1.8009941132149834,
+       13.777409460008585,
+       -2.864140674063492,
+       -2.009956782451809,
+       -2.9760352369239627
+      ],
+      [
+       -86.92025262848074,
+       92.4964650896327,
+       92.4964650896327
+      ],
+      [
+       18.22096218169645,
+       43.16669016245942,
+       -90.49374080010966
+      ],
+      [
+       83.8135323763372
+      ],
+      [],
+      []
+     ],
+     "decode_level": [
+      0,
+      1,
+      3
+     ],
+     "decode_accuracy": [
+      0.9970000000000001,
+      0.562,
+      0.6
+     ],
+     "sha256_Y": "56dea3c7eb1b4aa52924bff5132fd2c591d0fc8c05777cd0dae6f85e6a3e86c7"
+    }
+   ]
+  },
+  {
+   "seed": 1011,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 3,
+     "n_true_mapped": 2,
+     "position_um": [
+      10575.00034787116,
+      -25118.45238884709,
+      -14482.51220024608
+     ],
+     "kind": [
+      "blob",
+      "centroid",
+      "centroid"
+     ],
+     "level": [
+      -1,
+      1,
+      2
+     ],
+     "is_true": [
+      false,
+      true,
+      true
+     ],
+     "map_error_um": [
+      -166.85840508230285,
+      8.665314393354492,
+      -0.1687735379418882
+     ],
+     "heldout_error": 0.21144243719284644,
+     "heldout_support": [
+      0.5067123010893562,
+      0.18792051652647934,
+      0.09196871305787255
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      2,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      false,
+      true,
+      true
+     ],
+     "valid": [
+      false,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 2,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       -9.980679777800106,
+       -12.732730505376821,
+       -4.582575001219084,
+       -6.199828375058132,
+       -10.471739355220052
+      ],
+      [
+       8.673562241376203,
+       6.98179170075673,
+       -8.055129786875113,
+       8.084688320579517,
+       1.984010020571077
+      ]
+     ],
+     "decode_level": [
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.937,
+      0.8669999999999998
+     ],
+     "sha256_Y": "4ae4a79cd36497712789b64a1917d6701bd07f09d494c3b4401655e6f3d3e8c6"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 3,
+     "n_true_mapped": 2,
+     "position_um": [
+      10575.00034787116,
+      -25118.452308374053,
+      -14482.512048720067
+     ],
+     "kind": [
+      "blob",
+      "centroid",
+      "centroid"
+     ],
+     "level": [
+      -1,
+      1,
+      2
+     ],
+     "is_true": [
+      false,
+      true,
+      true
+     ],
+     "map_error_um": [
+      -166.85840508230285,
+      8.66539486639158,
+      -0.16862201192998327
+     ],
+     "heldout_error": 0.21144400536085065,
+     "heldout_support": [
+      0.50671351738089,
+      0.18791824603326399,
+      0.09196823180517005
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      2,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      false,
+      true,
+      true
+     ],
+     "valid": [
+      false,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 2,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       -9.550036389795423,
+       -12.563049388343643,
+       -4.524578744320024,
+       -4.899717194213736,
+       -11.517812160986068
+      ],
+      [
+       7.892303931856077,
+       6.293479264881171,
+       -9.28926156491434,
+       7.220520182128894,
+       1.1093435208949813
+      ]
+     ],
+     "decode_level": [
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.937,
+      0.8669999999999998
+     ],
+     "sha256_Y": "8d063169e5e7f3a3f776a93ea6427795eee652a315d263f53ef4f70dc144b43e"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 3,
+     "n_true_mapped": 2,
+     "position_um": [
+      10575.00034787116,
+      -25118.444042684714,
+      -14482.494854493443
+     ],
+     "kind": [
+      "blob",
+      "centroid",
+      "centroid"
+     ],
+     "level": [
+      -1,
+      1,
+      2
+     ],
+     "is_true": [
+      false,
+      true,
+      true
+     ],
+     "map_error_um": [
+      -166.85840508230285,
+      8.673660555730748,
+      -0.15142778530571377
+     ],
+     "heldout_error": 0.21159966762054638,
+     "heldout_support": [
+      0.5068333751100409,
+      0.18769360736672602,
+      0.09192057718529767
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      2,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      false,
+      true,
+      true
+     ],
+     "valid": [
+      false,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 2,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       -50.0
+      ],
+      [
+       -5.6850956139096525,
+       -13.414910546231113,
+       0.9767421830147214,
+       6.716588831615809,
+       -20.92310016119154
+      ],
+      [
+       0.8444697314171208,
+       -3.45218592965648,
+       -15.568577664342229,
+       -0.5816395753536199,
+       -6.7682804652267805
+      ]
+     ],
+     "decode_level": [
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.937,
+      0.8669999999999998
+     ],
+     "sha256_Y": "976f166d75345ed058a0125f8e860e39378bd161cef83ee17b71e727f2991ac1"
+    }
+   ]
+  },
+  {
+   "seed": 1012,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 3,
+     "n_true_mapped": 3,
+     "position_um": [
+      13770.97757029788,
+      -22221.09915098687,
+      -3709.5510369501676
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      2,
+      0,
+      1
+     ],
+     "is_true": [
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      -7.391535838998607,
+      81.7775654018078,
+      4.84111972738765
+     ],
+     "heldout_error": 0.06335594585197567,
+     "heldout_support": [
+      0.645519591256421,
+      0.21407655364993675,
+      0.06281510163336712
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      3,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       2.911352299102873,
+       5.318414283223319,
+       6.978203797076276,
+       -2.4803136290447583,
+       2.54444963282549
+      ],
+      [
+       -25.9073188808361,
+       -26.067046516691335,
+       -72.58097720751175
+      ],
+      [
+       -3.869824715645791,
+       7.057939418185015,
+       -1.0721030551849253,
+       -0.1087837430691252,
+       13.119298379392603
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.998,
+      0.9349999999999999,
+      1.0
+     ],
+     "sha256_Y": "635f860bc3d8a216bf5e604348959e708b0fc9045ca7b7e848c57b841442b609"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 3,
+     "n_true_mapped": 3,
+     "position_um": [
+      13770.977565632309,
+      -22221.099877039167,
+      -3709.5507944706164
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      2,
+      0,
+      1
+     ],
+     "is_true": [
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      -7.391540504570003,
+      81.77683934950983,
+      4.841362206938811
+     ],
+     "heldout_error": 0.0633563553875856,
+     "heldout_support": [
+      0.6455195139589437,
+      0.21407590640278173,
+      0.06281543265266488
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      3,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       1.0775550044982083,
+       6.288513481671544,
+       7.079010921341251,
+       -2.5636536728616193,
+       2.2615973670708627
+      ],
+      [
+       -27.089716560658417,
+       -25.091544062925095,
+       -72.74694189635193
+      ],
+      [
+       -5.002900455139752,
+       5.647192775788426,
+       -3.0462451779080766,
+       0.6114314456926877,
+       13.489175166910172
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.998,
+      0.9349999999999999,
+      1.0
+     ],
+     "sha256_Y": "ac3c81f7a84d62d4811d733d1f71679cde883574519cd0ec10b3c800aafaa281"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 3,
+     "n_true_mapped": 3,
+     "position_um": [
+      13770.977786850173,
+      -22221.171157607405,
+      -3709.527410240648
+     ],
+     "kind": [
+      "centroid",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      2,
+      0,
+      1
+     ],
+     "is_true": [
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      -7.391319286705766,
+      81.70555878127198,
+      4.864746436907353
+     ],
+     "heldout_error": 0.06339705483712121,
+     "heldout_support": [
+      0.645511845910716,
+      0.21401166793889667,
+      0.06284821289878341
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      4,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -15.363601822800774,
+       15.01924542202687,
+       7.986683060906216,
+       -3.312937366343249,
+       -0.28788346751753124
+      ],
+      [
+       -30.25066418060669,
+       -106.50059569378209,
+       -16.918342970679078,
+       -74.16067030358681
+      ],
+      [
+       -16.29213514107687,
+       -7.25059459449767,
+       -20.737799114784593,
+       7.077269676588912,
+       16.77697402681315
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      0.999,
+      0.9349999999999999,
+      1.0
+     ],
+     "sha256_Y": "ee8d6062521e64e31284a3917e56718544b102f569c33d8868430b97ffe197e6"
+    }
+   ]
+  },
+  {
+   "seed": 1013,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 3,
+     "position_um": [
+      1604.6779473223135,
+      22178.23364005691,
+      -5815.319638269929,
+      9025.000180675439
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "boundary",
+      "blob"
+     ],
+     "level": [
+      1,
+      2,
+      0,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      -3.3242534648109086,
+      -6.888140761126124,
+      90.29743051444257,
+      -219.28037435274928
+     ],
+     "heldout_error": 0.027588953094632034,
+     "heldout_support": [
+      0.7301539733165338,
+      0.1467217551022811,
+      0.08593883577514935,
+      0.02310411177292283
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      4,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 3,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -0.5935980773112988,
+       -1.3516358068609406,
+       0.988729680183269,
+       -1.9342449405610296,
+       5.31453780225479
+      ],
+      [
+       -1.3477174021281826,
+       -1.661889131541102,
+       -4.22368765891224,
+       5.536178787810059,
+       -2.2986296234194015
+      ],
+      [
+       -29.702660464102337,
+       -14.387790947827853,
+       -31.475325028657608,
+       -25.22116000385995
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "sha256_Y": "8ee9416656dcb6f0d79723c8e590f245485db9a6a6f6afdb51a18b821c7b9b49"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 3,
+     "position_um": [
+      1604.6779417029936,
+      22178.23354225005,
+      -5815.32055776867,
+      9025.000180675439
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "boundary",
+      "blob"
+     ],
+     "level": [
+      1,
+      2,
+      0,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      -3.3242590841307447,
+      -6.888238567986264,
+      90.29651101570107,
+      -219.28037435274928
+     ],
+     "heldout_error": 0.027589139244331252,
+     "heldout_support": [
+      0.7301566340905379,
+      0.14671853749443145,
+      0.0859392689603349,
+      0.02310416705681236
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      4,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 3,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -0.6348516797208958,
+       -1.1959693502328719,
+       1.1533386111559594,
+       -1.414060745032657,
+       6.749137759173209
+      ],
+      [
+       -0.7299591974988289,
+       -1.1654142135375878,
+       -3.994375682945247,
+       6.4102528063776845,
+       -1.1443645392464532
+      ],
+      [
+       -29.74336468700676,
+       -14.641618663270492,
+       -31.600845967253008,
+       -25.962931602126446
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "sha256_Y": "5978ab07b69a146753a13cf9abc1bb7993ead6f195ceb2e4affa7b3acd77c27a"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 3,
+     "position_um": [
+      1604.677420603493,
+      22178.221762982732,
+      -5815.411665014709,
+      9025.000180675439
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "boundary",
+      "blob"
+     ],
+     "level": [
+      1,
+      2,
+      0,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      -3.3247801836314466,
+      -6.900017835305334,
+      90.20540376966255,
+      -219.28037435274928
+     ],
+     "heldout_error": 0.02760761831272418,
+     "heldout_support": [
+      0.7304198122484257,
+      0.14640025360040046,
+      0.08598213512845061,
+      0.02310964236304202
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      3,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 3,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -1.0047129516465247,
+       0.2050795699799437,
+       2.63586821127069,
+       3.272152918667416,
+       19.643636337256112
+      ],
+      [
+       4.835385749280249,
+       3.307200353287044,
+       -1.9368052133686433,
+       14.268379547920631,
+       9.239788667175162
+      ],
+      [
+       -30.0585751635208,
+       -16.893504960838072,
+       -32.676374880454205
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "sha256_Y": "08e159548020bf5c4a3440fa08e9af423c7b9461968ff04cb336e3fcdff4f410"
+    }
+   ]
+  },
+  {
+   "seed": 1014,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 5,
+     "n_true_mapped": 5,
+     "position_um": [
+      -11872.866676306276,
+      25924.35951818422,
+      5412.0907941541345,
+      14661.257619151458,
+      -22487.95826862332
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "centroid",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      1,
+      3,
+      4,
+      2
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      0.7949083773401071,
+      0.6661375160874741,
+      -47.91768963679897,
+      21.07760153353047,
+      3.943417515649344
+     ],
+     "heldout_error": 0.13407699926595457,
+     "heldout_support": [
+      0.7234955107428145,
+      0.09214963044676613,
+      0.006162118896392785,
+      0.0024159437709501286,
+      0.0007176336635888489
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.99
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5,
+      2
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       1.9409683349858824,
+       1.5755166443777853,
+       -2.807461040731141,
+       -0.6711900633581536,
+       6.78297991546242
+      ],
+      [
+       -0.7404028868259047,
+       13.09466246078955,
+       -0.13357448976603337,
+       16.743919187087158,
+       4.757675306907913
+      ],
+      [
+       36.39920114151846,
+       19.14101183739058,
+       12.667082013552317,
+       86.15609172729637,
+       -2.2285358698118216
+      ],
+      [
+       -39.92537542477476,
+       41.997298304155265,
+       -41.84012672411518,
+       -34.83972731587346,
+       14.991810856126904
+      ],
+      [
+       69.00885462689257,
+       -87.04118881284376
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.9970000000000001,
+      0.835,
+      0.603,
+      0.544
+     ],
+     "sha256_Y": "3038d64afc0656f985da2ef5d55937e87732646b7a634b84367fcd31e54be502"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 5,
+     "n_true_mapped": 5,
+     "position_um": [
+      -11872.866613074206,
+      25924.359636578374,
+      5412.090421812673,
+      14661.258979999866,
+      -22487.96009597049
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "centroid",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      1,
+      3,
+      4,
+      2
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      0.7949716094099131,
+      0.6662559102405794,
+      -47.918061978260084,
+      21.078962381938254,
+      3.941590168476978
+     ],
+     "heldout_error": 0.13407867143077343,
+     "heldout_support": [
+      0.7234967168877878,
+      0.0921471769639071,
+      0.0061621566585063235,
+      0.002415931803375583,
+      0.0007176425010135168
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.99
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5,
+      2
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       1.7366087619029713,
+       1.3623810407952988,
+       -2.748141539055723,
+       -0.30368270685903553,
+       7.1540966485790705
+      ],
+      [
+       -0.1312588797263743,
+       12.284671617260756,
+       -0.17574460496325628,
+       17.50400895034545,
+       5.281150381069892
+      ],
+      [
+       35.436028498509586,
+       19.56434397970679,
+       12.167313956595535,
+       86.486240759481,
+       -1.7238351271344072
+      ],
+      [
+       -40.32783853505862,
+       41.697798589026206,
+       -41.969977326125445,
+       -35.359635276654444,
+       14.665640873034135
+      ],
+      [
+       68.51884361383418,
+       -87.03936146567139
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.9970000000000001,
+      0.835,
+      0.603,
+      0.544
+     ],
+     "sha256_Y": "a583009bce70eda822f7de5f5eef19664fc33fd8fa38515f8fd6c106f1eb28a5"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 5,
+     "n_true_mapped": 5,
+     "position_um": [
+      -11872.86043380749,
+      25924.373479470854,
+      5412.0529849121585,
+      14661.393109570281,
+      -22488.140406670598
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "centroid",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      1,
+      3,
+      4,
+      2
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "map_error_um": [
+      0.801150876126485,
+      0.6800988027207495,
+      -47.95549887877496,
+      21.213091952353352,
+      3.7612794683700486
+     ],
+     "heldout_error": 0.13424434752808295,
+     "heldout_support": [
+      0.7236157716125121,
+      0.0919044942274186,
+      0.006165890961402396,
+      0.0024147439946415653,
+      0.0007185174330234394
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.99
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5,
+      2
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -0.10396884337023948,
+       -0.5576941675954004,
+       -2.2139491695343168,
+       3.0006536472665175,
+       10.492775828655795
+      ],
+      [
+       5.347454798516992,
+       5.000075713851402,
+       -0.5683304904814577,
+       24.330204383219098,
+       10.007607579122123
+      ],
+      [
+       26.79528320186273,
+       23.39364577908964,
+       7.676620916997308,
+       89.50686895655872,
+       2.8550831517395636
+      ],
+      [
+       -44.07298607529083,
+       38.92217892010558,
+       -43.15214974414448,
+       -40.112375621758474,
+       11.677236640885894
+      ],
+      [
+       64.05961963132359,
+       -86.85905076556446
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.9970000000000001,
+      0.835,
+      0.603,
+      0.5429999999999999
+     ],
+     "sha256_Y": "3b25a964651fd5d539c198b923475d341105f257ba00f7f526db9b5a966915bb"
+    }
+   ]
+  },
+  {
+   "seed": 1015,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 3,
+     "position_um": [
+      2998.390234449404,
+      10163.194554991285,
+      -12566.772802426918,
+      -4224.999881004007
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      1,
+      0,
+      3,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      14.560534033847489,
+      -2.7005206338908465,
+      -1.0751873022563814,
+      -208.82034647067167
+     ],
+     "heldout_error": 0.02919020666702757,
+     "heldout_support": [
+      0.6956612618330493,
+      0.10988800234439511,
+      0.07882114413091657,
+      0.0069037208138807375
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      4
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 3,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -2.255079886413114,
+       -6.759728092207752,
+       -4.909570897943922,
+       -5.659303481402276,
+       -3.466048228714044
+      ],
+      [
+       -7.6835423987922695,
+       44.99181876230614,
+       55.73953572258506,
+       0.15980968355506775,
+       23.448015540936467
+      ],
+      [
+       3.98099284537966,
+       -5.671201035182094,
+       -1.5401276455486368,
+       -3.6987689038596727,
+       0.5958877072316682
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3
+     ],
+     "decode_accuracy": [
+      1.0,
+      1.0,
+      0.993
+     ],
+     "sha256_Y": "429bc7cbdc0b1a85a9468f61b1b6d33b9f837d83aadb74bb324e58c6161699fb"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 3,
+     "position_um": [
+      2998.3901660823244,
+      10163.193722764756,
+      -12566.772867515647,
+      -4224.999881004007
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      1,
+      0,
+      3,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      14.560465666767868,
+      -2.7013528604202293,
+      -1.0752523909850424,
+      -208.82034647067167
+     ],
+     "heldout_error": 0.029190327061537628,
+     "heldout_support": [
+      0.695661938336509,
+      0.10988793058244038,
+      0.07882038734786405,
+      0.006903723604462743
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      4
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 3,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -2.7080447873067897,
+       -6.099359938472844,
+       -4.440073095284788,
+       -6.363186648293322,
+       -4.07028647399693
+      ],
+      [
+       -7.640940507091727,
+       43.420589169456434,
+       56.055778809462936,
+       0.2267678043244814,
+       24.24112667952795
+      ],
+      [
+       4.108032314166849,
+       -6.591713735777375,
+       -1.888908399248976,
+       -4.407986990914651,
+       1.6649935308905697
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3
+     ],
+     "decode_accuracy": [
+      1.0,
+      1.0,
+      0.993
+     ],
+     "sha256_Y": "662d10949d98a80a4fae9572bfa1a890c9b556e6649670d07567c0dc5fe6c7ff"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 3,
+     "position_um": [
+      2998.3835023372744,
+      10163.11172962116,
+      -12566.780308403662,
+      -4224.999881004007
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      1,
+      0,
+      3,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "map_error_um": [
+      14.553801921717877,
+      -2.7833460040164937,
+      -1.082693279000523,
+      -208.82034647067167
+     ],
+     "heldout_error": 0.02920229389368095,
+     "heldout_support": [
+      0.695728850801987,
+      0.10988081214233106,
+      0.07874550457229403,
+      0.006903998697027717
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      4
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 3,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       -6.784427965961186,
+       -0.16426225751274615,
+       -0.21536438446082684,
+       -12.699719227082824,
+       -9.510610174654175
+      ],
+      [
+       -7.259186678822516,
+       29.119808721412483,
+       58.855712823318754,
+       0.754799777725566,
+       31.38453277476401
+      ],
+      [
+       5.258318624248204,
+       -14.864006668189177,
+       -5.020632170149838,
+       -10.78561148551853,
+       11.279621768588186
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3
+     ],
+     "decode_accuracy": [
+      1.0,
+      1.0,
+      0.993
+     ],
+     "sha256_Y": "3c1d6501d5d9087d95ed7cad94c64fdcc49fb07ec64a69bf456d1d9d05c67432"
+    }
+   ]
+  },
+  {
+   "seed": 1016,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 5,
+     "n_true_mapped": 3,
+     "position_um": [
+      4099.498995114337,
+      -3217.5085047371813,
+      -13801.677843184141,
+      11833.169841765048,
+      -25569.649860783786
+     ],
+     "kind": [
+      "blob",
+      "blob",
+      "centroid",
+      "boundary",
+      "boundary"
+     ],
+     "level": [
+      0,
+      3,
+      4,
+      -1,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "map_error_um": [
+      -5.317721061269367,
+      23.06575244681335,
+      -28.01381928106457,
+      -139.86445239492969,
+      -158.7309564261741
+     ],
+     "heldout_error": 0.16349690911596904,
+     "heldout_support": [
+      0.8243759708384992,
+      0.014670979046921957,
+      0.007825689281962969,
+      0.002845543765029359,
+      0.0009460453074606817
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.915
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      4,
+      5,
+      2,
+      2
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       1.157238783318462,
+       6.245373251707861,
+       1.5230986787973961,
+       -0.9494374670357502,
+       1.9461213009672065
+      ],
+      [
+       14.549736620263957,
+       -6.384846628353898,
+       -8.156848625690145,
+       -37.83598461663587
+      ],
+      [
+       30.91535699501037,
+       21.101509776366584,
+       31.522608472338106,
+       30.87831724056923,
+       18.389383672198164
+      ],
+      [
+       -40.392343167954095,
+       8.763541465885282
+      ],
+      [
+       -47.50885589043173,
+       -72.58421320403431
+      ]
+     ],
+     "decode_level": [
+      0,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.999,
+      0.672,
+      0.6089999999999999
+     ],
+     "sha256_Y": "119ebd64219e632ce81a18f345e13a13e6596e6e4df084eb2b183a5efd45c081"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 5,
+     "n_true_mapped": 3,
+     "position_um": [
+      4099.498992134031,
+      -3217.508244012449,
+      -13801.677927630904,
+      11833.170851770888,
+      -25569.651328652108
+     ],
+     "kind": [
+      "blob",
+      "blob",
+      "centroid",
+      "boundary",
+      "boundary"
+     ],
+     "level": [
+      0,
+      3,
+      4,
+      -1,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "map_error_um": [
+      -5.317724041575275,
+      23.06601317154582,
+      -28.01390372782771,
+      -139.86344238908896,
+      -158.732424294496
+     ],
+     "heldout_error": 0.16349738200906308,
+     "heldout_support": [
+      0.8243755641673898,
+      0.014670994535342558,
+      0.007825619190523228,
+      0.002845533752678355,
+      0.0009460297288824746
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.915
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      4,
+      5,
+      2,
+      2
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       1.530804246266598,
+       5.960681755642327,
+       1.7432356626932233,
+       -1.6805733712108122,
+       2.1365227025171407
+      ],
+      [
+       14.497280537016195,
+       -6.356743756213746,
+       -7.629256465946128,
+       -37.105767866830774
+      ],
+      [
+       30.046677478503625,
+       22.368362346798676,
+       30.201285881530566,
+       31.6483044192355,
+       18.66078002429458
+      ],
+      [
+       -40.73780677778632,
+       8.369492949936102
+      ],
+      [
+       -48.14389448695147,
+       -72.71674076636918
+      ]
+     ],
+     "decode_level": [
+      0,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.999,
+      0.672,
+      0.6089999999999999
+     ],
+     "sha256_Y": "0a74f402669d5b7f79e7271c67908585dac1fd58e113e5f9acdeb962c3c108b9"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "gate",
+     "n_mapped": 5,
+     "n_true_mapped": 3,
+     "position_um": [
+      4099.498657386841,
+      -3217.482357415875,
+      -13801.686271919776,
+      11833.270511726945,
+      -25569.796333329898
+     ],
+     "kind": [
+      "blob",
+      "blob",
+      "centroid",
+      "boundary",
+      "boundary"
+     ],
+     "level": [
+      0,
+      3,
+      4,
+      -1,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "map_error_um": [
+      -5.318058788765484,
+      23.091899768119674,
+      -28.02224801669945,
+      -139.76378243303225,
+      -158.877428972286
+     ],
+     "heldout_error": 0.16354421639098446,
+     "heldout_support": [
+      0.8243352893418343,
+      0.014672527346682304,
+      0.007818682764240305,
+      0.0028445431614929377,
+      0.0009444901635853667
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.91
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      4,
+      5,
+      2,
+      2
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "features_surviving_all_three": 3,
+     "true_surviving": 3,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       4.893121669539141,
+       3.3997446237344775,
+       3.726444438108956,
+       -8.257259582137976,
+       3.8508111990577163
+      ],
+      [
+       14.017722690432038,
+       -6.088498536623774,
+       -2.885022266069427,
+       -30.5139696080887
+      ],
+      [
+       22.251792368493625,
+       33.772722868094206,
+       18.328755344346064,
+       38.59468641204694,
+       21.102902425298453
+      ],
+      [
+       -43.765011066863735,
+       4.876822554244427
+      ],
+      [
+       -53.97478511976078,
+       -73.83009016251526
+      ]
+     ],
+     "decode_level": [
+      0,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.999,
+      0.672,
+      0.6089999999999999
+     ],
+     "sha256_Y": "f232b6a021590f60f3cb2f3e319194d733721ae5abd452995176e2940f09092e"
+    }
+   ]
+  },
+  {
+   "seed": 1017,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 0,
+     "position_um": [
+      13225.000333375569,
+      -24075.000520315214
+     ],
+     "kind": [
+      "blob",
+      "blob"
+     ],
+     "level": [
+      -1,
+      -1
+     ],
+     "is_true": [
+      false,
+      false
+     ],
+     "map_error_um": [
+      -191.19306286124083,
+      190.8722719953039
+     ],
+     "heldout_error": 0.07661683033579743,
+     "heldout_support": [
+      0.8176327918331676,
+      0.11558274630839631
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 0,
+     "false_surviving": 2,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [],
+     "decode_accuracy": [],
+     "sha256_Y": "6ac9905fbcc5d81131d3d74b6ebe0aa73b318233b0a3f42046c7479fefbecc07"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 0,
+     "position_um": [
+      13225.000333375569,
+      -24075.000520315214
+     ],
+     "kind": [
+      "blob",
+      "blob"
+     ],
+     "level": [
+      -1,
+      -1
+     ],
+     "is_true": [
+      false,
+      false
+     ],
+     "map_error_um": [
+      -191.19306286124083,
+      190.8722719953039
+     ],
+     "heldout_error": 0.07661697687824659,
+     "heldout_support": [
+      0.8176343706739773,
+      0.11558094840090624
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 0,
+     "false_surviving": 2,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [],
+     "decode_accuracy": [],
+     "sha256_Y": "781cd0c8f0731faedaa03c7e95f1d47e8c029c7e8e3379ad7a83c33d73006560"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 0,
+     "position_um": [
+      13225.000333375569,
+      -24075.000520315214
+     ],
+     "kind": [
+      "blob",
+      "blob"
+     ],
+     "level": [
+      -1,
+      -1
+     ],
+     "is_true": [
+      false,
+      false
+     ],
+     "map_error_um": [
+      -191.19306286124083,
+      190.8722719953039
+     ],
+     "heldout_error": 0.07663162291574278,
+     "heldout_support": [
+      0.8177903276129035,
+      0.11540313977339578
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 0,
+     "false_surviving": 2,
+     "between_mount_shift_um": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "decode_level": [],
+     "decode_accuracy": [],
+     "sha256_Y": "712ad177c6a3d32192c69d6e896e3a716077041fc7a9227f40010267126223b0"
+    }
+   ]
+  },
+  {
+   "seed": 1018,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 1,
+     "position_um": [
+      10310.966850540244,
+      21425.00055962107
+     ],
+     "kind": [
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      -1
+     ],
+     "is_true": [
+      true,
+      false
+     ],
+     "map_error_um": [
+      0.7029276422308612,
+      -251.86756416198477
+     ],
+     "heldout_error": 0.15815807342281069,
+     "heldout_support": [
+      0.8321462673163478,
+      0.0066761398044425735
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      3
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 1,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       3.4990979458507354,
+       -1.9505586966442934,
+       1.3623622500217607,
+       -0.2615680564795184,
+       1.2689504046920774
+      ],
+      [
+       49.99999925837983,
+       49.99999925837983,
+       93.28040915030215
+      ]
+     ],
+     "decode_level": [
+      0
+     ],
+     "decode_accuracy": [
+      0.9960000000000001
+     ],
+     "sha256_Y": "677551d4b401095257841f8bdb3ee8bcff96946e047cd2473041f638529d0603"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 1,
+     "position_um": [
+      10310.9668654044,
+      21425.00055962107
+     ],
+     "kind": [
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      -1
+     ],
+     "is_true": [
+      true,
+      false
+     ],
+     "map_error_um": [
+      0.7029425063865347,
+      -251.86756416198477
+     ],
+     "heldout_error": 0.1581588741401723,
+     "heldout_support": [
+      0.8321455029318221,
+      0.006676107647546602
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      3
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 1,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       4.810702484966896,
+       -2.032994632179907,
+       0.7750272403336567,
+       0.05689848118163354,
+       1.1894528781194822
+      ],
+      [
+       49.99999925837983,
+       49.99999925837983,
+       93.39281503621896
+      ]
+     ],
+     "decode_level": [
+      0
+     ],
+     "decode_accuracy": [
+      0.9960000000000001
+     ],
+     "sha256_Y": "91ee9cce9b8fbb1aaa3541187b0aa2168f03174bc14bcc384f34fa54a86f4a1c"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 2,
+     "n_true_mapped": 1,
+     "position_um": [
+      10310.969045564081,
+      21425.00055962107
+     ],
+     "kind": [
+      "centroid",
+      "blob"
+     ],
+     "level": [
+      0,
+      -1
+     ],
+     "is_true": [
+      true,
+      false
+     ],
+     "map_error_um": [
+      0.7051226660678367,
+      -251.86756416198477
+     ],
+     "heldout_error": 0.15823818327486266,
+     "heldout_support": [
+      0.8320698063448566,
+      0.006672917984311246
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      3
+     ],
+     "passes_heldout": [
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true
+     ],
+     "features_surviving_all_three": 2,
+     "true_surviving": 1,
+     "false_surviving": 1,
+     "between_mount_shift_um": [
+      [
+       16.611458317176584,
+       -2.778042366508089,
+       -4.511919136548386,
+       2.9198220484613557,
+       0.4722675330849597
+      ],
+      [
+       49.99999925837983,
+       49.99999925837983,
+       94.52666086423778
+      ]
+     ],
+     "decode_level": [
+      0
+     ],
+     "decode_accuracy": [
+      0.9960000000000001
+     ],
+     "sha256_Y": "a71056aad5c3af95564024f0e8c21b25383dc24d564ca3eb7ef60e01a625a506"
+    }
+   ]
+  },
+  {
+   "seed": 1019,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 4,
+     "position_um": [
+      -14408.41189516639,
+      -6505.473026059273,
+      12271.648848215158,
+      25274.999497483634,
+      2532.7838441350887
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "centroid",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      1,
+      0,
+      4,
+      -1,
+      3
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "map_error_um": [
+      0.6808952702122042,
+      8.759974753263123,
+      13.66489679472761,
+      225.55599634920873,
+      -6.496260918203916
+     ],
+     "heldout_error": 0.022366359980864205,
+     "heldout_support": [
+      0.8636702431044474,
+      0.08548513153160628,
+      0.015117346013331229,
+      0.0015763042522278284,
+      0.0014287743319559613
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      1,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -2.252474653903846,
+       -0.2329798454684351,
+       -3.1342641996543534,
+       0.48559807613128214,
+       -1.3760622542722558
+      ],
+      [
+       -13.669165187742692,
+       0.48783646877109277,
+       6.973569844825761,
+       -12.055178805232572,
+       -29.29048478702225
+      ],
+      [
+       -6.690487238814967,
+       -6.8077958918674994,
+       -7.903072242383132,
+       -2.6997486536256474,
+       -0.2836451539715199
+      ],
+      [
+       0.0
+      ],
+      [
+       1.8137518499092948,
+       -0.9683406611156897,
+       -1.4994944592513093,
+       19.211899732184065,
+       -1.5273884343473583
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.998,
+      1.0,
+      0.626,
+      0.8699999999999999
+     ],
+     "sha256_Y": "4f9b3f9b56cbf0b26740028a8312e4f6714688f01a74130279ae0ecc915c69cc"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 4,
+     "position_um": [
+      -14408.411880032116,
+      -6505.473947992244,
+      12271.649279489648,
+      25274.999497483634,
+      2532.782687386503
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "centroid",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      1,
+      0,
+      4,
+      -1,
+      3
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "map_error_um": [
+      0.680910404485985,
+      8.759052820292709,
+      13.66532806921714,
+      225.55599634920873,
+      -6.497417666789715
+     ],
+     "heldout_error": 0.022366697145451864,
+     "heldout_support": [
+      0.8636687951190116,
+      0.0854860888393076,
+      0.015117436651990154,
+      0.0015763178663399532,
+      0.0014287770216649784
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      1,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -2.942888210820456,
+       -1.2541333315002703,
+       -3.688462224414252,
+       -0.20831825008281157,
+       -1.6654735721949692
+      ],
+      [
+       -15.26265590260573,
+       1.118430438696123,
+       7.04675860723637,
+       -12.56515532297999,
+       -28.775471496386672
+      ],
+      [
+       -7.094756736900308,
+       -7.155874988071446,
+       -7.483751851619672,
+       -2.3568256547314377,
+       -1.1382524054060923
+      ],
+      [
+       0.0
+      ],
+      [
+       1.8833734870436274,
+       -1.0249562860703918,
+       -0.9058414202258973,
+       20.897873545978655,
+       -2.9116119070990862
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.998,
+      1.0,
+      0.626,
+      0.8699999999999999
+     ],
+     "sha256_Y": "d454c5412a0dd6d17e3322cd8eb09875ef3f6f047cdb474047aa3b9a4995d01e"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 4,
+     "position_um": [
+      -14408.41097229368,
+      -6505.564566658596,
+      12271.692647718528,
+      25274.999497483634,
+      2532.6685480918636
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "centroid",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      1,
+      0,
+      4,
+      -1,
+      3
+     ],
+     "is_true": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "map_error_um": [
+      0.681818142922566,
+      8.668434153940325,
+      13.708696298097493,
+      225.55599634920873,
+      -6.61155696142896
+     ],
+     "heldout_error": 0.022400280339255875,
+     "heldout_support": [
+      0.8635252794146656,
+      0.08558087614296293,
+      0.015126409014137735,
+      0.0015776629187958299,
+      0.0014290417700438352
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      0,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -9.162325369594328,
+       -10.456853284880708,
+       -8.67442756942728,
+       -6.4541358860406035,
+       -4.27667621519322
+      ],
+      [
+       -29.472046254580164,
+       6.912936610134238,
+       7.748539673865707,
+       -17.108797899635647,
+       -24.037413314104015
+      ],
+      [
+       -10.741931020304037,
+       -10.309718698139477,
+       -3.722082524538564,
+       0.7228706069872715,
+       -8.85487489008301
+      ],
+      [],
+      [
+       2.5547033364650815,
+       -1.5071204718042281,
+       4.4233898433931245,
+       14.609581279396025,
+       -15.299807078713911
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.998,
+      1.0,
+      0.624,
+      0.869
+     ],
+     "sha256_Y": "bc0f0469f1f7dc3069fd5abebe19360cf8fd1865ef51d973d55f53d48c620002"
+    }
+   ]
+  },
+  {
+   "seed": 1020,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      -23924.233290458316,
+      -4048.5904360979484,
+      24925.00050770768,
+      -12974.999662916314
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "blob",
+      "blob"
+     ],
+     "level": [
+      2,
+      0,
+      -1,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "map_error_um": [
+      19.262009699967166,
+      22.97391077170596,
+      -213.32001603247045,
+      -196.16022591844194
+     ],
+     "heldout_error": 0.1058785811446493,
+     "heldout_support": [
+      0.46996961969568346,
+      0.36870544110536746,
+      0.03478104854426755,
+      0.01659980544417148
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      0,
+      0,
+      0
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "valid": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "features_surviving_all_three": 1,
+     "true_surviving": 1,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       0.6459836352987622,
+       -2.424467982378701,
+       -5.654549852857599,
+       -2.320358470056817,
+       1.24905283192129
+      ],
+      [],
+      [],
+      []
+     ],
+     "decode_level": [
+      2
+     ],
+     "decode_accuracy": [
+      1.0
+     ],
+     "sha256_Y": "7f30c15d4da8d250f5e0c83456f05a58b7d87d348c0a7c020d96e42cb9848bab"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      -23924.232996091578,
+      -4048.5908273348596,
+      24925.00050770768,
+      -12974.999662916314
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "blob",
+      "blob"
+     ],
+     "level": [
+      2,
+      0,
+      -1,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "map_error_um": [
+      19.262304066705838,
+      22.973519534794832,
+      -213.32001603247045,
+      -196.16022591844194
+     ],
+     "heldout_error": 0.1058803926515464,
+     "heldout_support": [
+      0.4699625570689237,
+      0.3687110202387464,
+      0.03478067946187682,
+      0.016600047420771983
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      0,
+      0,
+      0
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "valid": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "features_surviving_all_three": 1,
+     "true_surviving": 1,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -0.1606526398099959,
+       -2.6697556723229354,
+       -5.893228442342661,
+       -3.0908944533257454,
+       1.9880517263300135
+      ],
+      [],
+      [],
+      []
+     ],
+     "decode_level": [
+      2
+     ],
+     "decode_accuracy": [
+      1.0
+     ],
+     "sha256_Y": "bf0b24e510fcd996d981b7c0eb8c43c4fc3b566cfe41b3d6c1ee665dc1577a9b"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      -23924.204791908393,
+      -4048.629522383958,
+      24925.00050770768,
+      -12974.999662916314
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "blob",
+      "blob"
+     ],
+     "level": [
+      2,
+      0,
+      -1,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "map_error_um": [
+      19.29050824989099,
+      22.93482448569648,
+      -213.32001603247045,
+      -196.16022591844194
+     ],
+     "heldout_error": 0.10605993564878848,
+     "heldout_support": [
+      0.4692632225613052,
+      0.369263288425772,
+      0.03474408221940551,
+      0.016623999763877458
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      2,
+      2,
+      1
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "valid": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "features_surviving_all_three": 1,
+     "true_surviving": 1,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -7.4415008155338,
+       -4.886954284964304,
+       -8.049417435111536,
+       -10.056978190896189,
+       8.614414012983616
+      ],
+      [
+       12.437323572885362,
+       14.700475385971458
+      ],
+      [
+       87.18587371080139,
+       49.99999925837983
+      ],
+      [
+       0.0
+      ]
+     ],
+     "decode_level": [
+      2
+     ],
+     "decode_accuracy": [
+      1.0
+     ],
+     "sha256_Y": "1a0f75eb02e8b92ba82d70d630cf27e09ddb17b169e1798af9b44c3d538b8ab9"
+    }
+   ]
+  },
+  {
+   "seed": 1021,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      23251.443894650132,
+      -10970.59003317941,
+      -22740.74040895412,
+      -3158.5155449482854
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      2,
+      -1,
+      -1,
+      4
+     ],
+     "is_true": [
+      true,
+      false,
+      false,
+      true
+     ],
+     "map_error_um": [
+      5.801509343189537,
+      185.99791119220754,
+      145.02673476510245,
+      -28.290331071380933
+     ],
+     "heldout_error": 0.1035276619252259,
+     "heldout_support": [
+      0.6038983591363858,
+      0.21498649616296192,
+      0.029306532726498,
+      0.03866259618616898
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 2,
+     "false_surviving": 2,
+     "between_mount_shift_um": [
+      [
+       -5.320933926610451,
+       -0.9644502872288285,
+       -6.423559088867478,
+       -0.8045423955591104,
+       -2.3309068040180136
+      ],
+      [
+       -2.6508449383600237,
+       24.77084067931355,
+       32.77042647121016,
+       -0.8761087701823271,
+       8.114430836692918
+      ],
+      [
+       6.0313181969067955,
+       -15.744931613953668,
+       39.86837493225903,
+       2.860781999093888,
+       43.22762677610808
+      ],
+      [
+       -7.442908473789885,
+       -4.6590543853012605,
+       -1.3555758725078704,
+       -6.080303914820888,
+       2.9847042951246294
+      ]
+     ],
+     "decode_level": [
+      2,
+      4
+     ],
+     "decode_accuracy": [
+      1.0,
+      0.8880000000000001
+     ],
+     "sha256_Y": "ecd10a409ca4c3aa6a7403ca388204cd64079d7945056eb4549f8c6e85aa03af"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      23251.4438701891,
+      -10970.592251840346,
+      -22740.74333287791,
+      -3158.515367920738
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      2,
+      -1,
+      -1,
+      4
+     ],
+     "is_true": [
+      true,
+      false,
+      false,
+      true
+     ],
+     "map_error_um": [
+      5.801484882158547,
+      185.99569253127083,
+      145.02381084131048,
+      -28.290154043833354
+     ],
+     "heldout_error": 0.10352846616558849,
+     "heldout_support": [
+      0.6038956737080278,
+      0.21498832996852182,
+      0.029306287777558875,
+      0.038662855673519174
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 2,
+     "false_surviving": 2,
+     "between_mount_shift_um": [
+      [
+       -6.817035065912933,
+       -1.0413039225459215,
+       -7.574964018644096,
+       -1.2093639230370172,
+       -2.6029545839373895
+      ],
+      [
+       -1.774666850498761,
+       25.180905001314386,
+       33.86894169149127,
+       -2.257703790020969,
+       9.569289400502385
+      ],
+      [
+       5.569087502808543,
+       -14.403530777195556,
+       38.79412689722085,
+       2.210414943325304,
+       42.92154502741323
+      ],
+      [
+       -6.995856864854886,
+       -5.854318911479822,
+       -0.8742380873231923,
+       -4.438922886710316,
+       3.116168405791086
+      ]
+     ],
+     "decode_level": [
+      2,
+      4
+     ],
+     "decode_accuracy": [
+      1.0,
+      0.8880000000000001
+     ],
+     "sha256_Y": "b0a195c908b8dc81dccac4f5ed4db7d2ef54f61fdc32ce8c45dd8d6a36c4f901"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      23251.440380833228,
+      -10970.811356488646,
+      -22741.031286674734,
+      -3158.498628082186
+     ],
+     "kind": [
+      "centroid",
+      "boundary",
+      "blob",
+      "centroid"
+     ],
+     "level": [
+      2,
+      -1,
+      -1,
+      4
+     ],
+     "is_true": [
+      true,
+      false,
+      false,
+      true
+     ],
+     "map_error_um": [
+      5.797995526285376,
+      185.7765878829705,
+      144.7358570444885,
+      -28.27341420528137
+     ],
+     "heldout_error": 0.10360861095522886,
+     "heldout_support": [
+      0.603629622886781,
+      0.21516953936599303,
+      0.02928201734533359,
+      0.038688523657248695
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 2,
+     "false_surviving": 2,
+     "between_mount_shift_um": [
+      [
+       -20.27632934994108,
+       -1.7302922993112588,
+       -17.91515337493911,
+       -4.847133577379282,
+       -5.047433858006116
+      ],
+      [
+       6.132634312181835,
+       28.859616120864303,
+       43.536146063477645,
+       -14.88939325256797,
+       22.605457542664226
+      ],
+      [
+       1.1407303843479895,
+       -2.8463454476295738,
+       28.55994527443181,
+       -3.7981275932252174,
+       40.274286221105285
+      ],
+      [
+       -2.943760425479013,
+       -16.558065025951237,
+       3.4638594633024695,
+       10.450181539714777,
+       4.312778327563137
+      ]
+     ],
+     "decode_level": [
+      2,
+      4
+     ],
+     "decode_accuracy": [
+      1.0,
+      0.8880000000000001
+     ],
+     "sha256_Y": "a7361c8496e15ef0415c0cbdcf6f73c9db87e7a1240bbff469b7d916bd6e6135"
+    }
+   ]
+  },
+  {
+   "seed": 1022,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 4,
+     "position_um": [
+      24792.49359327104,
+      -1461.1460134083484,
+      6274.9997850038,
+      -22968.550902849798,
+      -10225.571262907308
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "blob",
+      "centroid",
+      "centroid"
+     ],
+     "level": [
+      0,
+      1,
+      -1,
+      3,
+      4
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "map_error_um": [
+      8.411765348853805,
+      -8.26015217218287,
+      178.4618835974661,
+      -34.03384665826161,
+      -1.772460513857368
+     ],
+     "heldout_error": 0.15588448669300914,
+     "heldout_support": [
+      0.5942582509452141,
+      0.17665134583895334,
+      0.02988815106321651,
+      0.010612371377510917,
+      0.003916983130801349
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      1,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -4.17711914107349,
+       1.2282298422833264,
+       -11.340603054126404,
+       -2.8868162555008894,
+       -5.668076982212369
+      ],
+      [
+       -3.8508782766391505,
+       -4.3999442045028445,
+       1.3910932105352458,
+       1.5773279301472485,
+       0.5460983677339755
+      ],
+      [
+       0.0
+      ],
+      [
+       51.361993517697556,
+       50.95909065235173,
+       21.9479459066024,
+       3.623839387753833,
+       31.938619765547628
+      ],
+      [
+       -39.88341971689806,
+       20.799826300346467,
+       9.74494377972951,
+       -20.353138753655003,
+       1.5794855802032544
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.998,
+      0.951,
+      0.6300000000000001,
+      0.5730000000000001
+     ],
+     "sha256_Y": "b99e71c86352b998364fc2e6d445d01c559df4941ee132dbe9894794eb89a97c"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 4,
+     "position_um": [
+      24792.493634900144,
+      -1461.1460797317961,
+      6274.9997850038,
+      -22968.55181341844,
+      -10225.571700200197
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "blob",
+      "centroid",
+      "centroid"
+     ],
+     "level": [
+      0,
+      1,
+      -1,
+      3,
+      4
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "map_error_um": [
+      8.411806977957895,
+      -8.260218495630625,
+      178.4618835974661,
+      -34.034757226902,
+      -1.7728978067461867
+     ],
+     "heldout_error": 0.15588821197966762,
+     "heldout_support": [
+      0.5942500360772262,
+      0.17665499652334773,
+      0.029888716071981694,
+      0.010612297028621072,
+      0.003917053585198794
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      1,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -4.687513907774701,
+       2.1754972834096407,
+       -11.570921073336649,
+       -2.372553494042222,
+       -6.512805689730158
+      ],
+      [
+       -2.2768524418575,
+       -3.6322303966501295,
+       1.276089716094475,
+       2.105357229588435,
+       0.45270360224799333
+      ],
+      [
+       0.0
+      ],
+      [
+       51.189026109143015,
+       50.9022401924085,
+       21.28626857181007,
+       3.0662702267363784,
+       31.64912404626375
+      ],
+      [
+       -40.01935119389964,
+       20.454995001076895,
+       9.793461058448884,
+       -19.571486944658318,
+       2.792837744784265
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.998,
+      0.951,
+      0.6300000000000001,
+      0.5730000000000001
+     ],
+     "sha256_Y": "345df8dcf0e02c9031accdf3730817be5db9d26ec37cf676d7e3244d6adaee87"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 5,
+     "n_true_mapped": 4,
+     "position_um": [
+      24792.504893964444,
+      -1461.152703269993,
+      6274.9997850038,
+      -22968.639550188538,
+      -10225.614792233324
+     ],
+     "kind": [
+      "centroid",
+      "centroid",
+      "blob",
+      "centroid",
+      "centroid"
+     ],
+     "level": [
+      0,
+      1,
+      -1,
+      3,
+      4
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "map_error_um": [
+      8.423066042258142,
+      -8.266842033827515,
+      178.4618835974661,
+      -34.122493997001584,
+      -1.8159898398735095
+     ],
+     "heldout_error": 0.1562575354545291,
+     "heldout_support": [
+      0.5934367002705526,
+      0.17701657391101241,
+      0.029944705075635885,
+      0.010604931056011844,
+      0.003924028816959386
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      2,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 4,
+     "false_surviving": 0,
+     "between_mount_shift_um": [
+      [
+       -9.295714150088315,
+       10.668676084838808,
+       -13.66617284205131,
+       2.2368050973600475,
+       -14.134007835651573
+      ],
+      [
+       11.89471902676246,
+       3.281792350100204,
+       0.2467129952756295,
+       6.858796286461484,
+       -0.38416554519540114
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       49.706043412272265,
+       50.48023123396342,
+       15.364166755840415,
+       -1.9476888108802086,
+       27.547831449930527
+      ],
+      [
+       -41.220376663753996,
+       17.393266937742737,
+       10.308038044540808,
+       -12.431716657833022,
+       8.733838549478605
+      ]
+     ],
+     "decode_level": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "decode_accuracy": [
+      0.998,
+      0.951,
+      0.6300000000000001,
+      0.5730000000000001
+     ],
+     "sha256_Y": "1bae55b8c0476d5d8fe8259526d0df829b219a15f7f3a1e9397559d1e9c2e416"
+    }
+   ]
+  },
+  {
+   "seed": 1023,
+   "n_levels": 6,
+   "amplitudes": [
+    {
+     "deformation_um": 0.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      -2864.1113939892402,
+      14505.53427169808,
+      -10725.00034787116,
+      -22159.81263544054
+     ],
+     "kind": [
+      "blob",
+      "centroid",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      1,
+      2,
+      -1,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "map_error_um": [
+      -2.239195262993235,
+      -1.1360742901779304,
+      227.91372458220758,
+      187.40644904567307
+     ],
+     "heldout_error": 0.00905916941893206,
+     "heldout_support": [
+      0.6208282765238455,
+      0.35636549528760175,
+      0.019955285215693216,
+      0.009597362674598906
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 2,
+     "false_surviving": 2,
+     "between_mount_shift_um": [
+      [
+       1.961141446052352,
+       0.21338598568536327,
+       -1.9972296690261828,
+       -3.466185489860891,
+       3.295307195165151
+      ],
+      [
+       1.8786251326437196,
+       0.8188480297176284,
+       0.718816532753408,
+       1.7777752885067457,
+       1.9970869193675753
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       3.023515894306911,
+       0.1563997712364653,
+       -8.081894360850129,
+       -8.285871237512765,
+       -9.708779884142132
+      ]
+     ],
+     "decode_level": [
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      1.0,
+      1.0
+     ],
+     "sha256_Y": "de1c5eb2adf7037b681eccc30c21aa0a3b668128947e495f6049dfdfd49d5fa4"
+    },
+    {
+     "deformation_um": 0.7,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      -2864.111407736207,
+      14505.534229709276,
+      -10725.00034787116,
+      -22159.81642422639
+     ],
+     "kind": [
+      "blob",
+      "centroid",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      1,
+      2,
+      -1,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "map_error_um": [
+      -2.2392090099601774,
+      -1.1361162789817172,
+      227.91372458220758,
+      187.4026602598242
+     ],
+     "heldout_error": 0.00905909842837824,
+     "heldout_support": [
+      0.6208307457022048,
+      0.3563629859285242,
+      0.019955305602391976,
+      0.009597368011876377
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 2,
+     "false_surviving": 2,
+     "between_mount_shift_um": [
+      [
+       2.8417964228688106,
+       -0.273122732362026,
+       -1.6607417737882315,
+       -4.804226369586104,
+       2.80559273166773
+      ],
+      [
+       0.7032561238684139,
+       0.42521347558249545,
+       0.5659606071239978,
+       1.5007757965486235,
+       2.348289320611002
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       1.9327055666508386,
+       -0.45016340136135113,
+       -9.14667916104736,
+       -9.15148727009364,
+       -9.869858066180313
+      ]
+     ],
+     "decode_level": [
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      1.0,
+      1.0
+     ],
+     "sha256_Y": "d6aad293e5bead5803d1e08f90d06dcdf437e4362542b30f5bcd3faa2ac2675a"
+    },
+    {
+     "deformation_um": 7.0,
+     "w_um": 1083.8177778130428,
+     "stop_reason": "residue: candidate within 3w of an accepted feature (split guard off)",
+     "n_mapped": 4,
+     "n_true_mapped": 2,
+     "position_um": [
+      -2864.1127542963777,
+      14505.533714938287,
+      -10725.00034787116,
+      -22160.192845307924
+     ],
+     "kind": [
+      "blob",
+      "centroid",
+      "blob",
+      "boundary"
+     ],
+     "level": [
+      1,
+      2,
+      -1,
+      -1
+     ],
+     "is_true": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "map_error_um": [
+      -2.2405555701307094,
+      -1.1366310499706742,
+      227.91372458220758,
+      187.02623917828896
+     ],
+     "heldout_error": 0.009052179329266417,
+     "heldout_support": [
+      0.621075129026378,
+      0.35611465326967845,
+      0.01995731014691886,
+      0.009597889024620445
+     ],
+     "bootstrap_survival": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "bootstrap_null": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bootstrap_threshold": 0.5,
+     "remounts_found": [
+      5,
+      5,
+      5,
+      5
+     ],
+     "passes_heldout": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_bootstrap": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "passes_remount": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "valid": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "features_surviving_all_three": 4,
+     "true_surviving": 2,
+     "false_surviving": 2,
+     "between_mount_shift_um": [
+      [
+       10.76040209734083,
+       -4.648401815224133,
+       1.3704056396359192,
+       -16.842001494778287,
+       -1.6058275000727917
+      ],
+      [
+       -9.901573243187158,
+       -3.118597883551047,
+       -0.8080451837649889,
+       -0.9965145178211969,
+       5.50729403844889
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -14.807703188846062,
+       -5.842736188882554,
+       -18.766529448701476,
+       -16.947004968998954,
+       -11.206033715341619
+      ]
+     ],
+     "decode_level": [
+      1,
+      2
+     ],
+     "decode_accuracy": [
+      1.0,
+      1.0
+     ],
+     "sha256_Y": "014cf49ff2cd82f5943f317af52988b05d52f00474cedcc3a488436f0466811f"
+    }
+   ]
+  }
+ ]
+}
