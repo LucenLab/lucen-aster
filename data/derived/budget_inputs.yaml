@@ -1,4 +1,4 @@
-# Inputs of the paper noise budget (src/asterism/metrics/budget.py, docs/noise_budget.md).
+# Inputs of the paper noise budget (src/asterism/metrics/budget.py, docs/studies/noise_budget.md).
 #
 # Every entry under `inputs` carries a `status`:
 #   sourced      a published number; `source` names the document and the place in it. Every source
@@ -21,7 +21,7 @@ operating_point:        # what the simulations run at; not uncertain, and not th
   depth_mm: 40.0
   roi_mm: [-30.0, 30.0]
   lateral_width_um: 1084.0          # two-way FWHM measured by E1, run cda352e0c61c (the appendix quotes 654)
-  fractional_bandwidth: 0.6         # -6 dB, Gaussian envelope: the pulse of asterism.synth (docs/measurement_chain.md 2.1)
+  fractional_bandwidth: 0.6         # -6 dB, Gaussian envelope: the pulse of asterism.synth (docs/design/measurement_chain.md 2.1)
   block_ms: 20.0                    # appendix E.1
   n_blocks: 30000                   # appendix E.1: 600 s
   noise_temperature_k: 300.0        # a convention; 290 to 310 K moves the result by 0.15 dB
@@ -218,14 +218,14 @@ inputs:
       coherently; the unfavourable end is no correction at all. What a calibration leaves in a
       real skull is what protocol P10 measures.
 
-converter:              # not in the headline; docs/noise_budget.md, "Converter, clock and temperature"
+converter:              # not in the headline; docs/studies/noise_budget.md, "Converter, clock and temperature"
   bits: {value: 14, status: sourced, source: "AFE5818 product page: '14-bit ADC: 75dBFS SNR at 65 MSPS' ('12-bit ADC: 72dBFS SNR at 80 MSPS')"}
   snr_dbfs: {value: 75.0, status: sourced, source: "as above"}
   sample_rate_msps: {value: 65.0, status: sourced, source: "as above"}
   gain_db: {value: 54.0, low: 14.0, status: sourced, source: "as above: 'Total signal chain gain: 54dB (maximum)', attenuator range 40 dB"}
   lna_input_vpp: {value: 0.25, status: sourced, source: "as above: linear input range 0.25 / 0.5 / 1 Vpp at LNA gains of 24 / 18 / 12 dB"}
   full_scale_vpp: {value: 2.0, status: unsourced, why: "the page does not give the converter's full scale; 2 Vpp is assumed"}
-  dither_needed_lsb: {value: 0.5, status: repository, source: "docs/measurement_chain.md 7.4 (E12, run bcb8581cb3a5): half a step of Gaussian dither makes the quantisation error average"}
+  dither_needed_lsb: {value: 0.5, status: repository, source: "docs/design/measurement_chain.md 7.4 (E12, run bcb8581cb3a5): half a step of Gaussian dither makes the quantisation error average"}
 
 clock:
   per_picosecond_nm: {value: 0.77, status: repository, source: "c t / 2 at 1540 m/s; tests/test_budget.py"}

@@ -1,4 +1,4 @@
-"""Full-wave truth for the skull premise (design: docs/fullwave_design.md).
+"""Full-wave truth for the skull premise (design: docs/design/fullwave_design.md).
 
 The harness's forward model lets a skull act on the Tx-Rx operator as one complex gain per
 element and isoplanatic patch (forward/skull.py). This package tests that premise against a

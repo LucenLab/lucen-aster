@@ -23,7 +23,7 @@ xz_fit       The unchanged 2-D detection, fit and bound (detect2d, fit2d, crb2d)
              sheet at the focal depth is the only clutter the harness can describe, and an
              off-plane source goes through that projector like any matrix.
 
-No data here carry clutter. Clutter in depth is not modelled (docs/two_d_design.md, section 9);
+No data here carry clutter. Clutter in depth is not modelled (docs/design/two_d_design.md, section 9);
 the focal-line null is applied where the estimator has it.
 
 ``channel_plumbing`` is the third arm: off-plane scatterers through the time-domain synthesiser

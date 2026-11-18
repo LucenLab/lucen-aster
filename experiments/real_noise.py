@@ -8,7 +8,7 @@ many depths of a still phantom:
   B  reciprocity   Y against its transpose after one complex ratio per element (one frame)
   C  Hadamard      the Hadamard-encoded acquisition, decoded, against the element-by-element one
 
-and three questions asked of each (the marks of docs/public_recordings.md):
+and three questions asked of each (the marks of docs/studies/public_recordings.md):
 
   1  median correlation between receive channels, against 0.05
   2  excess kurtosis of the real and imaginary parts, against 0.2

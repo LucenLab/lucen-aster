@@ -4,7 +4,7 @@
     "appendix": {
       "value": 12.0,
       "source": "Appendix C.6: '12 nm is the median; rat (Sprague-Dawley), Lefebvre 2024'",
-      "note": "not found in the paper it cites (docs/gamma_data_search.md, section 1)"
+      "note": "not found in the paper it cites (docs/studies/gamma_data_search.md, section 1)"
     },
     "paper_table": {
       "value": 8.03,

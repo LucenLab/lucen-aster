@@ -20,7 +20,7 @@ E24, one hardware property wrong at a time: per property, calibration and null, 
 costs one ladder level, that gives FALSE_TOL false features per seed (strictly and once
 registered), that moves level 0 by one CRB, and that leaves eps_r = EPS_R_REF; a screen (or a
 registration) "absorbs" a property when it raises the false-feature threshold ABSORB times or
-takes it out of the range. :func:`tolerances_markdown` turns a run into docs/tolerances.md.
+takes it out of the range. :func:`tolerances_markdown` turns a run into docs/studies/tolerances.md.
 """
 
 from __future__ import annotations
@@ -342,7 +342,7 @@ def _ratio(c: dict | None, estimate) -> str:
 
 
 def tolerances_markdown(metrics: dict) -> str:
-    """docs/tolerances.md from the metrics of an E24 run."""
+    """docs/studies/tolerances.md from the metrics of an E24 run."""
     rows = metrics["rows"]
     idx = {(r["property"], r["calibrate"], r["null"], float(r["rho_agg_db"])): r for r in rows}
     seen = {r["property"] for r in rows}

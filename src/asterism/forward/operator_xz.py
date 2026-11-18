@@ -30,7 +30,7 @@ One depth row at the focal depth (y0 == y1 == 0) with a collinear aperture is th
 ``Operator`` (tests/test_operator_xz.py), which ties this arithmetic to the tested 1-D one.
 
 ``cell``, and so ``response(field)``, is in um**2 of (x, y): a field is a density per stretched
-area. Nothing here uses it for clutter: clutter in depth is not modelled (docs/two_d_design.md,
+area. Nothing here uses it for clutter: clutter in depth is not modelled (docs/design/two_d_design.md,
 section 9).
 """
 

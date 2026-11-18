@@ -87,7 +87,7 @@ phase of an echo of SNR ρ by 1 / ρ radians. So one frame reads the position of
     σ_frame = λ / (4π ρ),        ρ = SNR of the focused echo of that cell in one frame.
 
 A 12 nm displacement is 1.96 × 10⁻⁴ rad: 74 dB under the echo it rides on
-(`docs/measurement_chain.md`).
+(`docs/design/measurement_chain.md`).
 
 **Pair.** The difference of one stimulus-on frame and one stimulus-off frame: √2 σ_frame.
 
@@ -246,8 +246,8 @@ only because I found no data sheet.
 | left out | effect on the floor | size |
 | --- | --- | --- |
 | **Heating of the skull.** Rung 3 puts roughly 0.8 W through a 3 cm² aperture for 600 s. The standard the regulator points to adds a thermal index for bone at the surface. I did not open that standard; from memory the index is the acoustic power over 40 mW per cm of equivalent aperture diameter, which would read about ten here, where prolonged use is normally kept near one. If that is right, rung 3 loses about 10 dB. | worse | about 10 dB, **unverified** |
-| **A displaced layer thinner than the range gate.** The harness keeps one number per trace and gate. The cell above is 0.43 mm deep. A displaced layer 2.5 mm deep read through a 13 µs gate (the shortest that keeps a point target's matrix rank one behind the simulated skull, run `7e980b49c0fd` and `docs/fullwave_design.md` 7.5) loses 6.0 dB against a gate that fits it; through the 40 µs gate of runs E11 and E12, 10.9 dB. A receiver that keeps every range sample does not lose this. | worse | 6 to 11 dB |
-| **The clutter null.** The estimator removes a subspace before it looks. In the simulations this costs a point source 3.4 dB on the axis; on speckle a learned null cost 0 to 11 dB depending on the draw (`docs/measurement_chain.md` 7.3). | worse | 0 to 11 dB |
+| **A displaced layer thinner than the range gate.** The harness keeps one number per trace and gate. The cell above is 0.43 mm deep. A displaced layer 2.5 mm deep read through a 13 µs gate (the shortest that keeps a point target's matrix rank one behind the simulated skull, run `7e980b49c0fd` and `docs/design/fullwave_design.md` 7.5) loses 6.0 dB against a gate that fits it; through the 40 µs gate of runs E11 and E12, 10.9 dB. A receiver that keeps every range sample does not lose this. | worse | 6 to 11 dB |
+| **The clutter null.** The estimator removes a subspace before it looks. In the simulations this costs a point source 3.4 dB on the axis; on speckle a learned null cost 0 to 11 dB depending on the draw (`docs/design/measurement_chain.md` 7.3). | worse | 0 to 11 dB |
 | **Speckle.** The echo amplitude of a given cell is random (Rayleigh distributed) about the RMS used here: half of the cells are below 0.83 of it and one in ten below 0.32, which is 9.8 dB. | worse for some cells | up to 10 dB in a tenth of the cells |
 | **The shape of the cell.** The cell's volume is taken as the product of its three widths at half maximum. The energy-equivalent width of a focused two-way response is 0.75 of that in each of the two lateral dimensions. | worse | up to 2.5 dB |
 | **Elevation.** The array is one line of elements; the 2.27 mm of the cell across the scan plane is a lens's. A displacement narrower than that is diluted in the same way as in depth. | worse | not estimated |

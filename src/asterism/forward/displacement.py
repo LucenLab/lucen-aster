@@ -1,7 +1,7 @@
 """The displacement kernel: what moving a scatterer does to the raw Tx-Rx matrix.
 
 ``Operator`` models a source as ``A * a_tx a_rx^T``. A scatterer of reflectivity chi that
-moves by u changes its echo by ``chi (u . grad)[a_tx a_rx^T]`` (docs/measurement_chain.md,
+moves by u changes its echo by ``chi (u . grad)[a_tx a_rx^T]`` (docs/design/measurement_chain.md,
 section 2.3): to leading order ``-i k u chi (cos theta_m + cos theta_q) a_m a_q`` for an axial
 displacement -- a transmit term plus a receive term, rank 2, where the point template is
 rank 1.

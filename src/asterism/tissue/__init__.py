@@ -3,7 +3,7 @@
 The harness's forward model (``asterism.forward``) treats a displacement in nm as a source
 strength on a uniformly reflecting sheet. Here the medium is a set of scatterers
 (``asterism.synth.scatter``), a displacement moves them, and what reaches the Tx-Rx matrix is
-the change in the echo they already return (docs/measurement_chain.md, docs/ASSUMPTIONS.md):
+the change in the echo they already return (docs/design/measurement_chain.md, docs/ASSUMPTIONS.md):
 
 ``medium``   the single-frequency matrix of a scatterer set and its change under a displacement
 ``fields``   band-limited displacement fields evaluated at scatterer positions

@@ -1,9 +1,9 @@
 # gamma from deposited maps: what exists, and what it could establish
 
-Track `gamma`, 2026-11-17. Companion code: [`src/asterism/metrics/gamma.py`](../src/asterism/metrics/gamma.py)
-(estimator and command line), [`data/external/fetch.py`](../data/external/fetch.py) (the deposit),
-[`experiments/probes/gamma_probe.py`](../experiments/probes/gamma_probe.py) (every number quoted
-below), [`tests/test_gamma.py`](../tests/test_gamma.py).
+Track `gamma`, 2026-11-17. Companion code: [`src/asterism/metrics/gamma.py`](../../src/asterism/metrics/gamma.py)
+(estimator and command line), [`data/external/fetch.py`](../../data/external/fetch.py) (the deposit),
+[`experiments/probes/gamma_probe.py`](../../experiments/probes/gamma_probe.py) (every number quoted
+below), [`tests/test_gamma.py`](../../tests/test_gamma.py).
 
 Appendix C.7.1: *"Contrast decay per recursion level — sets ℓ_max and hence the discovery floor.
 Extractable today from the deposited Lefebvre/Blodgett maps (spatial power spectrum of the neural

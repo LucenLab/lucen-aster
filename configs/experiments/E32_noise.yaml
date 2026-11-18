@@ -1,6 +1,6 @@
 # E32 -- Is the entry noise of a real array white and Gaussian, and does the estimator find features in it?
 # A still phantom on the C5-2v (Stanford deposit, Figshare+ 28291988), ten frames, element by element and
-# Hadamard-encoded. Body: experiments/real_noise.py. Plan: docs/public_recordings.md. Judges no claim.
+# Hadamard-encoded. Body: experiments/real_noise.py. Plan: docs/studies/public_recordings.md. Judges no claim.
 #
 # Three noise samples under 40 range gates each: A frame differences (added when the files turned out to
 # hold ten frames), B the reciprocity residual, C Hadamard against element by element.

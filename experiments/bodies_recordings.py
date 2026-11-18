@@ -4,7 +4,7 @@ Track ``recordings``. Each body reads files fetched by data/external/fetch_recor
 from the folder ``recordings.data_dir`` of its config (``real_data.data_dir``), compares a real recording
 with the harness's own model of the array that made it, and judges no claim of the appendix:
 ``supports`` and ``refutes`` stay empty. ``passed`` says whether the marks fixed in
-docs/public_recordings.md before any value was read were met; a mark that is not met is a
+docs/studies/public_recordings.md before any value was read were met; a mark that is not met is a
 result, written beside its number.
 
     E31  a point target: rank one, the delay model with one time zero, the width

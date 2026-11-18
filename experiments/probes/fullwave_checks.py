@@ -1,5 +1,5 @@
 """The wave solver's validation numbers, at the test sizes and at the operating point.
-Prints markdown; docs/fullwave_design.md records the output and what it means.
+Prints markdown; docs/design/fullwave_design.md records the output and what it means.
 
     python experiments/probes/fullwave_checks.py            # everything (a few minutes, 2 GB)
     python experiments/probes/fullwave_checks.py --small    # the test-size checks only

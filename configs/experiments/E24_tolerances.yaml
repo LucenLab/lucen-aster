@@ -17,7 +17,7 @@
 # (a depth error dz and a sound-speed error share the defocus term when dz = z dc/c = 40 mm x 5e-3).
 # Clutter is the tissue reading's 0.008 nm: at the 8 nm of the strength reading a modelled null fails
 # some four thousand times below every value run here (E21 measures that), so its column would be empty.
-# Reported per property, calibration, null and SNR (experiments/bodies_mismatch.py, docs/tolerances.md):
+# Reported per property, calibration, null and SNR (experiments/bodies_mismatch.py, docs/studies/tolerances.md):
 # the value that costs one ladder level, that gives 0.1 false feature per seed (strictly, and once the
 # rigid offset is registered out), that moves level 0 by one CRB, and that leaves eps_r = 3.8e-2 over the
 # estimate; whether one screen absorbs it, whether a registration does. No pass mark beyond "every cell

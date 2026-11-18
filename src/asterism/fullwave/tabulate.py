@@ -30,7 +30,7 @@ way (tests/test_tabulate.py). ``cache=None`` (default) writes nothing and solves
 responses that do not depend on the seed are then kept in memory for the life of the process.
 A cache directory must not outlive a change of the solver within one package version.
 
-Limits (docs/fullwave_design.md, section 8): two-dimensional, fluid (no shear wave: ROI points
+Limits (docs/design/fullwave_design.md, section 8): two-dimensional, fluid (no shear wave: ROI points
 beyond about 14 mm off axis are past the critical angle of the bone), one frequency, a
 synthetic voxelised skull, nothing behind the array.
 """

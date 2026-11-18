@@ -1,6 +1,6 @@
 """Point scatterers: the medium of the independent data path.
 
-A scatterer is a position and a reflectivity strength ``chi`` (docs/measurement_chain.md,
+A scatterer is a position and a reflectivity strength ``chi`` (docs/design/measurement_chain.md,
 section 2.1). The harness has no scatterer: it takes a displacement as a source strength.
 Here the displacement moves a scatterer and the echo changes because the path lengths do.
 

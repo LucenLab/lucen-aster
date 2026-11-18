@@ -1,4 +1,4 @@
-"""Clutter nulls for a medium with speckle (docs/measurement_chain.md, sections 2.4 and 7.3).
+"""Clutter nulls for a medium with speckle (docs/design/measurement_chain.md, sections 2.4 and 7.3).
 
 A smooth displacement of diffuse scatterers is not band-limited in the matrix, so the null the
 harness builds from the band limit alone removes about 1 dB of it. For a fixed set of

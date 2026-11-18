@@ -20,7 +20,7 @@ For one recording of wire targets in a phantom (one transmit per element):
 and beside the three marks the same numbers for one scatterer put at the fitted position
 through ``asterism.synth`` for the recorded array: what the simulation predicts.
 
-The marks were fixed in docs/public_recordings.md before a value of any file was read. What
+The marks were fixed in docs/studies/public_recordings.md before a value of any file was read. What
 was changed after the first look at the data is marked there: the image and the fits start
 from the sound speed the deposit gives for the phantom, not the scanner's; the delays are
 read from sums over the aperture, not pair by pair; the speed comes from several wires.

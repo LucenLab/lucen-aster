@@ -1,7 +1,7 @@
 # data/external
 
 Fetched, not committed (see .gitignore). `python -I data/external/fetch.py` downloads the one
-public deposit there is and unpacks it; the search behind it is in `docs/gamma_data_search.md`.
+public deposit there is and unpacks it; the search behind it is in `docs/studies/gamma_data_search.md`.
 
 - "Lefebvre" and "Blodgett" in the appendix are one paper (first and last author): Lefebvre,
   Rodriguez, Bar-Kochba, Steiner, Mirski, Blodgett, "High-resolution transcranial optical
@@ -24,7 +24,7 @@ resuming interrupted downloads and checking every file against its published MD5
 them from the folder named by `recordings.data_dir` in their configs, which holds either the
 deposit folders themselves or `external/recordings/` with them in it; the configs name the
 Linux box's copy, `/home/ubuntu/work/recordings/data`. What the files hold, and what E31-E35
-found in them, is in `docs/public_recordings.md`. Nothing fetched is committed or redistributed.
+found in them, is in `docs/studies/public_recordings.md`. Nothing fetched is committed or redistributed.
 
 | deposit | DOI | licence | cite |
 | --- | --- | --- | --- |

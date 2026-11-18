@@ -1,5 +1,5 @@
 """The time-domain synthesiser: independent of the forward model, exact in its delays, and
-honest about the two conditions its frequency-bin form needs (docs/measurement_chain.md 2.1)."""
+honest about the two conditions its frequency-bin form needs (docs/design/measurement_chain.md 2.1)."""
 
 import ast
 import os

@@ -1,5 +1,5 @@
 """E11, channel plumbing: does the existing operator describe what a front end produces for
-bright static scatterers? (docs/measurement_chain.md, question (a).) Must pass.
+bright static scatterers? (docs/design/measurement_chain.md, question (a).) Must pass.
 
 The harness's forward data are a displacement taken as a source strength. Read as static
 reflectivity they are a medium: each centroid a point scatterer of reflectivity A, the

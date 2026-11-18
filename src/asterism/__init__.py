@@ -1,6 +1,6 @@
 """asterism -- falsification harness for the Asterism recursive p=1 estimator.
 
-Design document: docs/asterism_sim_spec.md. Roadmap and evidence: docs/PLAN.md.
+Design document: docs/design/asterism_sim_spec.md. Plan: docs/PLAN.md. Evidence: docs/FINDINGS.md.
 Claims under test: docs/ASTER_Appendix_C.pdf, sections C.3-C.4, D.2, E.3-E.8.
 
 Public APIs take and return pint quantities (invariant 8). Import ``ureg`` and

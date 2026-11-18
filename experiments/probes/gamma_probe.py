@@ -3,7 +3,7 @@
     python experiments/probes/gamma_probe.py                       # synthetic fields only
     python experiments/probes/gamma_probe.py --maps data/external/lefebvre2024
 
-Prints markdown; docs/gamma_data_search.md records the output. The synthetic cases are the ones
+Prints markdown; docs/studies/gamma_data_search.md records the output. The synthetic cases are the ones
 tests/test_gamma.py asserts on (same generators, sizes and seeds), so every number in the
 tables is behind a test and its tolerance; this script only makes the numbers visible. The
 maps are whatever data/external/fetch.py unpacked.

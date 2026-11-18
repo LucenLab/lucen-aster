@@ -6,7 +6,7 @@
 a unit echo contributes; ``synth.fmc.Pulse.gain``). Time zero is the transmit, so an echo
 delayed by tau comes out as exp(-2 pi i f0 tau): the phase sign of ``forward/steering.py``.
 A matrix made this way is the single-frequency Tx-Rx matrix the estimator assumes
-(docs/measurement_chain.md, section 2.2), provided every echo it should contain lies inside
+(docs/design/measurement_chain.md, section 2.2), provided every echo it should contain lies inside
 the flat part of the gate.
 
 The gate is a range gate common to all traces: flat in the middle, raised-cosine ends

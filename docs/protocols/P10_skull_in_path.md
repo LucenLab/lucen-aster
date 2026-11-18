@@ -22,12 +22,12 @@ for every target inside a region called an isoplanatic patch. Three statements o
    contradict the simulation in either direction.
 2. *A point target is rank one through a skull* (E.7). True at a single frequency. Inside a
    range gate shorter than the skull's reverberation it is not: a development probe
-   (`docs/fullwave_design.md`, section 7.5) found the second singular value above 1.9 × 10⁻³ of
+   (`docs/design/fullwave_design.md`, section 7.5) found the second singular value above 1.9 × 10⁻³ of
    the first for every gate shorter than about 13 µs. This protocol measures the second singular
    value against gate length.
 3. *The skull's loss.* The appendix takes 24 dB two-way through 2.5 mm at 2 MHz. Published
    measurements I could open span 9.8 to 18.4 dB one way at that thickness
-   (`docs/noise_budget.md`, section 6), and the loss is the largest uncertainty of the noise
+   (`docs/studies/noise_budget.md`, section 6), and the loss is the largest uncertainty of the noise
    budget. This protocol measures it per element.
 
 ## 2. Apparatus and settings
@@ -184,7 +184,7 @@ combination means.
   harder than any result of this repository assumes.
 - **P10-M12**: if the second singular value stays above the bar for gates shorter than about
   13 µs, a short range gate cannot be used with a rank-one model, and a displaced layer thinner
-  than the gate is diluted (6 dB for 2.5 mm in 13 µs; `docs/noise_budget.md`, section 8). If it
+  than the gate is diluted (6 dB for 2.5 mm in 13 µs; `docs/studies/noise_budget.md`, section 8). If it
   is under the bar for short gates, that cost disappears.
 - **P10-M10**: the measured loss replaces the widest input of the noise budget. Above 18 dB one
   way at 2.5 mm, the budget's central estimate of the noise is too low; below 10 dB it is too

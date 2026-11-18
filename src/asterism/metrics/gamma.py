@@ -2,7 +2,7 @@
 
 The appendix (C.7.1) says the contrast decay per recursion level is "extractable today from the
 deposited maps (spatial power spectrum of the neural response)". This module is that
-extraction and the conditions under which it means something. docs/gamma_data_search.md
+extraction and the conditions under which it means something. docs/studies/gamma_data_search.md
 records what the deposited maps are and what they can support.
 
 What is measured

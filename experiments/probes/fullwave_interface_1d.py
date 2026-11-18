@@ -1,5 +1,5 @@
 """One-dimensional prototype of the solver's interface treatment: a plane wave through a slab.
-Prints the numbers quoted in docs/fullwave_design.md (sections 3 and 4) and in
+Prints the numbers quoted in docs/design/fullwave_design.md (sections 3 and 4) and in
 asterism/fullwave/skull.py.
 
     python experiments/probes/fullwave_interface_1d.py

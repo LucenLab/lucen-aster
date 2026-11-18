@@ -23,12 +23,12 @@
 #     peeled from its shoulders, 2 w out, as two false features);
 #   - a feature's stated sigma is its fit's (the members' CRBs through the weighted mean) joined
 #     with 0.466 x max(w, the peels' spread / 0.300): where the brightness of a speckle patch up to
-#     a resolution cell sits, 95 % interval +-0.914 of its extent (docs/rehearsal_analysis.md);
+#     a resolution cell sits, 95 % interval +-0.914 of its extent (docs/protocols/P08_analysis.md);
 #   - validation: a tenth of the live receive channels held out of the map, one-sided z test at
 #     alpha 0.01; 200 bootstrap resamples against the null-calibrated threshold; found within w / 2
 #     on a majority of the remounts after registration, poses within +-300 um.
 # Expected (not measured on rehearsal data; development numbers on the harness's own tissue
-# recordings are in docs/rehearsal_analysis.md): marks 1, 3 and 4 hold on the open set. Mark 2 has
+# recordings are in docs/protocols/P08_analysis.md): marks 1, 3 and 4 hold on the open set. Mark 2 has
 # no pass mark here: the open set sets its reference.
 extends: ../patch_2mhz_na030.yaml
 experiment: E30

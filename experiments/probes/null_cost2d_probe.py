@@ -16,7 +16,7 @@ questions about the loss map of experiments/null_cost2d.py, at the 2-D operating
     python experiments/probes/null_cost2d_probe.py                    # the 20 mm patch, ~1 min
     python experiments/probes/null_cost2d_probe.py --patch 20 40      # ~15 min
 
-What it showed on 2026-11-17 is in docs/two_d_design.md, section 7.6.
+What it showed on 2026-11-17 is in docs/design/two_d_design.md, section 7.6.
 """
 
 from __future__ import annotations

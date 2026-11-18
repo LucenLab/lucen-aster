@@ -1,5 +1,5 @@
 # E13 -- Is a skull one per-element screen per patch?  Full-wave truth against the screen model.
-# Body: experiments/fullwave_seed.py. Design and limits: docs/fullwave_design.md.
+# Body: experiments/fullwave_seed.py. Design and limits: docs/design/fullwave_design.md.
 # One seed = one synthetic layered skull between the harness's array (z = 0) and the ROI line at
 # the focal depth; the 2-D Helmholtz solver gives every element's response to every ROI point,
 # with the skull and without, and the best per-element screen is fitted patch by patch.

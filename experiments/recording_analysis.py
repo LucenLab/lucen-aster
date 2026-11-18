@@ -7,7 +7,7 @@ in the header. ``analyse_mount`` takes one mount to a map; ``analyse_scenario`` 
 mount and its remounts to features with three verdicts. Nothing here reads or needs the truth,
 and nothing here imports the rehearsal's generator.
 
-A mount, step by step (docs/rehearsal_analysis.md gives the reasons):
+A mount, step by step (docs/protocols/P08_analysis.md gives the reasons):
 
 1. **Operator.** The header's element positions, frequency and sound speed; a line through the
    focal depth over the ROI (``analysis``); the calibration file's gains; dead elements dropped

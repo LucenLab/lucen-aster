@@ -118,7 +118,7 @@ marks:
     rule: {kind: within_factor, factor: 2.0}
   - id: P10-M12
     protocol: P10
-    what: "second over first singular value against gate length behind the skull (so far a development probe, docs/fullwave_design.md 7.5: 9.5e-3 to 2.3e-2 at 2 us, 1.3e-3 to 1.5e-3 at 16 us)"
+    what: "second over first singular value against gate length behind the skull (so far a development probe, docs/design/fullwave_design.md 7.5: 9.5e-3 to 2.3e-2 at 2 us, 1.3e-3 to 1.5e-3 at 16 us)"
     unit: ""
     config: E13_broadband_gate
     expected: true
@@ -157,14 +157,14 @@ marks:
     what: "noise: measured displacement noise per frame over lambda / (4 pi rho), rho the measured SNR of the focused echo of the same cell"
     unit: ""
     value: 1.5
-    basis: "docs/noise_budget.md section 3: the phase noise of an echo of SNR rho is 1 / rho; 1.5 allows 3.5 dB for what is not thermal"
+    basis: "docs/studies/noise_budget.md section 3: the phase noise of an echo of SNR rho is 1 / rho; 1.5 allows 3.5 dB for what is not thermal"
     rule: {kind: at_most}
   - id: P11-M3
     protocol: P11
     what: "noise against the budget: measured focused SNR per frame minus the budget recomputed with the bench's own measured inputs, absolute"
     unit: dB
     value: 6.0
-    basis: "docs/noise_budget.md sections 5 and 10: with the receive noise, the pressures and the phantom's backscatter measured, what is left unmeasured is the shape of the cell"
+    basis: "docs/studies/noise_budget.md sections 5 and 10: with the receive noise, the pressures and the phantom's backscatter measured, what is left unmeasured is the shape of the cell"
     rule: {kind: at_most}
   - id: P11-M4
     protocol: P11
@@ -318,7 +318,7 @@ marks:
     what: "go or no-go: per-block displacement floor measured in P11 at the settings of the recording (5 sigma for 8.03 nm in the 12,000 on/off pairs of one condition)"
     unit: nm
     value: 248.0
-    basis: "8.03 nm (data/derived/displacement_inputs.json, paper_table) x sqrt(2 x 12000) / 10^(14/20); docs/noise_budget.md section 3 for the floor and why a pair counts as two blocks"
+    basis: "8.03 nm (data/derived/displacement_inputs.json, paper_table) x sqrt(2 x 12000) / 10^(14/20); docs/studies/noise_budget.md section 3 for the floor and why a pair counts as two blocks"
     rule: {kind: at_most}
   - id: P12-M11
     protocol: P12

@@ -8,10 +8,10 @@ anyone, by the track that wrote it.** Square brackets are placeholders for the s
 - The paper: A. T. Lefebvre, C. L. Rodriguez, E. Bar-Kochba, N. E. Steiner, M. Mirski,
   D. W. Blodgett, "High-resolution transcranial optical imaging of in vivo neural activity",
   *Scientific Reports* 14, 24756 (2024), doi:10.1038/s41598-024-70876-8.
-  `docs/gamma_data_search.md` records D. W. Blodgett as corresponding author; take the current
+  `docs/studies/gamma_data_search.md` records D. W. Blodgett as corresponding author; take the current
   address, and the right form of address, from the article page, not from memory.
 - Every number in the letter is in this repository: the two medians and the table's quartiles
-  in `data/derived/displacement_inputs.json` and `docs/gamma_data_search.md` (section 1); the
+  in `data/derived/displacement_inputs.json` and `docs/studies/gamma_data_search.md` (section 1); the
   pixel and field-of-view figures in section 5 of the same document; the stray cell in its
   section 2. Check them against the supplement once more before sending; a request that
   misquotes the authors' own table will not be answered.

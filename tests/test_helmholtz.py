@@ -5,7 +5,7 @@ constant), with two exceptions that are said where they occur: the Green's-funct
 amplitude tolerances were set after a first comparison exposed the source normalisation of
 the compact scheme (helmholtz.py, "Sources and receivers"), and the 100 um slab figure is
 pinned after the fact. The measuring functions (``measure_*``, ``slab_error``) return the
-numbers; experiments/probes/fullwave_checks.py prints them, and docs/fullwave_design.md
+numbers; experiments/probes/fullwave_checks.py prints them, and docs/design/fullwave_design.md
 records them. Grids are small: the operating-point size is checked by that script and by
 the experiment's own refinement and PML checks.
 

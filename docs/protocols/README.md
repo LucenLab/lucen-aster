@@ -43,7 +43,7 @@ reappears when the blocks are resampled (bootstrap), and it is found at the same
 array is taken off and put back (remount).
 
 **Displacement from phase.** Tissue that moves by u along the beam changes the phase of its echo
-by 4πu / λ; at 2 MHz (λ = 770 µm) 12 nm is 2 × 10⁻⁴ rad. `docs/noise_budget.md` derives the
+by 4πu / λ; at 2 MHz (λ = 770 µm) 12 nm is 2 × 10⁻⁴ rad. `docs/studies/noise_budget.md` derives the
 noise of that reading and estimates it from published numbers.
 
 ## Order, and why
@@ -103,7 +103,7 @@ Each protocol asks for three things per recording.
 
 A pass of all three would be the first evidence from an instrument, rather than from a
 simulation of one, that the method's premises hold. It would not confirm the appendix's
-numbers: the simulations already refute several of them (`docs/PLAN.md`), and the noise budget
+numbers: the simulations already refute several of them (`docs/FINDINGS.md`), and the noise budget
 puts the electronic noise above the floor the appendix assumes.
 
 A fail is informative in proportion to how early it comes. P10 failing in the way the

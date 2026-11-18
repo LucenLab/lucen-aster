@@ -7,7 +7,7 @@ Source: Lefebvre, Rodriguez, Bar-Kochba, Steiner, Mirski, Blodgett, "High-resolu
 optical imaging of in vivo neural activity", Sci. Rep. 14, 24756 (2024),
 doi:10.1038/s41598-024-70876-8 (PMC11493950). Its data availability statement points at the
 supplementary files, and those are the whole deposit: no repository record (Zenodo, Figshare,
-Dryad, OSF, DataCite) was found; see docs/gamma_data_search.md for the search.
+Dryad, OSF, DataCite) was found; see docs/studies/gamma_data_search.md for the search.
 
 Licence: the article is CC BY-NC-ND 4.0 and no separate licence is stated for the supplement.
 This script downloads from the publisher (or the EBI BioStudies mirror) to a local, git-ignored

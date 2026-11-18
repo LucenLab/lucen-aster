@@ -16,7 +16,7 @@ The harness's forward model is free-space steering times one complex gain per el
 point source at lateral position x puts `K[m, q] = g[m] a_m(x) * g[q] a_q(x)` into the Tx-Rx
 matrix, with `a_m` the free-space term and `g` a per-element "screen" standing for the skull,
 constant over an isoplanatic patch. The appendix needs a model error of 1.9e-3 for its p = 1
-precision claim (C.3.3); the pilot calibration delivers about 2e-2 at 600 s (PLAN.md, E2). In a
+precision claim (C.3.3); the pilot calibration delivers about 2e-2 at 600 s (FINDINGS.md, E2). In a
 real skull the aberration depends on the path, hence on x. This track measures how large a
 patch one screen can serve, against a wave solver that does not assume the answer.
 

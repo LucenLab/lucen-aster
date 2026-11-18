@@ -1,6 +1,6 @@
 # E35 -- How fast does one per-element screen fail across the field?  Descriptive: no pass mark.
 # The ATS 549 phantom on the C5-2v under 10-15 mm of pork, and the same phantom with nothing above it
-# (Stanford deposit, Figshare+ 28291988). Body: experiments/screen_field.py. Plan: docs/public_recordings.md.
+# (Stanford deposit, Figshare+ 28291988). Body: experiments/screen_field.py. Plan: docs/studies/public_recordings.md.
 # Judges no claim. First to be cut; the head phantom of the ESPCI set was not fetched.
 #
 # The phase screen each wire sees (the residual phase of each element's summed echo after the wire's own

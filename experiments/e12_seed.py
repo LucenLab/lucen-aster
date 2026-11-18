@@ -1,5 +1,5 @@
 """E12, speckle: what breaks when a displacement moves scatterers instead of being a source.
-Findings, no pass bar (docs/measurement_chain.md, questions (b) and (c)).
+Findings, no pass bar (docs/design/measurement_chain.md, questions (b) and (c)).
 
 Per seed (one screen, one clutter field, one diffuse medium; draw order: screen, field,
 scatterers, dither), everything through the channel path -- synthesised traces, gated

@@ -14,7 +14,7 @@ centre), not the six a 60 mm line holds. Positions are drawn by random sequentia
 and redrawn from scratch when a draw jams, so the number of random numbers a scene consumes
 varies with the seed; it is still a function of the seed alone.
 
-Edges and blobs in the plane are stage 2 (docs/two_d_design.md, section 8): they need a
+Edges and blobs in the plane are stage 2 (docs/design/two_d_design.md, section 8): they need a
 definition before they need code.
 """
 

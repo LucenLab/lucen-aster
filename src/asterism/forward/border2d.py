@@ -2,7 +2,7 @@
 
 The appendix quotes a precision for a BORDER, sigma_e = C_e w / (rho sqrt(L / w)) (C.3, C.4),
 and that needs an edge of finite length in two lateral dimensions. What the object is was
-decided before this module was written (docs/ASSUMPTIONS.md, answer 8; docs/two_d_design.md,
+decided before this module was written (docs/ASSUMPTIONS.md, answer 8; docs/design/two_d_design.md,
 section 8 lists what the appendix leaves open):
 
     the active region is a rectangle at the focal depth, displaced by one height; the border is

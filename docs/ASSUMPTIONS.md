@@ -1,6 +1,6 @@
 # Working assumptions: the tissue reading
 
-Adopted 2026-11-17. The appendix leaves eight questions open (`docs/PLAN.md`, "Questions only
+Adopted 2026-11-17. The appendix leaves eight questions open (`docs/FINDINGS.md`, "Questions only
 the owner of the claims can answer"). These are the answers the harness now works under for
 everything it adds. They were chosen as the answers that suit the estimator and are physically
 defensible; none is stated by the appendix, and three are partly the tissue's to decide. Runs
@@ -56,7 +56,7 @@ too and reported beside the favourable one.
 6. **Learned null.** See 1. It presupposes clutter that changes between blocks on scatterers
    that do not, and it must be learned where the signal is absent.
 7. **γ.** A power spectrum gives an RMS ratio per octave, which reads 0.707 for any field made
-   of edges whatever their amplitudes (`docs/gamma_data_search.md`). The ladder consumes
+   of edges whatever their amplitudes (`docs/studies/gamma_data_search.md`). The ladder consumes
    `scene.gamma` = (ratio of feature heights) × 2^(−d), d being the number of dimensions in
    which a feature shrinks with its level.
 8. **Border.** Answer 3 applied to an edge: ρ is the SNR of one resolution cell filled at the
@@ -68,7 +68,7 @@ too and reported beside the favourable one.
   paper, 12 nm in the appendix), the clutter per block (8 nm), its coherence time, and the
   electronic noise per block, which nothing in the repo fixes and which is therefore swept.
 - Depth reads shallower than the harness has reported, by construction of answer 3. The floors
-  quoted in `docs/PLAN.md` under the strength reading are five to six times finer than the
+  quoted in `docs/FINDINGS.md` under the strength reading are five to six times finer than the
   appendix's; under this reading they are expected near the appendix's own, scaled by the
   measured widths.
 - The calibration no longer has to keep a clutter 2,700 times the signal inside a modelled null.

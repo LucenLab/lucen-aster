@@ -1,7 +1,7 @@
 """A paper noise budget: what displacement noise a real array delivers through a skull.
 
 Every simulated result of this repository takes the signal-to-noise ratio as an input. This
-module estimates it from published numbers instead (docs/noise_budget.md is the reading; the
+module estimates it from published numbers instead (docs/studies/noise_budget.md is the reading; the
 inputs and their sources are data/derived/budget_inputs.yaml). Nothing here is measured, and
 nothing here feeds an experiment: it is arithmetic on a link budget, kept as small functions so
 that each factor can be checked, replaced by a bench measurement, or argued with on its own.
@@ -33,7 +33,7 @@ Conventions, all of them needed to compare with the appendix:
   carried as the number: ``Q_(0.6, "1/cm/MHz")``. A backscatter coefficient is per length (per
   steradian, which pint does not carry): ``Q_(4e-4, "1/cm")``.
 
-``python -m asterism.metrics.budget`` prints the tables that docs/noise_budget.md quotes.
+``python -m asterism.metrics.budget`` prints the tables that docs/studies/noise_budget.md quotes.
 """
 
 from __future__ import annotations
@@ -174,7 +174,7 @@ def elevation_width(lam: Quantity, depth: Quantity, height: Quantity) -> Quantit
 @quantities(frequency="[frequency]")
 def pulse_durations(frequency: Quantity, fractional_bandwidth: float) -> tuple:
     """(integral of env, integral of env^2) for the harness's pulse: a Gaussian envelope of the
-    given -6 dB fractional bandwidth (docs/measurement_chain.md, 2.1). The first sets what a
+    given -6 dB fractional bandwidth (docs/design/measurement_chain.md, 2.1). The first sets what a
     long flat gate collects, the second the energy of the pulse and the matched bandwidth."""
     sigma_f = fractional_bandwidth * frequency / (2.0 * np.sqrt(2.0 * np.log(2.0)))
     sigma_t = (1.0 / (2.0 * np.pi * sigma_f)).to("us")
@@ -289,7 +289,7 @@ def pair_snr_db(echo: Quantity, noise: Quantity) -> float:
 def quantisation_noise(full_scale: Quantity, bits: int, dither_lsb: float = 0.0) -> Quantity:
     """RMS error per sample of an ideal converter of step q = full scale / 2^bits: q / sqrt(12),
     with ``dither_lsb`` steps RMS of Gaussian dither added in quadrature. The uniform figure
-    holds only WITH dither: E12 (docs/measurement_chain.md 7.4) found the undithered error does
+    holds only WITH dither: E12 (docs/design/measurement_chain.md 7.4) found the undithered error does
     not average, and half a step of dither makes it noise that does."""
     q = full_scale / 2.0 ** int(bits)
     return (q * np.sqrt(1.0 / 12.0 + float(dither_lsb) ** 2)).to("uV")
@@ -580,7 +580,7 @@ def _nm(x: float) -> str:
 
 
 def render(inputs: dict | None = None) -> str:
-    """The tables of docs/noise_budget.md, as markdown."""
+    """The tables of docs/studies/noise_budget.md, as markdown."""
     inputs = inputs if inputs is not None else load_inputs()
     op, app = inputs["operating_point"], inputs["appendix"]
     f, c = Q_(float(op["frequency_mhz"]), "MHz"), Q_(float(op["sound_speed_m_s"]), "m/s")
@@ -658,7 +658,7 @@ def render(inputs: dict | None = None) -> str:
 
 
 def _side_budgets(inputs: dict, cen: dict) -> list:
-    """Converter, clock and temperature: the numbers docs/noise_budget.md quotes for them."""
+    """Converter, clock and temperature: the numbers docs/studies/noise_budget.md quotes for them."""
     op, conv, clock, temp = inputs["operating_point"], inputs["converter"], inputs["clock"], inputs["temperature"]
     c = Q_(float(op["sound_speed_m_s"]), "m/s")
     n, z, block = int(op["n_elements"]), Q_(float(op["depth_mm"]), "mm"), Q_(float(op["block_ms"]), "ms")

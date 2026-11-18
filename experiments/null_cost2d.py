@@ -11,7 +11,7 @@ experiment measures what it is for a point source, node by node:
 
     cost_j = -10 log10(1 - f_j)                     a POWER ratio, as the appendix's figure is
 
-THE JUDGED NUMBER, fixed before any of it was measured (docs/two_d_design.md, section 5): the
+THE JUDGED NUMBER, fixed before any of it was measured (docs/design/two_d_design.md, section 5): the
 patch-averaged cost -10 log10(1 - mean_j f_j) over all quadrature nodes of the patch, on the
 ungained geometry, averaged over ``null_cost.draws`` aperture layouts, against the quoted
 0.238 dB with a tolerance of +- ``null_cost.tolerance_db`` (0.1 dB). The interval reported

@@ -1,5 +1,5 @@
 """Reproduction of the "redesign probe" (soft null, staged peel, joint clutter model) with the
-harness's own operator, null and templates. Prints markdown; docs/probes/redesign_probe.md
+harness's own operator, null and templates. Prints markdown; docs/studies/redesign_probe.md
 records the output and what it means.
 
     python experiments/probes/redesign_probe.py

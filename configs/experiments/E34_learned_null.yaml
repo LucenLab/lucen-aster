@@ -1,6 +1,6 @@
 # E34 -- What does a null learned from repeated resting frames remove on frames it has not seen?
 # Rat liver in vivo on the L12-3v (Stanford deposit, Figshare+ 28291985): two files of ten frames.
-# Body: experiments/learned_null.py. Plan: docs/public_recordings.md. Judges no claim.
+# Body: experiments/learned_null.py. Plan: docs/studies/public_recordings.md. Judges no claim.
 #
 # Pass mark, FIXED BEFORE the run, per file: learned on frames 0, 2, 4, 6, 8 (all four directions of
 # their deviations) and tested on frames 1, 3, 5, 7, 9 under a range gate at 12 mm, the rejection is

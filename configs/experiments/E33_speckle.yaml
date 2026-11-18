@@ -1,6 +1,6 @@
 # E33 -- How many directions does a real speckle matrix have, against scatterers filling the gate's volume?
 # The C5-2v on an ATS 549 phantom with nothing above it (Figshare+ 28291988) and the ESPCI 32 x 32 array on
-# pork over a phantom (Zenodo 8159177). Body: experiments/speckle_seed.py. Plan: docs/public_recordings.md.
+# pork over a phantom (Zenodo 8159177). Body: experiments/speckle_seed.py. Plan: docs/studies/public_recordings.md.
 # Judges no claim.
 #
 # Pass mark, FIXED BEFORE the run, per case: the participation ratio and the 90 %-energy rank of the real

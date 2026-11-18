@@ -20,7 +20,7 @@ What the file states and what it does not:
               file does not say so; its data do. The coherence of speckle between neighbouring
               rows is 0.09, 0.07 and 0.05 on either side of rows 8, 16 and 24 and falls to 0.04,
               0.03 and 0.02 across them, the value of rows two apart; between neighbouring
-              columns it has no such step (docs/public_recordings.md).
+              columns it has no such step (docs/studies/public_recordings.md).
 
 None of the assumptions moves a singular value of a matrix taken on the same elements both
 ways, which is all E33 asks of this file; none has been held against a point target, because

@@ -1,7 +1,7 @@
 # The Appendix C / D.1 patch in two lateral dimensions: 2 MHz, NA 0.30, 40 mm, a sparse
 # aperture in the z = 0 plane and sources on a 20 x 20 mm patch at the focal depth.
 # Read by the 2-D bodies only (experiments/forward_data2d.py, ladder2d.py, null_cost2d.py);
-# the design is docs/two_d_design.md. Stage 1: point sources (centroids).
+# the design is docs/design/two_d_design.md. Stage 1: point sources (centroids).
 extends: patch_2mhz_na030.yaml
 name: patch2d_2mhz_na030
 geometry: { dim: 2 }              # the 2-D bodies refuse a config without it

@@ -1,4 +1,4 @@
-"""Must-pass plumbing of the channel path (docs/measurement_chain.md, section 5): traces from
+"""Must-pass plumbing of the channel path (docs/design/measurement_chain.md, section 5): traces from
 the synthesiser, through the front end, against the harness's operator. The tolerances were
 fixed before the code was written and are not to be loosened: a failure means the front end,
 the synthesiser or ``forward.operator`` is wrong, and the test says which matrix it compared."""

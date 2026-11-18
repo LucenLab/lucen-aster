@@ -136,7 +136,7 @@ displacement field, so it carries twice the bandwidth. It cancels in a symmetric
 A centroid is a *strength* (nm) and the clutter is a *density times a length* (nm µm). Their
 ratio therefore depends on the internal length unit: with µm the 8 nm clutter is three
 orders of magnitude above the 12 nm level-0 centroid in the raw matrix (review: 2,737 times;
-`docs/PLAN.md` says 2,400); with mm it would be about 2.7. The harness's operating point
+the second session's PLAN.md said 2,400); with mm it would be about 2.7. The harness's operating point
 therefore corresponds to an active region 1 µm wide on a sheet whose whole ±30 mm moves by
 8 nm. The noise is not affected (sigma is solved from rho_agg), and neither is any result in
 which the clutter is nulled exactly; everything that leaks through a null scales with this
@@ -372,7 +372,7 @@ references, both through the same null:
 | diffuse, learned | −43.9 dB | −70.5 dB [−72.7, −68.3] |
 
 The harness's own level ratio, measured: its 8 nm clutter is 2,542 times [2,282, 2,802] its
-12 nm level-0 centroid in the raw matrix (67.8 dB; the review said 2,737, `PLAN.md` 2,400).
+12 nm level-0 centroid in the raw matrix (67.8 dB; the review said 2,737, the second session's PLAN.md 2,400).
 
 At the output of the source's own matched filter (the per-block quantity that E.1's +3.5 dB
 is about), for the 1084 µm piece of speckle against the 8 nm clutter on the same speckle,

@@ -1,7 +1,7 @@
 # E31 -- Is a real point target the matrix the harness assumes?  Also the loader's acceptance gate.
 # One wire of an ATS 549 phantom on each of three probes (Stanford deposit, Figshare+ 28291988),
 # through asterism.io and the front end, against the harness's model of the array that recorded it.
-# Body: experiments/point_target.py. Plan: docs/public_recordings.md (committed before any value
+# Body: experiments/point_target.py. Plan: docs/studies/public_recordings.md (committed before any value
 # of any file was read). Judges no claim.
 #
 # Pass marks, FIXED BEFORE the run, per probe:

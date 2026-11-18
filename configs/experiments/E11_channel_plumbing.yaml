@@ -1,5 +1,5 @@
 # E11 -- Does the existing operator describe what a front end produces for bright static
-# scatterers?  Must pass: this is plumbing, not physics (docs/measurement_chain.md, question (a)).
+# scatterers?  Must pass: this is plumbing, not physics (docs/design/measurement_chain.md, question (a)).
 # The harness's forward data, read as static reflectivity (each centroid a point scatterer, the
 # clutter a sheet), go through the independent path -- time-domain traces (asterism.synth), then
 # the front end (asterism.acquisition) -- with the direct path's matrix noise added.

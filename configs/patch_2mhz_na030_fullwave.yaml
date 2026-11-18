@@ -1,5 +1,5 @@
 # The patch operating point behind a wave-simulated skull (track skull: E20, E22, E23).
-# The 2-D Helmholtz solver of E13 (docs/fullwave_design.md) gives every element's response to
+# The 2-D Helmholtz solver of E13 (docs/design/fullwave_design.md) gives every element's response to
 # every ROI node through a synthetic skull; T = G_true / G_ref on the nodes is a sampled gain
 # field relative to the solver's own free-space field (asterism.fullwave.tabulate), and the
 # harness's steering times T is the true operator. What differs from the appendix's patch:

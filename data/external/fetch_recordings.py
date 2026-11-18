@@ -11,7 +11,7 @@ are those recorded here, so an interrupted or corrupted file is never mistaken f
 
 ``--inspect`` prints names, shapes and types and nothing else: no sample and no parameter value
 is read. It is the first of the two steps in which these files are opened (the analysis plan and
-its pass marks are committed between the two, docs/public_recordings.md).
+its pass marks are committed between the two, docs/studies/public_recordings.md).
 
 The three deposits (sizes, MD5 and URLs are those their repositories publish; nothing is
 redistributed, and no file is committed):

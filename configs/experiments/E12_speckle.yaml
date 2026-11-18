@@ -1,5 +1,5 @@
 # E12 -- What breaks when a displacement moves scatterers instead of being a source?
-# Findings, no pass bar, and no ledger claim (docs/measurement_chain.md, questions (b) and (c)):
+# Findings, no pass bar, and no ledger claim (docs/design/measurement_chain.md, questions (b) and (c)):
 #   point    a scatterer moved by 12 nm, fitted with the point and with the displacement template
 #   clutter  an 8 nm band-limited displacement field on a uniform sheet and on diffuse scatterers,
 #            against the existing null and against nulls built from the rest-frame matrix

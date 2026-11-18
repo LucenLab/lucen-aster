@@ -1,6 +1,6 @@
 """Clutter synthesis, invariant 7 both ways, and the whitener built from the same modes.
 
-The per-kind null-loss numbers here are recorded findings (docs/PLAN.md), asserted
+The per-kind null-loss numbers here are recorded findings (docs/FINDINGS.md, section 5), asserted
 with loose bounds so a layout-seed change cannot flip them by accident.
 """
 

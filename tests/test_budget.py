@@ -1,4 +1,4 @@
-"""The paper noise budget (docs/noise_budget.md): units, the figures the design pass quoted
+"""The paper noise budget (docs/studies/noise_budget.md): units, the figures the design pass quoted
 (re-derived here, not copied), monotonicity, and the bookkeeping of the input file.
 
 Every number asserted is an identity or a figure fixed before the budget was assembled; no
@@ -69,7 +69,7 @@ def test_8_nm_at_2_mhz_needs_about_78_db_of_focused_echo_snr():
     assert b.displacement_noise(need, F0).to("nm").magnitude == pytest.approx(8.0, rel=1e-12)
     lam_nm = LAM.to("nm").magnitude
     assert b.displacement_noise(0.0, F0).to("nm").magnitude == pytest.approx(lam_nm / (4 * np.pi))
-    # docs/measurement_chain.md: 12 nm at 2 MHz is 1.96e-4 rad, 74 dB under the resting echo
+    # docs/design/measurement_chain.md: 12 nm at 2 MHz is 1.96e-4 rad, 74 dB under the resting echo
     assert 4 * np.pi * 12.0 / lam_nm == pytest.approx(1.96e-4, rel=5e-3)
     assert b.snr_db_for(Q_(12.0, "nm"), F0) == pytest.approx(74.2, abs=0.05)
 
@@ -165,7 +165,7 @@ def test_reference_values_of_the_pieces():
 
 
 def test_pulse_durations_of_the_harness_pulse():
-    """docs/measurement_chain.md 2.1: a Gaussian envelope of fractional bandwidth 0.6 (-6 dB) has
+    """docs/design/measurement_chain.md 2.1: a Gaussian envelope of fractional bandwidth 0.6 (-6 dB) has
     sigma_t = 0.31 us at 2 MHz. A matched gate has the noise bandwidth 1 / integral(env^2)."""
     t_p, t_e = b.pulse_durations(F0, 0.6)
     sigma_t = 0.3123

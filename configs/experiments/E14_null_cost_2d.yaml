@@ -3,7 +3,7 @@
 # measures the power a point response loses through the 2-D null, node by node, and judges
 # the PATCH-AVERAGED loss, -10 log10(1 - mean f) on the ungained geometry, mean over the
 # aperture draws, against 0.238 dB +- null_cost.tolerance_db. Statistic, tolerance, draws and
-# arms were fixed before any of it was measured (docs/two_d_design.md, section 5).
+# arms were fixed before any of it was measured (docs/design/two_d_design.md, section 5).
 # It also runs a small centroid ladder on the patch (the `sweep` and `run.seeds` below), read
 # as mean depth against SNR; that half judges nothing.
 extends: ../patch2d_2mhz_na030.yaml

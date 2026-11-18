@@ -13,7 +13,7 @@ three protocols with a known truth, and it decides whether P12 is worth an anima
    30,000 blocks. In simulation a displaced scatterer changes the echo exactly as the phase
    says (run `bcb8581cb3a5`: 12 nm is read as 12.000 nm with the right template). Whether a
    scanner's echo does the same at 1 to 100 nm has not been tested here by anyone.
-2. *The noise is thermal and as large as the budget says.* `docs/noise_budget.md` predicts the
+2. *The noise is thermal and as large as the budget says.* `docs/studies/noise_budget.md` predicts the
    displacement noise from the echo's signal-to-noise ratio. If the measured noise is larger
    than λ / (4π ρ), something other than thermal noise is in the measurement.
 3. *Averaging gains the square root of the number of blocks for 600 s.* The appendix's 44.8 dB
@@ -36,7 +36,7 @@ three protocols with a known truth, and it decides whether P12 is worth an anima
 | Stimulus pattern | The inclusion sits at +u/2 in "on" blocks and −u/2 in "off" blocks. The sequence of on and off is a fixed pseudo-random binary sequence with equal counts, the same in every run, recorded. | Symmetric about rest: the term quadratic in the displacement cancels (`docs/ASSUMPTIONS.md`, answer 5). Not periodic: drift, mains pickup and anything else periodic do not line up with it. |
 | Steps | u = 100, 50, 25, 12.5, 6.3, 3.1, 1.6 and 0.8 nm, in a random order, 30,000 blocks (600 s) each. | Factors of two from well above to just below the 12 nm of the appendix and the 6.7 to 8 nm of the paper it cites; 600 s is the appendix's integration. |
 | Drive of the array | The setting intended for P12, with its exposure indices (mechanical index, I_SPTA.3, thermal index) recorded. | The noise floor measured here is the go or no-go figure for P12 (mark P12-M10) only at the same setting. |
-| Temperature | Phantom and coupling water logged to 0.01 °C every 10 s. | 1 mK along a 40 mm path reads as 45 nm (`docs/noise_budget.md`, section 9). It is slow, and the pseudo-random pattern rejects it, but only if it is slow. |
+| Temperature | Phantom and coupling water logged to 0.01 °C every 10 s. | 1 mK along a 40 mm path reads as 45 nm (`docs/studies/noise_budget.md`, section 9). It is slow, and the pseudo-random pattern rejects it, but only if it is slow. |
 
 ## 3. Schedule
 
@@ -78,7 +78,7 @@ Per run, as described in [`README.md`](README.md):
 - **Sheet**: the phantom's measured sound speed, attenuation and backscatter coefficient; the
   inclusion's dimensions; the measured ratio between vibrometer point and inclusion; the
   scanner's exposure indices at the drive used; the noise-equivalent pressure of a receive
-  channel if it was measured (`docs/noise_budget.md`, section 10).
+  channel if it was measured (`docs/studies/noise_budget.md`, section 10).
 
 ## 6. The analysis that will be run
 
@@ -164,6 +164,6 @@ Printed by `python -m asterism.report.protocols`; present values for orientation
   against this bench's artefacts, though they did against simulated noise. P12 must not be run
   until they do.
 - **The budget is off by more than 6 dB with measured inputs (P11-M3).** A factor is missing
-  from, or wrong in, `docs/noise_budget.md`. That document says which inputs are guesses.
+  from, or wrong in, `docs/studies/noise_budget.md`. That document says which inputs are guesses.
 - **A floor too high to reach the small steps, with all else passing**, is a statement about
   this scanner and probe, not about the method; report the floor.

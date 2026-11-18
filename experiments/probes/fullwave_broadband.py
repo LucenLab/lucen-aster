@@ -1,5 +1,5 @@
 """Broadband probe: what skull reverberation leaves inside a depth gate around a point target.
-Prints markdown; docs/fullwave_design.md records the output and what it means.
+Prints markdown; docs/design/fullwave_design.md records the output and what it means.
 
     python experiments/probes/fullwave_broadband.py [--workers 12] [--seeds 4] [--save T.npz]
 

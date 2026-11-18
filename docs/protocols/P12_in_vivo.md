@@ -67,7 +67,7 @@ Thirty recordings: five hours of acquisition. The order of the two conditions in
 | **Three mounts** | The remount test: a feature of the stimulus condition must be found in all three mounts at the same place after the rigid shift between mounts is registered. In simulation this is the test that removes the estimator's own ghosts (features that are residues of real ones). |
 | **Shuffled stimulus labels** | The analysis is repeated 200 times per recording with the on/off labels of the pairs exchanged at random within each pair. The distribution of the largest feature found is the recording's own null. The true labelling must exceed all 200; no shuffle may yield a feature that passes validation. |
 | **Uniformity of phase** | Mark P12-M1, tested on every recording before any other analysis. |
-| **Late latencies** | A response that grows over seconds after the stimulus is the blood's (volume and temperature change the speed of sound: 10 mK over 1 mm reads as 11 nm, `docs/noise_budget.md`, section 9), not a mechanical response of milliseconds. The maps at 1 to 3 s are reported beside the primary one. |
+| **Late latencies** | A response that grows over seconds after the stimulus is the blood's (volume and temperature change the speed of sound: 10 mK over 1 mm reads as 11 nm, `docs/studies/noise_budget.md`, section 9), not a mechanical response of milliseconds. The maps at 1 to 3 s are reported beside the primary one. |
 | **Exposure indices** | Recorded for every sequence (marks P12-M8, P12-M9). |
 
 ## 5. What to record and in what format

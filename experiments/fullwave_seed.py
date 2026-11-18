@@ -61,7 +61,7 @@ from asterism.units import Q_, Quantity, db_from_amplitude_ratio
 from .forward_data import acoustics, build_aperture
 from .sweep import set_path
 
-BARS = (1.9e-3, 2.0e-2)             # appendix C.3.3 requirement; pilot calibration at 600 s (PLAN.md, E2)
+BARS = (1.9e-3, 2.0e-2)             # appendix C.3.3 requirement; pilot calibration at 600 s (docs/FINDINGS.md, E2)
 PARTS = ("", "_amplitude", "_phase", "_scaled", "_registered")
 ATTRS = ("eps_point", "eps_amplitude", "eps_phase", "eps_scaled", "eps_registered")
 BANDS = ("inner", "middle", "outer")                # thirds of the half-ROI in |x|
