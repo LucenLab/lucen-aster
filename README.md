@@ -1,120 +1,113 @@
 # asterism-sim
 
-A falsification harness for the **Asterism** recursive p=1 estimator and the
-**Aster** claim structure in [`docs/ASTER_Appendix_C.pdf`](docs/ASTER_Appendix_C.pdf).
-Design document: [`docs/asterism_sim_spec.md`](docs/asterism_sim_spec.md).
-Implementation roadmap and state of evidence: [`docs/PLAN.md`](docs/PLAN.md).
-
-The repository exists to test one equation, on which every quoted discovery
-floor rests:
+A falsification harness for the **Asterism** recursive p = 1 estimator and the **Aster** claims in
+[Appendix C](docs/ASTER_Appendix_C.pdf). It exists to test one equation, on which every quoted
+discovery floor rests:
 
     ell_max = ln(rho) / [ (2p-1) ln 2 + ln(1/gamma) ]        (p = 1)
     R_p     = max( w / 2**ell_max , L_indep )
 
-At gamma = 0.5 that is 12.04 dB of aggregate (amplitude) SNR per octave of
-peeling depth. The harness measures whether that rate is real. It does not
-tune toward a target, never tests two-source separation below the PSF, and
-never emits a number called "resolution" (spec §0).
+At γ = 0.5 that is 12.04 dB of aggregate (amplitude) SNR per octave of peeling depth. The harness
+measures whether that rate, and the claims built on it, hold. It does not tune toward a target,
+never tests two-source separation below the point-spread function, and never emits a number called
+"resolution".
+
+**Status (18 November 2026):** asterism 0.5.1; experiments E0-E26 and E30-E36; 64 current runs;
+868 tests. Everything is simulation except five checks on public recordings.
+**Read next:** [docs/FINDINGS.md](docs/FINDINGS.md).
+
+## What it has found
+
+- **The width is 1.7-1.9 times wider than the appendix uses** (1,084 µm at the patch point, not 654):
+  the appendix uses the paraxial formula.
+- **A level of depth costs 6.02 dB when a level is a source strength, and 8.3-8.6 dB on speckle when
+  it is a displaced patch** — not the appendix's 12.04 dB, which only a uniformly reflecting sheet
+  gives (11.7 dB).
+- **The SNR the ladder starts from is lower than the appendix's 48.3 dB**: its source paper gives
+  8.03 nm, not 12 nm (44.8 dB), and a paper noise budget through 2.5 mm of skull puts the central
+  estimate near 30 dB, below every tissue run.
+- **The clutter null decides most outcomes.** On speckle the modelled null removes 1.2 dB of clutter;
+  a null learned from the recording removes 87 dB, passes its gate with a fallback, and removes
+  heartbeat and breathing.
+- **A skull needs thousands of calibration unknowns**; one gain per element holds over a quarter of a
+  millimetre of a rough skull, and five pilots supply three orders of magnitude too few.
+- **On a blind rehearsal** the frozen pipeline found half the patches with honest intervals and
+  nothing in empty scenes, but mapped false features beside real patches and misread its own noise
+  in half the scenarios.
+
+![Mean depth against SNR: 6.02 dB per level against the appendix's 12.04](docs/figures/depth_vs_snr.png)
+
+![The SNR the appendix assumes against its source paper and a noise budget, above the depth the tissue ladder reaches](docs/figures/snr_budget.png)
+
+### The claim ledger in short
+
+`python -m asterism.report.claims` prints the full ledger, with both readings
+([FINDINGS §1](docs/FINDINGS.md#claim-ledger)).
+
+| verdict | claims (quoted → measured) |
+| --- | --- |
+| refuted | `C1-w-patch` (654 → 1,084 µm), `D2-helmet-2mhz-w` (231 → 437 µm), `C2-residue-removed`, `C4-centroid-precision` (1.57 → 0.88 µm), `D1-null-cost-patch` (0.238 → 0.376 dB); under the tissue reading `C4-boundary-precision` (0.32 → 1.03 µm) |
+| refuted at the assumed γ = 0.5 (γ itself unmeasured) | `C3-octave-rate` (12.04 → 6.02 dB per level; 8.32 on tissue), `C4-discovery-floor` (41 → ≤ 18 µm; 121 µm on tissue), the three helmet floors |
+| supported | `C2-arfi-rho-pilot`, `C3-parity-zero-cost`, `C3-eps-cal-p1`, `E7-rank1`, `E7-phase-dilution`, `S5-false-feature-rate` |
+| no verdict | `S4-refit-gain`: no depth gap to close |
+| an input, not a claim | `E8-floor3-deformation` |
+
+## Documents
+
+| | |
+| --- | --- |
+| [docs/FINDINGS.md](docs/FINDINGS.md) | everything measured, by topic, with figures, the ledger and a run index |
+| [docs/PLAN.md](docs/PLAN.md) | next steps, working rules, the build record and design decisions |
+| [docs/HISTORY.md](docs/HISTORY.md) | sessions, versions, corrections and superseded runs |
+| [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) | the tissue reading: working answers to eight open questions |
+| [docs/README.md](docs/README.md) | an index of every document: design notes, studies, protocols |
 
 ## Layout
 
-    docs/           spec, appendix, PLAN.md (checklist + everything measured so far), SUMMARY_*.md (session summaries),
-                    measurement_chain.md, two_d_design.md, gamma_data_search.md, probes/,
-                    ASSUMPTIONS.md (the tissue reading), noise_budget.md, tolerances.md, public_recordings.md,
-                    rehearsal_analysis.md, protocols/ (bench and in vivo protocols, the blind rehearsal P08, marks.yaml)
-    src/asterism/   package: geometry -> forward -> calibration -> estimator -> validate -> metrics -> report,
-                    plus synth + acquisition (time-domain channel data, its front end, the stimulus schedule and the
-                    lock-in), tissue (speckle, displaced patches, frames over blocks), io (recordings), rehearsal
-                    (the blind generator) and the 2-D siblings (*2d.py)
-    configs/        base.yaml + operating points + experiments/ (E0..E26, E30..E36, S0 scorecard)
-    experiments/    run.py (single entry point), sweep.py, registry.py (write-once results), one module per body,
-                    scorecard.py + compare.py (a fixed regression bundle and its paired comparison), probes/
-    tests/          the §6 invariants, the estimator contracts, property tests, one file per experiment body
-    notebooks/      01 geometry, 02 one-peel anatomy (the explanatory artefact), 03 depth law
-    data/           external/fetch.py (the one public deposit), derived/gamma_estimate.json (the key external input)
-    results/        <config-hash>/ config.yaml seeds.json raw.npz metrics.json figures/ env.txt; SUPERSEDED.yaml
-
-## Build order (spec §8) and status
-
-Per-stub checklist and measured findings: [`docs/PLAN.md`](docs/PLAN.md).
-
-1. `units`, `constants`, `geometry`, `forward/steering`, `forward/psf`, E0, E1 -- **done**.
-2. `forward/{clutter,skull,noise,motion,operator,primitives}`, `estimator/{whiten,detect,fit}` -- one correct peel -- **done** (notebook 02 runs end to end).
-3. `estimator/peel`, `metrics/{depth,discovery}`, `experiments/{forward_data,ladder,sweep}`, E3, E4 -- **done**; first measurement in `docs/PLAN.md`.
-4. `calibration/*`, `experiments/blocks`, E2; `estimator/{whiten.extend_with_leak,refit,split_guard}`, `skull.GainField`, E5, E8 -- **done** (0.1.0, fixes in 0.1.1); sweeps run, findings in `docs/PLAN.md`.
-5. `validate/*`, `estimator/decode.basis_from_features`, E6, E7 -- **done** (0.2.0).
-6. `report/{tables,figures}`, `metrics/precision.precision_table` -- **done**.
-
-After the build (0.3.0, 0.4.0; findings in `docs/PLAN.md`):
-
-- the position fit of edges and blobs corrected (`estimator.width_nuisance`), kind as a coordinate of the joint
-  refit (`estimator.kind_reselect`), screen self-calibration on the clutter (`estimator.clutter_selfcal`);
-- validation: a calibrated held-out z-test on channels the map never saw, remounts at an unknown pose, the
-  bootstrap checked against a full re-peel;
-- E9 (one primitive alone: precision, the calibration floor, the parity claim, bounds on size), E10 (the chain on
-  one acquisition: pilots, screen, null, peel), E11/E12 (time-domain channel data: plumbing, displaced scatterers,
-  speckle), E14 (two lateral dimensions, centroids), E3 at the helmet points, and a family of runs that change
-  one idealisation each (drift, clutter coherence, band limit, periodicity, clutter level);
-- `python experiments/compare.py results/<A> results/<B>` sets two scorecard runs side by side.
-
-Third session (0.5.0, 0.5.1; findings in `docs/PLAN.md`, working assumptions in `docs/ASSUMPTIONS.md`):
-
-- the claim ledger has a second column, the tissue reading; `asterism.tissue` (speckle, patches displaced
-  by a height, frames over blocks), a clutter null learned from stimulus-off blocks (`estimator/learn.py`),
-  the lock-in as a regression (`acquisition/lockin.py`); E15-E19;
-- the true hardware as a transfer over the nominal steering, a skull as a wave-solved transfer table, a
-  gain field fitted to pilots; E20-E24 (operator errors, skull model order, the estimator on full-wave
-  data, field calibration, hardware tolerances); depth (E25) and a border in two dimensions (E26);
-- a loader for public channel recordings and five checks on them (E31-E35); a paper noise budget; bench
-  and in vivo protocols with pass marks traced to runs (`python -m asterism.report.protocols`);
-- a blind rehearsal (P08: E30 open, E36 sealed), its generator written without sight of the estimator.
+    docs/           FINDINGS.md, PLAN.md, HISTORY.md, ASSUMPTIONS.md, README.md (index), figures/,
+                    design/ (spec and design notes), studies/, protocols/ (bench, in vivo, blind rehearsal), drafts/
+    src/asterism/   geometry -> forward -> calibration -> estimator -> validate -> metrics -> report;
+                    synth and acquisition (time-domain channel data, front end, stimulus schedule, lock-in),
+                    tissue (speckle, displaced patches, frames over blocks), fullwave (2-D Helmholtz skull),
+                    io (recordings), rehearsal (the blind generator), and the 2-D siblings (*2d.py, operator_xz.py)
+    configs/        base.yaml, operating points, experiments/ (E0-E26, E30-E36, the S0 scorecard)
+    experiments/    run.py (the single entry point), sweep.py, registry.py (write-once results), one body per
+                    experiment, scorecard.py and compare.py, probes/
+    tests/          the invariants, estimator contracts, property tests, one file per experiment body
+    notebooks/      01 geometry, 02 one-peel anatomy, 03 depth law
+    data/           derived/ (inputs with provenance: γ, displacement, noise budget), external/ (fetch scripts)
+    results/        <config-hash>/ config.yaml seeds.json metrics.json env.txt cells/; SUPERSEDED.yaml
+    tools/          seal.py (P08 sealing), check_links.py (document links)
 
 ## Reproduce
 
-    python -m venv .venv && .venv/Scripts/activate      # or source .venv/bin/activate
+    python -m venv .venv && .venv/Scripts/activate      # or: source .venv/bin/activate
     pip install -e ".[dev]"
-    pytest                                               # about 400 tests, 3-4 minutes on one core
+    pytest                                               # 868 tests; the slow ones want a many-core machine
     python experiments/run.py configs/experiments/E1_psf_metrology.yaml
-    python experiments/run.py configs/experiments/E3_depth_vs_snr.yaml --sweep
+    python experiments/run.py configs/experiments/E3_depth_vs_snr.yaml --sweep --workers 8
 
-Every run writes to `results/<config-hash>/` and refuses to overwrite an existing
-hash (invariant 10). Sweeps take `--workers N` (one task per seed; results do not depend
-on N). `python -m asterism.report.tables` regenerates every appendix
-table from those directories; a table with no run behind it prints `unsupported`.
-`python -m asterism.report.figures` writes the five figures to `results/figures/`, and
-`python -m asterism.report.claims` prints the claim ledger: each quantitative claim of the
-appendix resolves to a run that supports it, to one that refutes it, or to `unsupported`,
-and a run a later one replaces is listed in `results/SUPERSEDED.yaml` and ignored.
-`requirements-lock.txt` is the exact environment of the machine the sweeps ran on.
+    python -m asterism.report.claims                     # the claim ledger, both readings
+    python -m asterism.report.tables                     # the appendix tables, measured
+    python -m asterism.report.figures                    # every figure, into docs/figures/
+    python -m asterism.report.protocols                  # the protocols' pass marks, traced to runs
+    python experiments/compare.py results/<A> results/<B>   # two scorecard runs side by side
+    python tools/check_links.py                          # every relative link in the documents
+
+Every run writes `results/<config-hash>/` and refuses to overwrite an existing hash. Sweeps take
+`--workers N` (one task per seed; results do not depend on N). A table or ledger row with no run
+behind it prints `unsupported`; a run a later one replaces is listed in `results/SUPERSEDED.yaml`
+and ignored. Raw arrays (`raw.npz`) are not committed; everything the ledger, tables and figures
+read is. `requirements-lock.txt` is the exact environment of the machine the sweeps ran on.
 
 ## Conventions that bite
 
 - **dB is amplitude (20 log10).** 12 nm / 8 nm = +3.5 dB. Pinned in `units.py` and
-  `configs/base.yaml`. Using 10 log10 halves every octave count silently.
+  `configs/base.yaml`; using 10 log10 halves every octave count silently.
 - **w is measured, never computed.** `w_paraxial` exists only as a cross-check.
-- **gamma is an input with provenance.** `data/derived/gamma_estimate.json` carries the
-  assumed value (0.5), the volume-scaling range (0.125-0.354), and the spectrum-measured
-  value (empty). `report/claims.py` will not emit a scalar floor while the last is empty.
-
-## Known limitations (spec §9)
-
-What the harness still takes on trust, and what it has measured about each:
-
-- **The observable.** The estimator's forward model is a single-frequency matrix in which a
-  displacement in nm is a source strength. An independent time-domain path reproduces it for a
-  static scatterer (E11) and shows that a displaced scatterer differs from it by 1-5 % and
-  that clutter carried by speckle is not removed by the null (E12). Scatterers sit on one line.
-- **The clutter.** Band-limited, periodic over the ROI, one field for the whole acquisition,
-  and 2,500 times the level-0 source in amplitude: each of these is an input, and each has a
-  run that changes it (E3_nonperiodic, E3_band_limit, E3_clutter_coherence, E3_clutter_level).
-- **Dimensions.** Centroids exist in two lateral dimensions (E14); edges of finite length and
-  depth do not.
-- **gamma** is unmeasured, and the public maps cannot give it (`docs/gamma_data_search.md`).
-  The step `R_p = w / 2**ell` -- dynamic range into spatial scale -- is not tested: E3 measures
-  only the dynamic-range half of the octave law.
-- **The skull** is a per-element screen in the main harness; a wave-solved 2-D fluid skull says a
-  random skull needs thousands of calibration unknowns (E20, E22) and five pilots do not supply them (E23).
-- **Tissue** is one line of point scatterers at the focal depth, frozen during an acquisition, with
-  motion along the line of sight; heartbeat and breathing sizes are assumptions (E19).
-- **Real data**: only public recordings without a displacement signal have been read (E31-E35); the
-  noise per block of a real array through a skull is a paper estimate (`docs/noise_budget.md`).
+- **γ is an input with provenance.** `data/derived/gamma_estimate.json` carries the assumed value
+  (0.5), the volume-scaling range (0.125-0.354) and the spectrum-measured value (empty);
+  `report/claims.py` will not emit a scalar floor while the last is empty.
+- **Two readings.** A run made under the working answers of `docs/ASSUMPTIONS.md` carries
+  `reading: tissue` and resolves in the ledger's second column; nothing it finds moves a verdict as
+  written.
