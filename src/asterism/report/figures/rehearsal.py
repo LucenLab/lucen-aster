@@ -17,7 +17,7 @@ DISPLACEMENT = ROOT / "data" / "derived" / "displacement_inputs.json"
 
 def _budget_rows() -> list:
     """(label, central dB, half range dB) of the aggregate SNR the paper budget gives, as
-    docs/noise_budget.md tabulates it (central estimate, root sum of squares of half spans)."""
+    docs/studies/noise_budget.md tabulates it (central estimate, root sum of squares of half spans)."""
     from ...metrics import budget as b
 
     inputs = b.load_inputs()
@@ -149,7 +149,7 @@ def _marks_line(marks: dict) -> str:
     def held(k):
         return "held" if marks[k]["passed"] else "failed"
 
-    return (f"Mark 1, no false validated feature: {marks['1']['false_validated']} false, {held('1')}.  "
+    return (f"Mark 1 (at most one false validated feature): {marks['1']['false_validated']}, {held('1')}.  "
             f"Mark 2: {marks['2']['n_found']} of {marks['2']['n_eligible']} patches found, {held('2')}.  "
             f"Mark 3: {marks['3']['misses']} of {marks['3']['n']} stated intervals miss, {held('3')}.  "
-            f"Mark 4: the noise off by more than 10 % in {len(marks['4']['failing'])} of 12, {held('4')}.")
+            f"Mark 4 (noise within 10 % everywhere): off in {len(marks['4']['failing'])} of 12, {held('4')}.")
