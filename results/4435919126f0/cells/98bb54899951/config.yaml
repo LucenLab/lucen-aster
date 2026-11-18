@@ -1,0 +1,143 @@
+acoustics:
+  focal_depth_mm: 40.0
+  frequency_mhz: 2.0
+  na: 0.3
+  sound_speed_m_s: 1540.0
+  w_paraxial_um: 654
+appendix:
+  boundary_nm: 274
+  centroid_nm: 1513
+  discovery_floor_um: 40.6
+array:
+  kind: random_sparse
+  layout_seed: 0
+  n_elements: 128
+  optimise_draws: 64
+calibration:
+  arfi:
+    jitter: 0.1
+    push_us: 10
+    rate_per_s: 72
+  epsilon_cal: 0.0
+  harmonic_remedy: none
+clutter:
+  above_band_floor_db: -40
+  amplitude_nm: 0.008
+  coherence_time_s: null
+  harmonic_hz: null
+  harmonic_rms_nm: 0.0
+  k_c_cycles_per_mm: 0.18
+  period_factor: 1.0
+db_convention: amplitude
+decode:
+  latent_dim: 10
+  n_trials: 200
+  snr_db: 6.0
+  snr_db_list: []
+e24:
+  channel:
+    bandwidth: 0.6
+    delay_ns: 2.1
+    fs_mhz: 8.0
+    gate_margin_us: 3.0
+    n_elements: 64
+    record_us:
+    - 28.0
+    - 100.0
+    seed: 0
+    taper: 0.25
+    x_mm:
+    - 0.0
+    - 10.0
+estimator:
+  clutter_selfcal: 0
+  ell_max: 12
+  gate_z_db: 14.0
+  k_c_cycles_per_mm: null
+  kind_reselect: true
+  leak_projection: 0
+  'null': model
+  null_period_factor: 1.0
+  on_reject: suppress
+  project_accepted_gains: false
+  refit: false
+  refit_max_passes: 5
+  selfcal_passes: 1
+  split_guard: true
+  variant: refit
+  width_nuisance: none
+experiment: E24
+isoplanatic:
+  lateral_patches: 1
+  n_patches: 100
+mismatch:
+  calibrate: none
+  centre:
+    attenuation: 1.6
+    element_width: 0.5
+    focal_depth: 200.0
+    frequency: 0.005
+    position_axial: 107.0
+    position_lateral: 20.0
+    sound_speed: 0.005
+  family: focal_depth
+  span: 100
+  step: 1
+  steps: 7
+motion:
+  correlation_mm: 1.0
+  drift_um_per_s: 0.0
+  n_samples: 32
+  nonrigid_um:
+  - 0.7
+  - 7.0
+name: E24_tolerances
+noise:
+  block_ms: 20
+  integration_s: 600
+  rho_agg_db: 48.3
+operator:
+  quadrature_um: 50
+outputs:
+- rows
+- channel_rows
+pass_condition: every cell ran; thresholds per property, calibration, null and SNR,
+  against the first-order estimates
+question: How large may the error in each hardware property be before it costs a level,
+  a false feature or a CRB?
+reading: tissue
+run:
+  save_raw_matrices: false
+  seed_base: 1000
+  seeds: 16
+scene:
+  allow_violation: false
+  amplitude_model: ladder
+  blob_width_um: 300.0
+  boundary_dc: 0.0
+  boundary_sigma_um: 50.0
+  gamma: 0.5
+  kinds:
+  - centroid
+  margin_w: 2
+  min_separation_w: 6
+  n_levels: 6
+  physical:
+    active_fraction: 0.05
+    coherent: false
+  roi_mm: 60
+skull:
+  drift_rms: 0.0
+  drift_time_s: 10.0
+  gain_lognormal_sigma: 0.3
+  phase: uniform
+  spatial_modes: 0
+  spatial_rms: 0.1
+supports: []
+validate:
+  heldout_alpha: 0.01
+  heldout_fraction: 0.1
+  n_bootstrap: 200
+  n_bootstrap_repeel: 0
+  n_remounts: 5
+  pose_shift_um: 0.0

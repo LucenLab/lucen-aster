@@ -1,0 +1,145 @@
+acoustics:
+  focal_depth_mm: 40.0
+  frequency_mhz: 2.0
+  na: 0.3
+  sound_speed_m_s: 1540.0
+  w_paraxial_um: 654
+appendix:
+  boundary_nm: 274
+  centroid_nm: 1513
+  discovery_floor_um: 40.6
+array:
+  kind: random_sparse
+  layout_seed: 0
+  n_elements: 128
+  optimise_draws: 64
+calibration:
+  arfi:
+    jitter: 0.1
+    push_us: 10
+    rate_per_s: 72
+  epsilon_cal: 0.0
+  harmonic_remedy: none
+clutter:
+  above_band_floor_db: -40
+  amplitude_nm: 0.008
+  coherence_time_s: null
+  harmonic_hz: null
+  harmonic_rms_nm: 0.0
+  k_c_cycles_per_mm: 0.18
+  period_factor: 1.0
+db_convention: amplitude
+decode:
+  latent_dim: 10
+  n_trials: 200
+  snr_db: 6.0
+  snr_db_list: []
+estimator:
+  clutter_selfcal: 0
+  ell_max: 12
+  gate_z_db: 14.0
+  k_c_cycles_per_mm: null
+  kind_reselect: true
+  leak_projection: 0
+  'null': truth
+  null_period_factor: 1.0
+  on_reject: suppress
+  project_accepted_gains: false
+  refit: false
+  refit_max_passes: 5
+  selfcal_passes: 1
+  split_guard: true
+  variant: refit
+  width_nuisance: none
+experiment: E21
+isoplanatic:
+  lateral_patches: 1
+  n_patches: 100
+mismatch:
+  calibrate: none
+  centre:
+    gain:
+      model:
+        '0.008': 0.048
+        '8': 4.8e-05
+      model+leak:
+        '0.008': 0.082
+        '8': 0.025
+      truth: 0.093
+    smooth:
+      model:
+        '0.008': 0.046
+        '8': 4.6e-05
+      model+leak:
+        '0.008': 0.054
+        '8': 7.1e-05
+      truth: 0.063
+    sound_speed:
+      model:
+        '0.008': 0.0023
+        '8': 4.6e-06
+      model+leak:
+        '0.008': 0.0023
+        '8': 7.4e-06
+      truth: 0.0023
+  family: smooth
+  span: 300
+  step: 3
+  steps: 8
+motion:
+  correlation_mm: 1.0
+  drift_um_per_s: 0.0
+  n_samples: 32
+  nonrigid_um:
+  - 0.7
+  - 7.0
+name: E21_mismatch_cost
+noise:
+  block_ms: 20
+  integration_s: 600
+  rho_agg_db: 60.0
+operator:
+  quadrature_um: 50
+outputs:
+- predictions
+- curves
+pass_condition: all three first-order predictions of the header hold (each is reported
+  as holds, fails or not determined)
+question: At what operator error do false features start under a modelled, a leak-projected
+  and a data-given null, and what does the error cost in depth and bias before that?
+reading: tissue
+run:
+  save_raw_matrices: false
+  seed_base: 1000
+  seeds: 16
+scene:
+  allow_violation: false
+  amplitude_model: ladder
+  blob_width_um: 300.0
+  boundary_dc: 0.0
+  boundary_sigma_um: 50.0
+  gamma: 0.5
+  kinds:
+  - centroid
+  margin_w: 2
+  min_separation_w: 6
+  n_levels: 6
+  physical:
+    active_fraction: 0.05
+    coherent: false
+  roi_mm: 60
+skull:
+  drift_rms: 0.0
+  drift_time_s: 10.0
+  gain_lognormal_sigma: 0.3
+  phase: uniform
+  spatial_modes: 0
+  spatial_rms: 0.1
+supports: []
+validate:
+  heldout_alpha: 0.01
+  heldout_fraction: 0.1
+  n_bootstrap: 200
+  n_bootstrap_repeel: 0
+  n_remounts: 5
+  pose_shift_um: 0.0
