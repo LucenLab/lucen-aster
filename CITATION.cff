@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "asterism-sim: a falsification harness for the Asterism recursive p=1 estimator"
+title: "Lucen ASTER: a falsification harness for the Asterism recursive p=1 estimator"
 message: "If you use this software, please cite it as below."
 type: software
 authors:

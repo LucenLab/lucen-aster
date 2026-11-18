@@ -1,4 +1,4 @@
-# asterism-sim base configuration. Every other config is a diff against this
+# Lucen ASTER base configuration. Every other config is a diff against this
 # (via `extends:`); experiments/registry.py deep-merges and hashes the result.
 #
 # ---------------------------------------------------------------------------
