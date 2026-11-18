@@ -892,6 +892,24 @@ of point scatterers but 4-6 times more than the harness's line; a null learned f
 frames of a breathing rat removes nothing (0.17 dB), because its frames are nearly uncorrelated.
 None of these recordings holds a displacement, bone at 2 MHz, or the instrument's geometry.
 
+**Operator errors and hardware tolerances (E21 `5355e708e501`, E24 `4435919126f0`, 16 seeds; `docs/tolerances.md`)**
+
+- E21's first prediction fails in all 18 rows: under a data-given null false features start where
+  the nulled template residue times the amplitude SNR is 27-85, not 5-12.5, so the null tolerates two to
+  seven times the operator error the first-order argument allowed. The second holds in 13 of 18 rows:
+  at 0.008 nm of clutter the two nulls fail at nearly the same error; at 8 nm the data-given null
+  tolerates about 860 times the modelled one's error, not 3,600-5,300. The third holds: the level-0
+  bias is the noise-free shift of the fit in 96 % of the 432 cells, under every null.
+- E24, one property wrong at a time at 48.3 dB under a data-given null, the value that costs one
+  ladder level: sound speed dc/c 2.7e-3; element position 95 um rms laterally (54 um after one
+  screen fitted on axis) and 13 um axially (451 um after one screen: a pilot's screen absorbs an
+  axial position error, not a lateral one). The level-0 position moves by one CRB at under 5e-4 in
+  sound speed and at 11 um of lateral position error. The 0.1-false-feature thresholds fall below
+  the smallest values run for most properties. Timing jitter and drift between blocks are listed as
+  pending.
+- E10 rerun at 0.5.1 (`4c631052a0a5`): every depth as in `cc707c1a5d7d`; six five-pilot cells change
+  their false features slightly. Calibration with several pilots still fails.
+
 **The blind rehearsal (P08)**
 
 - The generator (`asterism.rehearsal`) was written from a physics brief by an author who did not
