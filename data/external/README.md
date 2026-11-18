@@ -1,30 +1,55 @@
 # data/external
 
-Fetched, not committed (see .gitignore). `python -I data/external/fetch.py` downloads the one
-public deposit there is and unpacks it; the search behind it is in `docs/studies/gamma_data_search.md`.
+Fetched, not committed (see .gitignore).
+
+## In plain terms
+
+This folder is where the public data the project draws on are downloaded; nothing fetched is stored
+in the repository or passed on. One script fetches the only public deposit behind the appendix's
+"Lefebvre" and "Blodgett" citations: seven motion maps from a 2024 paper, too smoothed and too
+small to show how much weaker each finer level of detail is, so the harness still has no measured
+value of that quantity. The same paper does not contain the appendix's 12 nm figure for the
+movement: it reports 6.7 nm in its text and 8.03 nm in a table. A second script fetches twelve
+public recordings of raw ultrasound echoes (11.9 GB) and checks every file; experiments E31-E35
+analyse them.
+
+## The Lefebvre/Blodgett deposit (`fetch.py`)
+
+`python -I data/external/fetch.py` downloads the one public deposit there is and unpacks it; the
+search behind it is in `docs/studies/gamma_data_search.md`.
 
 - "Lefebvre" and "Blodgett" in the appendix are one paper (first and last author): Lefebvre,
   Rodriguez, Bar-Kochba, Steiner, Mirski, Blodgett, "High-resolution transcranial optical
   imaging of in vivo neural activity", Sci. Rep. 14, 24756 (2024),
   doi:10.1038/s41598-024-70876-8. Its deposit is the journal supplement: three files, 27 MB.
-- What is in it: seven RMS-velocity maps after epidural electrical stimulation, 91-95 pixels
-  of 30 um, every pixel an average over a 0.5 mm sliding disc. They cannot give the contrast
-  decay per level: the averaging removes everything under about 0.5 mm and the field of view
-  is 2.7 mm. `asterism.metrics.gamma` refuses all seven, so
-  `data/derived/gamma_estimate.json` keeps `measured_from_spectrum: null`.
-- The appendix's 12 nm median is not in that paper: its text gives 6.7 nm for whisker
-  stimulation and its Fig. 5 table 8.03 nm for the same events.
+
+- What is in it: seven RMS-velocity maps (the root-mean-square velocity at each point) after
+  epidural electrical stimulation, 91-95 pixels of 30 µm, every pixel an average over a 0.5 mm
+  sliding disc. They cannot give the
+  [contrast decay per level](../../docs/GLOSSARY.md#contrast-decay-per-level-γ): the averaging
+  removes everything under about 0.5 mm and the field of view is 2.7 mm.
+  `asterism.metrics.gamma` refuses all seven, so `data/derived/gamma_estimate.json` keeps
+  `measured_from_spectrum: null`.
+
+- The appendix's 12 nm median [displacement](../../docs/GLOSSARY.md#displacement) is not in that
+  paper: its text gives 6.7 nm for whisker stimulation and its Fig. 5 table 8.03 nm for the same
+  events.
 
 ## Public channel recordings (`fetch_recordings.py`)
 
+Channel recordings are the raw echoes that each element of an
+[ultrasound array](../../docs/GLOSSARY.md#ultrasound-array) records, before any image is formed.
+
 `python -I data/external/fetch_recordings.py --only docs,stanford,rats,espci` fetches twelve
 recordings (11.9 GB) and the deposits' own loader scripts into `data/external/recordings/`,
-resuming interrupted downloads and checking every file against its published MD5;
-`--inspect` prints names, shapes and types only; `--dest` puts them elsewhere. E31-E35 read
-them from the folder named by `recordings.data_dir` in their configs, which holds either the
-deposit folders themselves or `external/recordings/` with them in it; the configs name the
-Linux box's copy, `/home/ubuntu/work/recordings/data`. What the files hold, and what E31-E35
-found in them, is in `docs/studies/public_recordings.md`. Nothing fetched is committed or redistributed.
+resuming interrupted downloads and checking every file against its published MD5 (a checksum);
+`--inspect` prints names, shapes and types only; `--dest` puts them elsewhere.
+
+E31-E35 read them from the folder named by `recordings.data_dir` in their configs, which holds
+either the deposit folders themselves or `external/recordings/` with them in it; the configs name
+the Linux box's copy, `/home/ubuntu/work/recordings/data`. What the files hold, and what E31-E35
+found in them, is in `docs/studies/public_recordings.md`. Nothing fetched is committed or
+redistributed.
 
 | deposit | DOI | licence | cite |
 | --- | --- | --- | --- |
