@@ -23,7 +23,7 @@ LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 
 def tracked_markdown() -> list:
     out = subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    return [line for line in out.splitlines() if line]
+    return [line for line in out.splitlines() if line and (ROOT / line).exists()]   # skip tracked files deleted locally
 
 
 def slugs(md: Path) -> set:
@@ -69,4 +69,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")    # Greek letters on any console
     sys.exit(main())
