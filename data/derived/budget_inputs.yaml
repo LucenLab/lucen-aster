@@ -2,7 +2,10 @@
 #
 # Every entry under `inputs` carries a `status`:
 #   sourced      a published number; `source` names the document and the place in it. Every source
-#                listed was opened on 2026-11-17; where only an abstract or a record was read, it says so.
+#                listed was opened on 2026-11-17 or, for the transducer, the scanner and the thicker
+#                skull, on 2026-11-20; where only an abstract or a record was read, it says so.
+#   derived      computed here from published numbers; `source` names them and says how, and which
+#                step is an assumption.
 #   repository   a number this repository produced; `source` names the run or the document.
 #   unsourced    no document was opened that gives it; `why` says what the range rests on.
 # `value` is the central estimate. `favourable` and `unfavourable` are the ends of the range the
@@ -67,33 +70,61 @@ exposure_limits:
 inputs:
   element_height:
     unit: mm
-    value: 12.0
+    value: 13.0
     favourable: 14.0
-    unfavourable: 8.0
-    status: unsourced
-    why: >
-      The simulated array is a line of 128 elements over 25.2 mm (pitch 197 um); its extent out of
-      the scan plane is not specified anywhere. 8 to 14 mm is the order of the elevation aperture
-      of 2 to 3 MHz phased arrays as I remember them; no probe data sheet was opened.
+    unfavourable: 11.5
+    status: sourced
+    source: >
+      The elevation aperture (extent out of the scan plane) of 2.7 to 3.4 MHz arrays; the
+      simulated array's own is not specified anywhere. Value: GE M5Sc-D phased array, 2.8 MHz,
+      80 x 3 elements, pitch 0.23 mm, "Elevation Focus 77 mm Elevation Aperture 13.0 mm".
+      Unfavourable: GE C1-6-D curved array, 3.4 MHz, "Elevation Aperture 11.5 mm". Both from
+      Verasonics, "GE Transducers Available for Vantage and Vantage NXT Systems", sheet
+      4001-2025-210 (2025),
+      https://verasonics.com/wp-content/uploads/2025/11/GE-Transducers-Data-Sheet-11.3.25.pdf.
+      Favourable: P4-2v phased array, 2.7 MHz, 64 elements, pitch 0.3 mm, height "14e-3" m,
+      elevation focus "60e-3" m (13.5 mm for the C5-2v), in D. Garcia's MUST toolbox,
+      getparam documentation, https://www.biomecardio.com/MUST/functions/html/getparam_doc.html,
+      a secondary source: the page cites no data sheet. None of these is a 2 MHz probe. Only the
+      single-element rungs depend on it: in the exposure bound the cell's volume falls as the
+      height rises and the aperture's area grows with it, and the two cancel.
   transmit_sensitivity:
     unit: kPa/V
     value: 10.0
-    favourable: 20.0
-    unfavourable: 5.0
-    status: unsourced
-    why: >
-      Pressure at the element's face per volt of drive. No data sheet or paper that states it was
-      opened. It matters only to the `hardware` rung: the other two rungs set the face pressure
-      or the intensity at the exposure limit and ask only whether the pulser can reach it.
+    favourable: 22.0
+    unfavourable: 7.5
+    status: derived
+    source: >
+      Pressure at the element's face per volt of peak drive. Engholm et al., "Probe development
+      of CMUT and PZT row-column-addressed 2-D arrays", Sensors and Actuators A 273, 121-133
+      (2018), doi:10.1016/j.sna.2018.02.031, accepted manuscript
+      https://backend.orbit.dtu.dk/ws/files/146185126/sa_2018_engholm.pdf, opened in full: a
+      3 MHz probe of 1-3 composite PZT-5H, elements 245 um x 24.84 mm, driven with "an
+      excitation voltage of +-75Vac" (section 3; "An amplitude of 75Vac", 4.3), surface pressure
+      "1.68 +- 0.09MPa" (5.6: a hydrophone at 5.8 mm, carried back to the face with Field II).
+      That is 22.4 kPa/V if the pressure is a peak and 11.2 kPa/V if it is peak to peak. Only the
+      second agrees with the paper's own receive sensitivity and insertion loss (Table 2:
+      14.4 uV/Pa x 11.2 kPa/V is -15.9 dB, as measured; 22.4 kPa/V would give -9.8 dB). Carried
+      to 2 MHz as 2/3 of either, because a plate 1.5 times thicker has 2/3 of the field per volt
+      (an assumption): 7.5 or 15 kPa/V. Value: their geometric middle, 10.6, rounded down.
+      Favourable: the larger reading, not carried. Unfavourable: the self-consistent reading,
+      carried. It matters only to the `hardware` rung: the other two set the face pressure or the
+      intensity at the exposure limit.
   drive:
     unit: V
-    value: 80.0
+    value: 75.0
     favourable: 96.0
     unfavourable: 50.0
-    status: unsourced
-    why: >
-      Peak transmit voltage of a research scanner's pulser. No specification sheet was opened;
-      the range is what such systems are commonly run at.
+    status: sourced
+    source: >
+      Peak transmit voltage. Value: the +-75 V at which Engholm et al. (2018, as above, sections 3
+      and 4.3) drove their 3 MHz composite probe. Favourable: the most a research scanner's
+      pulser gives, "Programmable pulser voltage: 3.2 to 192 V p-p" (Verasonics, Vantage
+      brochure, February 2024,
+      https://verasonics.com/wp-content/uploads/2024/02/Vantage-Solution-Biomedical-Brochure-Feb-2024.pdf),
+      that is +-96 V; Texas Instruments' TX7332 transmitter gives "Maximum output voltage:
+      +-100 V" (https://www.ti.com/product/TX7332). Unfavourable: assumed. No voltage rating of a
+      2 to 3 MHz probe was found.
   density:
     unit: kg/m**3
     value: 1040.0
@@ -142,8 +173,19 @@ inputs:
       96.6, 92.1, 86.0 and 77.1 % (14.2, 29.4, 22.1, 17.1 and 12.8 dB, converted here) at
       thicknesses of 1.88 to 2.95 mm (mean 2.30 mm); the median, 17.1 dB, less the 3.1 dB of the
       faces, over 2.30 mm. Those skulls were desiccated and re-wetted and the pressure was read
-      at one point, so the figure includes aberration. Beyond 3 mm at 2 MHz no measurement was
-      opened: the 4 and 6.5 mm values of all three sets are extrapolations in thickness.
+      at one point, so the figure includes aberration. Beyond 3 mm at 2 MHz no measurement of a
+      whole skull was opened: the 4 and 6.5 mm values of all three sets are extrapolations in
+      thickness. A cross-check by layer, not used: Webb et al., "Acoustic Attenuation:
+      Multifrequency Measurement and Relationship To CT and MR Imaging", IEEE Trans. Ultrason.
+      Ferroelectr. Freq. Control 68(5), 1532-1545 (2021), doi:10.1109/TUFFC.2020.3039743, author
+      manuscript PMC8580404, opened: 89 single-layer fragments of two dried human skulls,
+      degassed and sanded flat, a 2.25 MHz piston and a hydrophone; Table II, attenuation at
+      2.25 MHz 6.5 +- 3 (inner table), 9.2 +- 3.8 (diploe) and 4.4 +- 1.7 Np/cm (outer table),
+      which carried to 2 MHz with their power of frequency, 1.2 (Tables IV to VI), is 4.9, 6.9
+      and 3.3 dB/mm. Compact bone 2.5 or 4 mm thick then loses 11 to 15 or 16 to 23 dB with the
+      two faces, around the value; a parietal bone 6.5 mm thick with 2.0 to 3.5 mm of diploe
+      loses 35 to 40 dB, above the value's 31.2 dB and inside the unfavourable set's 42.8 dB. The
+      linear extrapolation is optimistic for a thick bone with a diploe.
   backscatter_reference:
     unit: 1/cm
     at_mhz: 5.0
@@ -168,37 +210,75 @@ inputs:
       low megahertz are usually quoted between 1 and 3. No measurement of brain between 2 and
       5 MHz was opened (Nicholas 1982, Duck 1990 and ICRU Report 61 could not be reached; a 2013
       thesis with ovine brain from 1 to 5 MHz could not be downloaded). 2.5 is the middle.
+      Searched again on 2026-11-20. Strowitzki, Brand and Jenderka, "Ultrasonic radio-frequency
+      spectrum analysis of normal brain tissue", Ultrasound Med. Biol. 33(4), 522-529 (2007),
+      doi:10.1016/j.ultrasmedbio.2006.09.004, abstract only (Europe PMC record): radio-frequency
+      data of 20 patients sampled during surgery after craniotomy, a spectral slope from 10
+      frequencies between 2.5 and 5.75 MHz, and backscatter coefficients computed against a
+      phantom; the abstract gives no power of frequency, and the full text, which may, was not
+      opened. Castaneda-Martinez et al., Ultrasound Med. Biol. 46(8), 2044-2056 (2020),
+      PMC8142938, opened: in the thalamus of 2 to 7 day old rhesus macaques over 3.5 to 8.7 MHz
+      the form factor "monotonically decreased with frequency", so there the coefficient rises
+      more slowly than the fourth power; not adult, not human, not 2 to 5 MHz.
   receive_efficiency:
     unit: dB
     value: -10.0
-    favourable: -3.0
-    unfavourable: -20.0
-    status: unsourced
-    why: >
+    favourable: -7.0
+    unfavourable: -14.0
+    status: derived
+    source: >
       Share of the acoustic power an element intercepts that reaches the amplifier as available
-      electrical power, cable included. Bounded above by 0 dB; a small element on a long cable
-      without a matching network can lose 20 dB. No transducer data sheet was opened.
+      electrical power, cable included. Derived here from one probe's measurements, Engholm et
+      al. (2018, as above), Table 2, PZT probe: receive sensitivity 14.4 +- 1.9 uV/Pa (5.7:
+      received voltage over incident pressure, corrected for diffraction and for the reflector,
+      0.93; read through preamplifiers in the probe "with a 0dB voltage gain ... high impedance
+      buffer amplifiers that remove the electrical load of the cable", 3.2, so open circuit and
+      without the cable); insertion loss -15.9 +- 1.5 dB (5.8, Eq. 2: 20 log10 of received over
+      transmit voltage, also corrected); element capacitance 301.7 +- 2.2 pF; element area
+      6.09 mm^2; no lens ("leveled to prevent a lens effect", 3.1). With this file's definition
+      (receive_sensitivity in budget.py) the efficiency is M^2 Z / (4 R A) = 12.8 ohm / R at
+      Z = 1.5 MRayl, R the real part of the element's impedance at 3 MHz. Reciprocity
+      (M = 2 A S |Z_e| / Z, with S = 11.2 kPa/V from transmit_sensitivity) gives |Z_e| = 158 ohm;
+      R cannot exceed |Z_e|, so the element delivers at least -10.9 dB. Treating the measured
+      capacitance as the parallel capacitance of a Butterworth-Van Dyke circuit at resonance
+      gives R = 70 ohm and -7.4 dB (-7.0 to -7.5 dB for S = 22.4 kPa/V or Z = 1.48 to
+      1.52 MRayl). Value: the middle of -7.4 and -10.9 dB, less about 1 dB for a lens and a
+      cable (assumed). Favourable: -7, the circuit model with nothing lost. Unfavourable: -14,
+      the bound less 3 dB for a lens, a cable and a diced rather than a composite element
+      (assumed). One 3 MHz probe of another design, not the budget's 2 MHz array.
   source_resistance:
     unit: ohm
-    value: 200.0
-    favourable: 1000.0
+    value: 100.0
+    favourable: 500.0
     unfavourable: 50.0
-    status: unsourced
-    why: >
+    status: derived
+    source: >
       Real part of the impedance the amplifier sees. With the efficiency fixed it changes only the
-      noise figure (a higher resistance makes the amplifier's own noise matter less).
+      noise figure (a higher resistance makes the amplifier's own noise matter less). Value: the
+      probe impedance a research scanner's receiver is specified for, "Noise Figure: 1.5 to
+      3.0 dB over programmable input impedance range of 115 to 3000 Ohms (for 100 Ohm probe
+      impedance)" (Verasonics Vantage brochure, as under drive). Range derived here: the element
+      of Engholm et al. (2018) has a real part of about 70 ohm at 3 MHz (receive_efficiency); the
+      budget's element (0.197 x 13 mm at 2 MHz) has about 0.4 of its area behind a plate 1.5
+      times thicker, so about a quarter of its capacitance (70 to 85 pF, about 1 kohm at 2 MHz),
+      and in the same circuit a real part of 0.4 to 0.5 kohm; 100 to 200 pF of cable in parallel
+      brings that to 40 to 220 ohm, across the two readings of the transmit sensitivity.
+      Favourable: 500 ohm, the element without a cable. Unfavourable: 50 ohm.
   amplifier_noise:
     unit: nV/Hz**0.5
     value: 0.75
     favourable: 0.63
-    unfavourable: 1.1
+    unfavourable: 1.3
     status: sourced
     source: >
       Texas Instruments AFE5818 (16-channel ultrasound analog front end), product page feature
       list, https://www.ti.com/product/AFE5818 (data sheet dated 1 March 2024 on that page):
       input-referred noise of the LNA 0.63 / 0.7 / 0.9 nV/rtHz at gains of 24 / 18 / 12 dB;
       full channel 0.75 nV/rtHz at 140 mW per channel and 65 MSPS, 1.1 nV/rtHz at 91.5 mW and
-      40 MSPS. One front end among several; a research scanner's own figure was not opened.
+      40 MSPS. Unfavourable: a research scanner's own figure, "Noise Figure: 1.5 to 3.0 dB ...
+      (for 100 Ohm probe impedance)" (Verasonics Vantage brochure, as under drive), which at
+      100 ohm and 300 K is 0.83 to 1.28 nV/rtHz of input voltage noise (current noise not carried,
+      as in noise_figure_db); its worse end, rounded up.
   aberration_delay:
     unit: ns
     value: {2.5: 29.4, 4.0: 34.0, 6.5: 59.9}
@@ -229,7 +309,7 @@ converter:              # not in the headline; docs/studies/noise_budget.md, "Co
 
 clock:
   per_picosecond_nm: {value: 0.77, status: repository, source: "c t / 2 at 1540 m/s; tests/test_budget.py"}
-  common_jitter_ps: {value: 5.0, low: 1.0, high: 50.0, status: unsourced, why: "transmit trigger against sampling clock, the same on every channel of a frame; no scanner figure was opened"}
+  common_jitter_ps: {value: 4.0, low: 1.0, high: 50.0, status: sourced, source: "transmit trigger against sampling clock, the same on every channel of a frame. Value: one research scanner's bound, 'Transmit / receive clock jitter: less than 4ps RMS' (Verasonics Vantage brochure, February 2024, as under inputs.drive); low and high are unsourced"}
   channel_jitter_ps: {value: 1.0, low: 0.1, high: 5.0, status: unsourced, why: "independent per channel or per firing (pulser, aperture jitter); no data sheet figure was opened"}
 
 temperature:

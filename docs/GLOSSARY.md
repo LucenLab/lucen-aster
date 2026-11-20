@@ -115,7 +115,7 @@ noise floor per block, over 30,000 blocks.
 ### Noise per block
 
 The random error of one block's reading of the displacement. The appendix assumes 8 nm; a paper
-budget from published hardware numbers estimates the electronic noise alone at about 62 nm through
+budget from published hardware numbers estimates the electronic noise alone at about 66 nm through
 2.5 mm of skull (studies/noise_budget.md).
 
 ---

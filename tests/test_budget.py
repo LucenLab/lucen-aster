@@ -296,7 +296,7 @@ def test_every_input_is_sourced_or_marked_unsourced_with_its_range():
     inputs = b.load_inputs()
     assert set(inputs["skull_thickness_mm"]) == {2.5, 4.0, 6.5}
     for name, item in inputs["inputs"].items():
-        assert item["status"] in ("sourced", "unsourced", "repository"), name
+        assert item["status"] in ("sourced", "derived", "unsourced", "repository"), name
         assert "value" in item and "unit" in item, name
         if item["status"] == "unsourced":
             assert "favourable" in item and "unfavourable" in item and len(item.get("why", "")) > 20, name

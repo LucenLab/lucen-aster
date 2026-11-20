@@ -2,8 +2,8 @@
 
 Written for an experimentalist with a research ultrasound scanner who has not read this
 repository, and for the owner of the appendix (`docs/ASTER_Appendix_C.pdf`). Nothing in this
-document is a measurement. It is arithmetic on published numbers and on stated guesses, and
-every number in it is labelled as one or the other.
+document is a measurement. It is arithmetic on published numbers, on numbers derived here from
+published ones, and on stated guesses, and every number in it is labelled as one of the three.
 
 The arithmetic is `src/asterism/metrics/budget.py`, the inputs with their sources are
 `data/derived/budget_inputs.yaml`, and `python -m asterism.metrics.budget` prints every table
@@ -19,16 +19,16 @@ electronic part on paper, from published numbers for the hardware, the skull and
 and from stated guesses where no number was found; nothing in it is a measurement.
 
 At the central estimate, for an array at 2 MHz aimed 40 mm deep, the electronics alone come out
-well above 8 nm: 62 nm per reading behind 2.5 mm of skull with the best way of firing the array
-that the safety limits on ultrasound exposure allow, 310 nm behind 4 mm of bone and 4.6 µm
-behind 6.5 mm. The uncertainty is wide (12 to 330 nm at 2.5 mm) and comes mostly from how much
-sound the skull absorbs, how well the transducer turns sound into voltage, and how strongly brain
-tissue reflects sound back.
+well above 8 nm: 66 nm per reading behind 2.5 mm of skull with the best way of firing the array
+that the safety limits on ultrasound exposure allow, 330 nm behind 4 mm of bone and 4.9 µm
+behind 6.5 mm. The uncertainty is wide (16 to 280 nm at 2.5 mm) and comes mostly from how much sound
+the skull absorbs and how strongly brain tissue reflects sound back. How well the transducer
+turns sound into voltage, now taken from one published probe, adds less.
 
 In practice this means the simulations should assume 10 to 300 nm of noise per reading through
 2.5 mm of bone and should treat 2 MHz through 4 mm or more of bone as beyond what the exposure
-limits can pay for; a bench measurement would remove the two largest uncertainties in an
-afternoon.
+limits can pay for; a bench measurement would remove the largest uncertainty, and the
+transducer's, in an afternoon.
 
 ---
 
@@ -68,29 +68,30 @@ with the range that the uncertain inputs give when combined as a root sum of squ
 
 | skull | plain full-matrix capture, each element fired alone with its face at the mechanical-index limit | the most any transmit coding can deliver inside the exposure limits |
 | --- | --- | --- |
-| 2.5 mm | 1.05 µm (0.19 to 5.8 µm) | 62 nm (12 to 330 nm) |
-| 4 mm | 5.3 µm (0.64 to 43 µm) | 310 nm (39 nm to 2.5 µm) |
-| 6.5 mm | 78 µm (4.2 µm to 1.5 mm) | 4.6 µm (0.25 to 86 µm) |
+| 2.5 mm | 1.04 µm (0.25 to 4.3 µm) | 66 nm (16 to 280 nm) |
+| 4 mm | 5.2 µm (0.79 to 35 µm) | 330 nm (51 nm to 2.2 µm) |
+| 6.5 mm | 77 µm (4.8 µm to 1.3 mm) | 4.9 µm (0.31 to 80 µm) |
 | the appendix assumes | 8 nm of clutter, and electronics 6 to 30 dB under it (0.25 to 4 nm) | the same |
 
 - **At the central estimate the electronic noise is above the 8 nm the appendix assumes, not
   below it**: by 18 dB behind the thinnest skull with the best transmit coding the exposure
   limits allow, by 42 dB with plain single-element firing, and by 32 to 80 dB behind the thicker
-  skulls. 8 nm per block is reached at 2.5 mm only if every uncertain input sits at its
-  favourable end at once (6 nm); it is not reached at 4 or 6.5 mm at any end of any range.
+  skulls. 8 nm per block is not reached at any thickness even with every uncertain input at its
+  favourable end at once: the nearest is 9.6 nm, at 2.5 mm with the best coding.
 
 - **The aggregate ratio that follows** for a 12 nm displacement after 600 s, from electronics
-  alone, is 30.5 dB at 2.5 mm with the best coding (range 16 to 45 dB), where the appendix has
-  48.3 dB; with plain single-element firing it is 5.9 dB (−9 to 21). For the 8.03 nm of the
+  alone, is 29.9 dB at 2.5 mm with the best coding (range 17 to 42 dB), where the appendix has
+  48.3 dB; with plain single-element firing it is 6.0 dB (−6 to 18). For the 8.03 nm of the
   paper the appendix cites, subtract 3.5 dB.
 
-- **The range is wide: $`\pm 15`$ dB at 2.5 mm, $`\pm 18`$ dB at 4 mm, $`\pm 25`$ dB at
-  6.5 mm.** Three inputs carry nearly all of it: the skull's
+- **The range is wide: $`\pm 12`$ dB at 2.5 mm, $`\pm 16`$ dB at 4 mm, $`\pm 24`$ dB at
+  6.5 mm.** Two inputs carry most of it: the skull's
   [insertion loss](../GLOSSARY.md#aberration-and-insertion-loss) (17 dB of span at 2.5 mm, 45 dB
-  at 6.5 mm), the receive efficiency of the transducer (17 dB, unsourced) and the backscatter of
-  brain tissue (how strongly it scatters sound back to the array; 16 dB). The skull dominates at
-  every thickness; of the tissue's own properties the backscatter is the least known. A bench
-  measurement removes the first two in an afternoon (section 10); the third needs living tissue.
+  at 6.5 mm) and the backscatter of brain tissue (how strongly it scatters sound back to the
+  array; 16 dB). The transducer's receive efficiency, derived from one published probe, adds
+  7 dB. The skull dominates at every thickness; of the tissue's own properties the backscatter is
+  the least known. A bench measurement removes the skull's span and the transducer's in an
+  afternoon (section 10); the backscatter's needs living tissue.
 
 - **What the simulations should take from this.** The electronic noise per block is not a
   small correction to an 8 nm clutter floor. Runs that sweep it should cover 10 to 300 nm per
@@ -117,8 +118,9 @@ on in half of the blocks and off in the other half.
 **Resolution cell.** The volume of tissue whose echo the focused array cannot subdivide. Here it
 is 1,084 µm across the array (the two-way full width at half maximum measured by the
 repository's run `cda352e0c61c`; the appendix quotes 654 µm from a
-[paraxial formula](../GLOSSARY.md#paraxial-formula)), 2.27 mm across the scan plane (set by an
-assumed element height of 12 mm) and 0.43 mm along the beam (set by the pulse): 1.05 mm³.
+[paraxial formula](../GLOSSARY.md#paraxial-formula)), 2.10 mm across the scan plane (set by an
+element height of 13 mm, the elevation aperture of a published 2.8 MHz phased array) and
+0.43 mm along the beam (set by the pulse): 0.97 mm³.
 
 **Signal-to-noise ratio (SNR), in dB.** Always an amplitude ratio, $`20\log_{10}`$: the
 amplitude of an echo over the standard deviation of the noise in one of its two quadratures (the
@@ -195,19 +197,19 @@ central estimate at 2.5 mm with the element's face at the mechanical-index limit
 | step | formula | value |
 | --- | --- | --- |
 | pressure at the element's face | transmit sensitivity × drive, capped at $`\mathrm{MI} \times \sqrt{f}`$ | 2.69 MPa (the cap: $`1.9 \times \sqrt{2}`$) |
-| spreading to the cell | element area / ($`\lambda`$ × distance) | 2.36 mm² / (0.77 mm × 40 mm) = 0.077 |
+| spreading to the cell | element area / ($`\lambda`$ × distance) | 2.56 mm² / (0.77 mm × 40 mm) = 0.083 |
 | directivity and extra path of an off-axis element | $`\cos^2\theta \times \operatorname{sinc}(\text{width} \times \sin\theta/\lambda)`$, RMS over the aperture | −0.30 dB each way |
 | brain and scalp | 0.6 dB/cm/MHz × 2 MHz × 37.5 mm | 4.5 dB each way |
 | skull | section 6 | 12.0 dB each way |
-| pressure at the cell | product of the above | 29.7 kPa |
-| scattered back | $`\sqrt{\eta V}/\text{distance}`$, $`\eta`$ the backscatter coefficient, $`V`$ the cell | $`\sqrt{4.07\times10^{-3}\ \mathrm{m^{-1}\,sr^{-1}} \times 1.05\ \mathrm{mm^3}}\,/\,40\ \mathrm{mm} = 5.2\times10^{-5}`$ |
-| echo at the receiving element | × return losses | 0.22 Pa |
-| receive sensitivity | $`\sqrt{4RA \times \text{efficiency}/Z}`$: 200 $`\Omega`$, 2.36 mm², −10 dB, 1.60 MRayl | 10.9 µV/Pa |
-| noise density | $`\sqrt{4kTR}`$ and the amplifier's 0.75 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$: noise figure 0.68 dB | 1.97 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$, i.e. 0.18 $`\mathrm{mPa}/\sqrt{\mathrm{Hz}}`$ |
+| pressure at the cell | product of the above | 32.2 kPa |
+| scattered back | $`\sqrt{\eta V}/\text{distance}`$, $`\eta`$ the backscatter coefficient, $`V`$ the cell | $`\sqrt{4.07\times10^{-3}\ \mathrm{m^{-1}\,sr^{-1}} \times 0.97\ \mathrm{mm^3}}\,/\,40\ \mathrm{mm} = 5.0\times10^{-5}`$ |
+| echo at the receiving element | × return losses | 0.23 Pa |
+| receive sensitivity | $`\sqrt{4RA \times \text{efficiency}/Z}`$: 100 $`\Omega`$, 2.56 mm², −10 dB, 1.60 MRayl | 8.0 µV/Pa |
+| noise density | $`\sqrt{4kTR}`$ and the amplifier's 0.75 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$: noise figure 1.27 dB | 1.49 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$, i.e. 0.19 $`\mathrm{mPa}/\sqrt{\mathrm{Hz}}`$ |
 | gate bandwidth | $`1/\int \mathrm{env}^2`$, a gate matched to the pulse | 1.81 MHz |
-| SNR of one pair of elements | echo voltage / noise voltage | −0.8 dB |
-| focusing | $`\times \sqrt{MQ} \times \text{coherence}`$ | +42.1 dB: **41.3 dB** |
-| displacement noise | $`\lambda/(4\pi\rho)`$ per frame, × 2 per block | 525 nm per frame, **1.05 µm per block** |
+| SNR of one pair of elements | echo voltage / noise voltage | −0.7 dB |
+| focusing | $`\times \sqrt{MQ} \times \text{coherence}`$ | +42.1 dB: **41.4 dB** |
+| displacement noise | $`\lambda/(4\pi\rho)`$ per frame, × 2 per block | 519 nm per frame, **1.04 µm per block** |
 
 The echo of one cell on one pair of elements is about as large as the noise. Everything the
 array has it gets from adding 16,384 pairs.
@@ -219,14 +221,15 @@ spatial-peak temporal-average intensity ($`I_{\mathrm{SPTA.3}}`$, the time-avera
 where it is highest) of at most 720 mW/cm², both "derated", that is, computed from a measurement
 in water reduced by 0.3 dB per cm per MHz. Three rungs of drive are computed:
 
-1. *Hardware*: each element fired alone at 10 kPa/V × 80 V = 0.8 MPa. Both numbers are
-   unsourced. 30.8 dB at 2.5 mm.
+1. *Hardware*: each element fired alone at 10 kPa/V × 75 V = 0.75 MPa: the face pressure per
+   volt derived from one published 3 MHz probe, and the drive that probe was run at
+   (section 6). 30.4 dB at 2.5 mm.
 
 2. *MI at the limit*: each element fired alone with 2.69 MPa at its face, where an unfocused
-   element's field peaks. A pulser (the circuit that drives an element) would need 134 to 538 V
-   for it at 20 to 5 kPa/V. The time-average intensity is then 6 mW/cm², a hundredth of its
-   limit: single-element firing cannot spend the intensity allowance, because only one frame
-   fits in a block.
+   element's field peaks. A pulser (the circuit that drives an element) would need 122 to 358 V
+   for it at 22 to 7.5 kPa/V, more than the $`\pm 96`$ V a research scanner's pulser gives. The
+   time-average intensity is then 6 mW/cm², a hundredth of its limit: single-element firing
+   cannot spend the intensity allowance, because only one frame fits in a block.
 
 3. *$`I_{\mathrm{SPTA.3}}`$ at the limit*: an upper bound for any way of coding the
    transmissions (all elements firing with orthogonal codes, long coded pulses, plane waves).
@@ -236,7 +239,7 @@ in water reduced by 0.3 dB per cm per MHz. Three rungs of drive are computed:
    subtends its area over $`\text{distance}^2`$; a matched receiver has
    $`\rho^2 = 2 \times \text{efficiency} \times \text{energy}/(kT \times \text{noise factor})`$.
 
-   It is 24.6 dB above rung 2 at every thickness. Coding all 128 elements gains 21 dB of that.
+   It is 23.9 dB above rung 2 at every thickness. Coding all 128 elements gains 21 dB of that.
    Short pulses at 6.4 kHz reach it with MI 1.8, so both limits are respected.
 
 ---
@@ -244,23 +247,25 @@ in water reduced by 0.3 dB per cm per MHz. Three rungs of drive are computed:
 ## 6. Inputs: what is sourced and what is not
 
 Each input has a central value and a favourable and an unfavourable end, named by what they do
-to the SNR. "Sourced" means a document I opened on 2026-11-17 gives the number; where I read
-only an abstract, that is said. "Unsourced" means no document was opened that gives it, and the
-range is a stated guess. The full citations are in `data/derived/budget_inputs.yaml`.
+to the SNR. "Sourced" means a document I opened on 2026-11-17 (2026-11-20 for the transducer,
+the scanner and the thicker skull) gives the number; where I read only an abstract, that is
+said. "Derived" means the number is computed here from published ones, with each assumed step
+named. "Unsourced" means no document was opened that gives it, and the range is a stated guess.
+The full citations and derivations are in `data/derived/budget_inputs.yaml`.
 
 | input | central | favourable | unfavourable | status and source |
 | --- | --- | --- | --- | --- |
 | exposure limits | MI 1.9; $`I_{\mathrm{SPTA.3}}`$ 720 mW/cm²; derating 0.3 dB/cm/MHz | | | **sourced**: FDA guidance of 21 February 2023, sections 5.2.4 and 5.2.8 and glossary |
-| skull, one way at 2 MHz | 4.8 dB/mm: 12.0 / 19.2 / 31.2 dB | 3.1 dB + 2.66 dB/mm: 9.8 / 13.7 / 20.4 dB | 3.1 dB + 6.1 dB/mm: 18.4 / 27.5 / 42.8 dB | **sourced at 2.5 mm, extrapolated in thickness beyond 3 mm.** Central: the appendix's own D.3 (the simulated skull of run `7e980b49c0fd` has 11.6 / 15.8 / 23.8). Favourable: 13.3 dB/cm at 1 MHz (Pinton et al. 2012, abstract) carried to 2 MHz in proportion to frequency, plus two bone faces; checked against Pichardo et al. 2011, Table 3. Unfavourable: median of five temporal bones at 2.00 MHz, 1.9 to 3.0 mm thick (Ammi et al. 2008, Tables 2 and 3) |
+| skull, one way at 2 MHz | 4.8 dB/mm: 12.0 / 19.2 / 31.2 dB | 3.1 dB + 2.66 dB/mm: 9.8 / 13.7 / 20.4 dB | 3.1 dB + 6.1 dB/mm: 18.4 / 27.5 / 42.8 dB | **sourced at 2.5 mm, extrapolated in thickness beyond 3 mm.** Central: the appendix's own D.3 (the simulated skull of run `7e980b49c0fd` has 11.6 / 15.8 / 23.8). Favourable: 13.3 dB/cm at 1 MHz (Pinton et al. 2012, abstract) carried to 2 MHz in proportion to frequency, plus two bone faces; checked against Pichardo et al. 2011, Table 3. Unfavourable: median of five temporal bones at 2.00 MHz, 1.9 to 3.0 mm thick (Ammi et al. 2008, Tables 2 and 3). Beyond 3 mm, a layer-by-layer cross-check from Webb et al. 2021 (attenuation of single layers of dried skull at 2.25 MHz) gives 16 to 23 dB for 4 mm of compact bone, around the central value, but 35 to 40 dB for a 6.5 mm parietal bone with a diploë: the central extrapolation is optimistic there |
 | backscatter of brain at 5 MHz | $`4.02\times10^{-4}`$ $`\mathrm{cm}^{-1}\,\mathrm{sr}^{-1}`$ | $`5.67\times10^{-4}`$ | $`2.37\times10^{-4}`$ | **sourced** (abstract): fresh bovine brain, Hoffmeister et al. 2025; $`\pm`$ one standard deviation |
 | its power of frequency, 5 to 2 MHz | 2.5 | 1 | 4 | **unsourced**: 4 is scattering by structures far smaller than the wavelength; soft tissues are usually quoted between 1 and 3 |
 | brain attenuation | 0.6 dB/cm/MHz | 0.546 | 0.8 | **sourced** (central: Aubry et al. 2022, Table I; favourable: Hoffmeister et al. 2025); the unfavourable end is assumed |
 | brain density | 1,040 kg/m³ | | | **sourced**: Aubry et al. 2022, Table I |
-| amplifier noise | 0.75 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$ | 0.63 | 1.1 | **sourced**: Texas Instruments AFE5818 product page |
-| receive efficiency (acoustic power intercepted $`\to`$ electrical power available, cable included) | −10 dB | −3 dB | −20 dB | **unsourced** |
-| source resistance seen by the amplifier | 200 $`\Omega`$ | 1,000 $`\Omega`$ | 50 $`\Omega`$ | **unsourced** |
-| element height (out of the scan plane) | 12 mm | 14 mm | 8 mm | **unsourced** |
-| transmit sensitivity; drive (rung 1 only) | 10 kPa/V; 80 V | 20; 96 | 5; 50 | **unsourced** |
+| amplifier noise | 0.75 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$ | 0.63 | 1.3 | **sourced**: Texas Instruments AFE5818 product page; the unfavourable end is a research scanner's own noise figure (Verasonics Vantage brochure: 1.5 to 3.0 dB for a 100 $`\Omega`$ probe) |
+| receive efficiency (acoustic power intercepted $`\to`$ electrical power available, cable included) | −10 dB | −7 dB | −14 dB | **derived** from one published 3 MHz probe (Engholm et al. 2018: receive sensitivity 14.4 µV/Pa, insertion loss −15.9 dB, element capacitance 301.7 pF): −7.4 to −10.9 dB for the element, less about 1 dB for a lens and a cable (assumed) |
+| source resistance seen by the amplifier | 100 $`\Omega`$ | 500 $`\Omega`$ | 50 $`\Omega`$ | **derived**: the central value is the probe impedance the Vantage's noise figure is specified for; the range scales Engholm et al.'s element to this one, with and without a cable |
+| element height (out of the scan plane) | 13 mm | 14 mm | 11.5 mm | **sourced**: elevation aperture of the GE M5Sc-D (2.8 MHz) and C1-6-D (3.4 MHz), Verasonics data sheet; 14 mm for the P4-2v (MUST toolbox, a secondary source) |
+| transmit sensitivity; drive (rung 1 only) | 10 kPa/V; 75 V | 22; 96 | 7.5; 50 | transmit sensitivity **derived** from Engholm et al. 2018 (1.68 MPa at the face at $`\pm 75`$ V, 3 MHz: 11.2 or 22.4 kPa/V as the pressure is read peak to peak or peak, carried to 2 MHz); drive **sourced** (the 75 V that probe was run at; 96 V the Vantage pulser's maximum, 192 V peak to peak); 50 V assumed |
 | aberration (distortion of the wave by the bone) left uncorrected | none | none | all of 29 / 34 / 60 ns RMS | the delays are from run `7e980b49c0fd`; how much a [calibration](../GLOSSARY.md#calibration-pilots-and-the-calibration-error) leaves is **unsourced** |
 
 With the brain's backscatter carried to 2 MHz the central value is $`4.07\times10^{-5}`$
@@ -271,7 +276,12 @@ The brief for this document named Fry and Barger (1978), Pichardo (2011), Pinton
 Nicholas (1982), Duck (1990), ICRU Report 61 and IEC 60601-2-37. Of these I opened Pichardo in
 full, and the abstracts of Pinton and of Fry and Barger (the latter gives no number I could
 use). Nicholas, Duck, ICRU 61 and the IEC standard could not be reached and nothing is taken
-from them. No probe data sheet was opened, which is why every transducer property is unsourced.
+from them. On 2026-11-20 a probe data sheet (Verasonics' sheet of GE probes), a research
+scanner's brochure (the Verasonics Vantage) and one probe paper that gives both the electrical
+and the acoustic measurements (Engholm et al. 2018) were opened, and the transducer's properties
+come from them; those that need a step of arithmetic or an assumption are marked derived. No
+2 MHz probe's data sheet that gives a sensitivity or an impedance was found, and the power of
+frequency of brain backscatter is still unsourced.
 
 ---
 
@@ -283,23 +293,23 @@ outside of the envelope, not a likely range.
 
 | skull | rung | favourable | central | unfavourable | central is short of 83.7 dB by |
 | --- | --- | --- | --- | --- | --- |
-| 2.5 mm | 1 hardware | 60.1 dB, 121 nm, 24.7 dB | 30.8 dB, 3.5 µm, −4.6 dB | −21.2 dB | 52.9 dB |
-| 2.5 mm | 2 MI at the limit | 63.0 dB, 87 nm, 27.6 dB | 41.3 dB, 1.05 µm, 5.9 dB | −0.6 dB | 42.4 dB |
-| 2.5 mm | 3 $`I_{\mathrm{SPTA.3}}`$ at the limit | 86.3 dB, 6.0 nm, 50.8 dB | 65.9 dB, 62 nm, 30.5 dB | 27.5 dB | 17.8 dB |
-| 4 mm | 1 hardware | 52.5 dB, 292 nm, 17.0 dB | 16.8 dB, 17.8 µm, −18.6 dB | −39.4 dB | 66.9 dB |
-| 4 mm | 2 MI at the limit | 55.4 dB, 209 nm, 20.0 dB | 27.3 dB, 5.3 µm, −8.1 dB | −18.8 dB | 56.4 dB |
-| 4 mm | 3 $`I_{\mathrm{SPTA.3}}`$ at the limit | 78.6 dB, 14 nm, 43.2 dB | 51.9 dB, 313 nm, 16.5 dB | 9.3 dB | 31.8 dB |
-| 6.5 mm | 1 hardware | 39.7 dB, 1.3 µm, 4.3 dB | −6.6 dB, 263 µm, −42.0 dB | −72.4 dB | 90.3 dB |
-| 6.5 mm | 2 MI at the limit | 42.6 dB, 0.9 µm, 7.2 dB | 3.9 dB, 78 µm, −31.5 dB | −51.8 dB | 79.8 dB |
-| 6.5 mm | 3 $`I_{\mathrm{SPTA.3}}`$ at the limit | 65.9 dB, 63 nm, 30.4 dB | 28.5 dB, 4.6 µm, −6.9 dB | −23.7 dB | 55.2 dB |
+| 2.5 mm | 1 hardware | 56.8 dB, 176 nm, 21.4 dB | 30.4 dB, 3.7 µm, −5.0 dB | −9.4 dB | 53.3 dB |
+| 2.5 mm | 2 MI at the limit | 58.9 dB, 139 nm, 23.5 dB | 41.4 dB, 1.04 µm, 6.0 dB | 7.7 dB | 42.3 dB |
+| 2.5 mm | 3 $`I_{\mathrm{SPTA.3}}`$ at the limit | 82.2 dB, 9.6 nm, 46.7 dB | 65.3 dB, 66 nm, 29.9 dB | 32.6 dB | 18.4 dB |
+| 4 mm | 1 hardware | 49.2 dB, 426 nm, 13.8 dB | 16.3 dB, 18.7 µm, −19.1 dB | −27.7 dB | 67.4 dB |
+| 4 mm | 2 MI at the limit | 51.3 dB, 335 nm, 15.9 dB | 27.4 dB, 5.2 µm, −8.0 dB | −10.5 dB | 56.3 dB |
+| 4 mm | 3 $`I_{\mathrm{SPTA.3}}`$ at the limit | 74.5 dB, 23 nm, 39.1 dB | 51.3 dB, 334 nm, 15.9 dB | 14.4 dB | 32.4 dB |
+| 6.5 mm | 1 hardware | 36.4 dB, 1.8 µm, 1.0 dB | −7.1 dB, 277 µm, −42.5 dB | −60.7 dB | 90.8 dB |
+| 6.5 mm | 2 MI at the limit | 38.5 dB, 1.5 µm, 3.1 dB | 4.0 dB, 77 µm, −31.4 dB | −43.6 dB | 79.7 dB |
+| 6.5 mm | 3 $`I_{\mathrm{SPTA.3}}`$ at the limit | 61.8 dB, 100 nm, 26.3 dB | 27.9 dB, 4.9 µm, −7.5 dB | −18.6 dB | 55.8 dB |
 
 The same shortfalls hold against the 57.7 dB per matrix entry per block, because the two
-requirements are one (section 4): the central estimate at 2.5 mm is 15.3 dB per entry per block
-for rung 2 and 39.9 dB for rung 3.
+requirements are one (section 4): the central estimate at 2.5 mm is 15.4 dB per entry per block
+for rung 2 and 39.3 dB for rung 3.
 
-In practice this means that only the best transmit coding behind 2.5 mm of skull, with every
-input at its favourable end at once, reaches the 83.7 dB the appendix needs; no other entry of
-the table does.
+In practice this means that no entry of the table reaches the 83.7 dB the appendix needs, not
+even the best transmit coding behind 2.5 mm of skull with every input at its favourable end at
+once (82.2 dB).
 
 One input moved at a time between its two ends, the others central (rung 2; rung 3 differs only
 in not depending on the element height):
@@ -307,24 +317,26 @@ in not depending on the element height):
 | input | 2.5 mm | 4 mm | 6.5 mm | status |
 | --- | --- | --- | --- | --- |
 | skull insertion loss | 17.2 dB | 27.5 dB | 44.7 dB | sourced at 2.5 mm, extrapolated beyond |
-| receive efficiency | 17.0 dB | 17.0 dB | 17.0 dB | unsourced |
 | brain backscatter (value and power of frequency) | 15.7 dB | 15.7 dB | 15.7 dB | sourced at 5 MHz, carried to 2 MHz unsourced |
-| element height | 4.9 dB | 4.9 dB | 4.9 dB | unsourced |
+| receive efficiency | 7.0 dB | 7.0 dB | 7.0 dB | derived |
 | brain attenuation | 3.8 dB | 3.7 dB | 3.4 dB | sourced |
-| source resistance | 2.1 dB | 2.1 dB | 2.1 dB | unsourced |
+| amplifier noise | 2.1 dB | 2.1 dB | 2.1 dB | sourced |
+| source resistance | 2.0 dB | 2.0 dB | 2.0 dB | derived |
+| element height | 1.7 dB | 1.7 dB | 1.7 dB | sourced |
 | aberration left uncorrected | 1.2 dB | 1.6 dB | 4.9 dB | unsourced |
-| amplifier noise | 0.9 dB | 0.9 dB | 0.9 dB | sourced |
-| root sum of squares of the half spans | $`\pm 14.8`$ dB | $`\pm 18.3`$ dB | $`\pm 25.5`$ dB | |
+| root sum of squares of the half spans | $`\pm 12.4`$ dB | $`\pm 16.4`$ dB | $`\pm 24.2`$ dB | |
 
 The ranges of section 2 are the central estimate $`\pm`$ that last row. It treats the inputs as
 independent and their ranges as symmetric, which they are not exactly (the receive efficiency
-is +7 / −10 dB about its centre); read the ranges to one significant figure.
+is +3 / −4 dB about its centre); read the ranges to one significant figure.
 
 I was asked to carry the backscatter's range through as the least certain input. It is carried,
-but it is the third span, not the first. The skull's insertion loss spans more at every
+and it is the second span, not the first. The skull's insertion loss spans more at every
 thickness, because the published measurements at 2 MHz themselves disagree by 17 dB at 2 to
-3 mm and stop there; and the transducer's receive efficiency spans as much as the backscatter
-only because I found no data sheet.
+3 mm and stop there; a layer-by-layer estimate from Webb et al. 2021 suggests that the central
+extrapolation is 4 to 9 dB too optimistic one way through a 6.5 mm bone with a diploë. The
+transducer's receive efficiency spanned as much as the backscatter until one probe's published
+measurements replaced the guess; it now spans 7 dB.
 
 ---
 
@@ -337,7 +349,7 @@ only because I found no data sheet.
 | **The clutter null.** The [estimator](../GLOSSARY.md#the-estimator) removes a subspace (the patterns the clutter can take) before it looks. In the simulations this costs a point source 3.4 dB on the axis; on [speckle](../GLOSSARY.md#speckle) a learned null cost 0 to 11 dB depending on the draw (`docs/design/measurement_chain.md` 7.3). | worse | 0 to 11 dB |
 | **Speckle.** The echo amplitude of a given cell is random (Rayleigh distributed) about the RMS used here: half of the cells are below 0.83 of it and one in ten below 0.32, which is 9.8 dB. | worse for some cells | up to 10 dB in a tenth of the cells |
 | **The shape of the cell.** The cell's volume is taken as the product of its three widths at half maximum. The energy-equivalent width of a focused two-way response is 0.75 of that in each of the two lateral dimensions. | worse | up to 2.5 dB |
-| **Elevation.** The array is one line of elements; the 2.27 mm of the cell across the scan plane is a lens's. A displacement narrower than that is diluted in the same way as in depth. | worse | not estimated |
+| **Elevation.** The array is one line of elements; the 2.10 mm of the cell across the scan plane is a lens's. A displacement narrower than that is diluted in the same way as in depth. | worse | not estimated |
 | **Off-axis cells** receive less than the 720 mW/cm² that rung 3 assumes under the aperture. | worse off axis | not estimated |
 | **Coherent pick-up, cross-talk, reverberation that moves.** The noise here is thermal and independent between channels and frames, so it averages as $`\sqrt{N}`$. | worse if present | protocol P11 measures it |
 | **Shear waves in the skull, the angle of incidence, a real transducer face.** | either | not estimated |
@@ -352,27 +364,28 @@ None of these enters the tables above; each is a condition for the tables to hol
 with a signal-to-noise ratio of 75 dB relative to full scale at 65 million samples per second
 (the AFE5818's figures; a 2 V peak-to-peak full scale is assumed) has a noise of 22 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$ at its
 own input. Referred to the amplifier's input this is 0.044 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$ at the maximum gain of 54 dB,
-which adds 0.002 dB to the front end's 1.97 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$, and 4.4 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$ at the minimum gain of 14 dB,
-which adds 7.8 dB. So the gain at the depth of the brain must be within about 25 dB of the
+which adds 0.004 dB to the front end's 1.49 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$, and 4.4 $`\mathrm{nV}/\sqrt{\mathrm{Hz}}`$ at the minimum gain of 14 dB,
+which adds 9.9 dB. So the gain at the depth of the brain must be within about 25 dB of the
 maximum, which requires a gain that rises with time after the skull's own echo has passed.
 
 An ideal converter's error does not average unless the signal is dithered by at least half a
 step of noise (a step is the smallest change the converter records; repository run
 `bcb8581cb3a5`: without dither a 12 nm shift is recovered on average but with an error that is
-the same in every frame; with half a step the error is noise). The front end's own noise is 31
-steps at the converter at maximum gain and 0.31 steps at minimum gain; this converter's own
+the same in every frame; with half a step the error is noise). The front end's own noise is 24
+steps at the converter at maximum gain and 0.24 steps at minimum gain; this converter's own
 noise is 1.03 steps. Dither is therefore present, but the bench must confirm it by showing that
 the noise falls as $`\sqrt{N}`$.
 
 **Clock.** A timing error $`t`$ between transmission and sampling reads as a displacement
 $`ct/2`$: **1 ps is 0.77 nm**. An error common to every channel of a frame does not average
-within the frame: 5 ps would be 3.9 nm per frame, and the whole 8 nm per-block floor is 5.2 ps
-per frame. Such an error moves every cell by the same amount, so it can be removed as a common
+within the frame: 4 ps, the bound one research scanner quotes for its clock (Verasonics
+Vantage brochure: "less than 4ps RMS"), would be 3.1 nm per frame, and the whole 8 nm per-block
+floor is 5.2 ps per frame. Such an error moves every cell by the same amount, so it can be removed as a common
 mode (the skull's own echo is a reference that the stimulus does not move), but then it must be
 measured.
 
 An error independent per channel and firing averages over the matrix: 1 ps becomes 0.1 nm per
-frame. Neither figure of the scanner was sourced.
+frame. Only the common figure is sourced, and only as one scanner's bound.
 
 **Temperature.** Sound in water at 37 °C speeds up by 1.74 m/s per kelvin (from the formula of
 Lubbers and Graaff as reproduced on a web page; brain is assumed water-like, 1 to 2 m/s/K,
@@ -408,8 +421,8 @@ produce all of them.
 
 3. **The noise-equivalent pressure of one receive channel** in $`\mathrm{Pa}/\sqrt{\mathrm{Hz}}`$ at 2 MHz, cable and
    scanner included (a calibrated hydrophone and a known field), and the peak pressure at an
-   element's face per volt. These replace the unsourced receive efficiency, source resistance
-   and transmit sensitivity.
+   element's face per volt. These replace the receive efficiency, source resistance and
+   transmit sensitivity, which here are derived from one 3 MHz probe of another design.
 
 4. **The displacement noise itself**: the standard deviation of the per-cell displacement
    estimate between repeated identical frames of a static phantom (a tissue-like test object),

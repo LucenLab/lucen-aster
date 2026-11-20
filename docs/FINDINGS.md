@@ -141,7 +141,7 @@ ledger; neither reading moves a verdict made under the other.
 
 3. **The signal starts lower than the appendix says.** Its source paper reports 8.03 nm, not 12 nm
    (44.8 dB instead of 48.3), and a paper noise budget through 2.5 mm of skull puts the central
-   estimate at 30.5 dB (range 16-45): the electronics, not the clutter, set the floor.
+   estimate at 29.9 dB (range 17-42): the electronics, not the clutter, set the floor.
    [§3.3](#33-the-snr-the-ladder-starts-from)
 
 4. **Every "finest detail" number depends on $`\gamma`$, which nobody has measured.** At the assumed
@@ -361,20 +361,23 @@ of a level):
 | helmet 3 MHz | 8.67 of 12 | 8.00 | 8.00 | `37d53501442f` |
 | helmet 1 MHz deep | 8.62 of 12 | 8.04 | 7.92 | `689edae98740` |
 
-A paper noise budget ([studies/noise_budget.md](studies/noise_budget.md); nothing measured, several
-inputs unsourced) puts the electronic noise above the 8 nm the appendix assumes:
+A paper noise budget ([studies/noise_budget.md](studies/noise_budget.md); nothing measured, the
+transducer taken from one published probe, two inputs still unsourced) puts the electronic noise
+above the 8 nm the appendix assumes:
 
 | skull | noise per block and cell, best transmit coding (range) | aggregate SNR for 12 nm (range) |
 | --- | --- | --- |
-| 2.5 mm | 62 nm (12-330 nm) | 30.5 dB (16-45) |
-| 4 mm | 310 nm (39 nm-2.5 µm) | 16.5 dB (−2 to 35) |
-| 6.5 mm | 4.6 µm (0.25-86 µm) | −6.9 dB (−32 to 18) |
-| 2.5 mm, one element fired at a time | 1.05 µm (0.19-5.8 µm) | 5.9 dB (−9 to 21) |
+| 2.5 mm | 66 nm (16-280 nm) | 29.9 dB (17-42) |
+| 4 mm | 330 nm (51 nm-2.2 µm) | 15.9 dB (−1 to 32) |
+| 6.5 mm | 4.9 µm (0.31-80 µm) | −7.5 dB (−32 to 17) |
+| 2.5 mm, one element fired at a time | 1.04 µm (0.25-4.3 µm) | 6.0 dB (−6 to 18) |
 | the appendix assumes | 8 nm | 48.3 dB |
 
-- **What sets the range:** the skull's insertion loss, then the transducer's receive efficiency
-  (unsourced), then the backscatter of brain tissue. A bench measurement of the noise per block
-  ([protocol P10](protocols/P10_skull_in_path.md)) would replace most of it.
+- **What sets the range:** the skull's insertion loss, then the backscatter of brain tissue. The
+  transducer's receive efficiency, derived from one published probe, adds less (7 dB of span).
+  Even with every input at its favourable end, 8 nm is not reached (9.6 nm at 2.5 mm). A bench
+  measurement of the noise per block ([protocol P10](protocols/P10_skull_in_path.md)) would
+  replace most of the range.
 
 - **Not yet run:** no tissue ladder below 43.2 dB, so the depth at the budget's central estimate is
   not known.
