@@ -148,7 +148,7 @@ is listed in `results/SUPERSEDED.yaml` and ignored. Raw arrays (`raw.npz`) are n
 everything the ledger, tables and figures read is. `requirements-lock.txt` is the exact environment
 of the machine the sweeps ran on.
 
-## Conventions that bite
+## Current Conversions
 
 - **dB is amplitude**, $`20\log_{10}`$: a ratio of 12 nm to 8 nm is +3.5 dB. It is pinned in `units.py`
   and `configs/base.yaml`; using $`10\log_{10}`$ would silently halve every count of levels.
